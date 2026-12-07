@@ -22,6 +22,10 @@ import { unreadCount } from "@/lib/messages";
 import { CultRow } from "@/components/CultRow";
 import { Weekly } from "@/components/Weekly";
 import { getChallenge, getRecordOfWeek } from "@/lib/community";
+import { earScore, getEarlyFinds } from "@/lib/early";
+import { getXp } from "@/lib/xp";
+import { EarlyFinds } from "@/components/EarlyFinds";
+import { RankBadge } from "@/components/RankBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +43,7 @@ export default async function Home() {
     .map((a) => ({ artist_id: a.deezer!, artist_name: a.name }));
   const tasteIds = new Set(taste.map((a) => a.artist_id));
   const recSources = [...taste, ...followedArtists.map((f) => ({ artist_id: Number(f.artist_id), artist_name: f.artist_name }))];
-  const [fresh, chart, trending, activity, recs, week, challenge] = await Promise.all([
+  const [fresh, chart, trending, activity, recs, week, challenge, finds] = await Promise.all([
     getLatestFrom([...new Set([...followedIds.slice(0, 12), ...SEED_ARTISTS])].slice(0, 20), 1),
     getChartAlbums(12),
     sb ? getReviews(sb, { sort: "hot", limit: 6, viewerId: user?.id, following }) : Promise.resolve([]),
@@ -49,7 +53,10 @@ export default async function Home() {
     recSources.length ? getRecommendations(recSources, 12) : Promise.resolve([]),
     sb ? getRecordOfWeek(sb) : Promise.resolve(null),
     sb && user ? getChallenge(sb, user.id) : Promise.resolve(null),
+    sb && user ? getEarlyFinds(sb, user.id, { live: true, max: 16 }) : Promise.resolve([]),
   ]);
+  const xp = sb && user ? await getXp(sb, user.id, earScore(finds)) : null;
+  const rising = finds.filter((f) => f.growth >= 1.2);
   // Semillas para "Hoy en De culto": lo que sigues y escuchas; si no hay, la escena de Rela
   const cultSeeds = recSources.length >= 3 ? recSources.map((r) => r.artist_id) : [...recSources.map((r) => r.artist_id), ...SEED_ARTISTS];
   // Abanico del inicio: tus favoritos + lo nuevo de tu nicho (o lo recién salido si no has entrado)
@@ -88,6 +95,7 @@ export default async function Home() {
             <>
               <p className="hero-kicker"><Avatar p={profile} size={26} /> {t.home.hi(profile.name || profile.handle)}</p>
               <h1>{t.home.whatToday}</h1>
+              {xp && <Link href="/oidos" className="hero-rank"><RankBadge x={xp} t={t} locale={locale} /></Link>}
             </>
           ) : (
             <>
@@ -123,6 +131,13 @@ export default async function Home() {
       </section>
 
       <Weekly week={week} challenge={challenge} t={t} />
+
+      {rising.length > 0 && (
+        <section className="section early-sec">
+          <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta} →</Link></div>
+          <EarlyFinds finds={rising} t={t} locale={locale} limit={6} />
+        </section>
+      )}
 
       <Suspense fallback={<ListenSkeleton title={t.grow.cultToday} />}>
         <CultRow seeds={cultSeeds} t={t} locale={locale} title={t.grow.cultToday} sub={t.grow.cultTodaySub} />

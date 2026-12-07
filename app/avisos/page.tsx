@@ -11,6 +11,8 @@ import { Avatar } from "@/components/Avatar";
 import { Poster, fmtDate } from "@/components/Poster";
 import { MarkRead } from "@/components/MarkRead";
 import { cls } from "@/lib/format";
+import { getEarlyFinds } from "@/lib/early";
+import { EarlyFinds } from "@/components/EarlyFinds";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.grow.notifs }; }
 
@@ -18,10 +20,12 @@ export default async function Avisos() {
   const [{ sb, user }, { t, locale }] = await Promise.all([getViewer(), getT()]);
   if (!sb || !user) redirect("/entrar?next=/avisos");
   const followed = await getFollowedArtists(sb, user.id);
-  const [list, latest] = await Promise.all([
+  const [list, latest, finds] = await Promise.all([
     getNotifications(sb, user.id),
     followed.length ? getLatestFrom(followed.slice(0, 24).map((f) => Number(f.artist_id)), 1) : Promise.resolve([]),
+    getEarlyFinds(sb, user.id, { live: true, max: 16 }),
   ]);
+  const growing = finds.filter((f) => f.growth >= 1.5);
   const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
   const drops = latest.filter((a) => (a.release_date ?? "") >= since);
   const unread = (list ?? []).some((n) => !n.read);
@@ -41,6 +45,13 @@ export default async function Avisos() {
     <div className="wrap">
       {unread && <MarkRead />}
       <section className="hello"><h1>{t.grow.notifsTitle}</h1></section>
+
+      {growing.length > 0 && (
+        <section className="section early-sec">
+          <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta} →</Link></div>
+          <EarlyFinds finds={growing} t={t} locale={locale} limit={6} />
+        </section>
+      )}
 
       <section className="section">
         {list === null ? <p className="empty">{t.grow.notifsSetup}</p>

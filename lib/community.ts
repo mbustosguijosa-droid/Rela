@@ -65,6 +65,8 @@ export async function getChallenge(sb: SupabaseClient, userId: string): Promise<
       }
     }
   }
+  // Reto completado: queda guardado y da experiencia (una vez por semana)
+  if (done >= ch.goal) await sb.from("challenges_done").upsert({ user_id: userId, week: weekNumber(), kind: ch.k }, { ignoreDuplicates: true });
   return { k: ch.k, goal: ch.goal, done: Math.min(done, ch.goal), daysLeft, level: ch.k === "under" ? "under" : ch.k === "culto" ? "culto" : undefined };
 }
 

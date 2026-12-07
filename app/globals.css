@@ -973,3 +973,211 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .lang-select::after { content: ""; width: 6px; height: 6px; margin-left: 2px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); rotate: 45deg; translate: 0 -2px }
 .lang-select select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px }
 .lang-select:focus-within { outline: 2px solid var(--led-on); outline-offset: 2px }
+
+/* =====================================================================
+   FANZINE (estilo por defecto, html.paper)
+   Papel crudo, tinta negra, bordes marcados y sombras duras: nada de neón ni brillos.
+   El estilo "Noche" (el estudio oscuro de antes) sigue disponible en html.noche.
+   ===================================================================== */
+.paper {
+  --bg: #f2ecdf; --surface: #fbf7ee; --surface-2: #e8e0cf; --line: #1b1814; --soft: rgba(27,24,20,.16);
+  --fg: #1b1814; --muted: #6a6158; --hi: #1c8a50; --mid: #b26a00; --lo: #d0392b;
+  --t-under: #3b8a10; --t-culto: #1d6cb5; --t-conocido: #6a49cf; --t-main: #6a6158;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, black); --led-on: var(--accent); --led-off: #cfc5b2;
+  --shadow: 4px 4px 0 var(--fg); --ink: 2px solid var(--fg);
+  --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; --f-mono: "Space Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+.paper body { background: radial-gradient(rgba(27,24,20,.06) 1px, transparent 1.3px) 0 0 / 7px 7px, var(--bg); color: var(--fg) }
+.paper ::selection { background: var(--accent); color: var(--accent-ink) }
+.paper h1, .paper h2, .paper h3 { font-family: var(--f-display); font-weight: 800; letter-spacing: -.035em; font-variation-settings: normal }
+.paper .score, .paper .badge-n, .paper .early-x, .paper .rank-stamp { font-family: var(--f-mono) }
+.paper .plan-price b { font-family: var(--f-display); font-weight: 800 }
+
+/* Vinilo de fondo: un disco negro pequeño asomando por la esquina, nunca detrás del texto */
+.paper body::before { --vx: calc(100% - 40px); --vy: 20px; --vr: 230px; --lr: 70px; height: 420px;
+  background:
+    radial-gradient(circle at var(--vx) var(--vy), var(--bg) 0 5px, var(--accent) 6px var(--lr), var(--fg) calc(var(--lr) + 1px) calc(var(--lr) + 3px), transparent calc(var(--lr) + 4px)),
+    conic-gradient(from 210deg at var(--vx) var(--vy), transparent 0 6%, rgba(255,255,255,.16) 12%, transparent 18% 56%, rgba(255,255,255,.1) 62%, transparent 68%),
+    repeating-radial-gradient(circle at var(--vx) var(--vy), rgba(255,255,255,.08) 0 1px, transparent 1.6px 5px),
+    radial-gradient(circle at var(--vx) var(--vy), #17140f 0 var(--vr), transparent calc(var(--vr) + 1px));
+  -webkit-mask-image: radial-gradient(circle at var(--vx) var(--vy), #000 0 calc(var(--vr) + 2px), transparent calc(var(--vr) + 3px)); mask-image: radial-gradient(circle at var(--vx) var(--vy), #000 0 calc(var(--vr) + 2px), transparent calc(var(--vr) + 3px));
+  opacity: 1 }
+@media (max-width: 900px) { .paper body::before { --vx: calc(100% + 20px); --vy: -10px; --vr: 110px; --lr: 34px; height: 160px } }
+
+/* Cabecera: cinta de papel con raya de tinta */
+.paper .top { background: var(--bg); border-bottom: var(--ink); box-shadow: none; backdrop-filter: none }
+.paper .logo span { font-family: var(--f-display); font-weight: 800; letter-spacing: -.04em }
+.paper .nav { align-self: center; align-items: center }
+.paper .nav-link { color: var(--fg); font: 700 13px var(--f-mono); text-transform: uppercase; letter-spacing: .02em; border-left: 0; padding: 4px 10px; border-radius: 3px; height: auto }
+.paper .nav-link::before { display: none }
+.paper .nav-link.on, .paper .nav-link:hover { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 60%, transparent) 58% 88%, transparent 88%) }
+.paper .search input, .paper .field-input, .paper .login-email input, .paper .field input, .paper .field textarea, .paper .reply-form input, .paper textarea {
+  background: var(--surface); border: var(--ink); border-radius: 6px; color: var(--fg) }
+.paper .search input::placeholder, .paper .hero-search input::placeholder { color: var(--muted) }
+
+/* Botones de tinta con sombra dura: se "imprimen" al pulsarlos */
+.paper .btn, .paper .q, .paper .lang-select, .paper .accent-btn, .paper button.online-now, .paper .chip, .paper .lv, .paper .theme-opt {
+  background: var(--surface); color: var(--fg); border: var(--ink); border-radius: 6px; box-shadow: 3px 3px 0 var(--fg);
+  transition: transform .12s var(--ease-out, ease), box-shadow .12s var(--ease-out, ease) }
+.paper .btn:hover, .paper .q:hover, .paper .chip:hover, .paper .lv:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--fg); border-color: var(--fg) }
+.paper .btn:active, .paper .q:active, .paper .chip:active, .paper .lv:active, .paper .plan-cta:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg) }
+.paper .btn.primary, .paper .q.q-accent, .paper .chip.on, .paper .lv.on { background: var(--accent); color: var(--accent-ink); border-color: var(--fg) }
+.paper .q .qi { background: var(--fg); color: var(--bg); border-radius: 4px; box-shadow: none }
+.paper .q.q-accent .qi { background: var(--accent-ink); color: var(--accent) }
+.paper .lang-select svg { color: var(--fg) } .paper .lang-select::after { border-color: var(--fg) }
+.paper .accent-btn { box-shadow: 2px 2px 0 var(--fg) }
+.paper .lv::before { box-shadow: none !important }
+.paper .badge-n { background: var(--accent); color: var(--accent-ink); border: 1.5px solid var(--fg) }
+.paper .linkbtn, .paper .sec-head a { color: var(--fg); text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 3px }
+
+/* Buscador grande */
+.paper .hero-search { background: var(--surface); border: var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--fg) }
+.paper .hero-search:focus-within { box-shadow: 5px 5px 0 var(--accent); border-color: var(--fg) }
+.paper .hero-search svg { color: var(--fg) }
+.paper .hero h1 em, .paper .hello h1 em { font-style: normal; color: var(--fg); background: linear-gradient(transparent 60%, var(--accent) 60% 92%, transparent 92%) }
+.paper .hero::before { display: none }
+
+/* Secciones numeradas, como el índice de un fanzine */
+.paper main { counter-reset: sec }
+.paper .sec-head { border-bottom: var(--ink); padding-bottom: 10px }
+.paper .section > .sec-head h2::before, .paper .section > .sec-head > div > h2::before {
+  counter-increment: sec; content: counter(sec, decimal-leading-zero); display: inline-block; margin-right: 10px; padding: 1px 6px; vertical-align: 6px;
+  font: 700 12px var(--f-mono); letter-spacing: 0; background: var(--fg); color: var(--bg); border-radius: 3px }
+.paper .sec-head span { color: var(--muted) }
+
+/* Portadas: con marco de tinta, se ladean como recortes pegados */
+.paper .cover, .paper .poster .cover { border: var(--ink); border-radius: 3px; outline: 0 }
+.paper .poster:hover .cover { transform: translateY(-3px) rotate(-1.5deg); box-shadow: 6px 6px 0 var(--fg) }
+.paper .poster .t { font-weight: 700 }
+.paper .tier { background: var(--surface) }
+.paper .rate-chip { background: var(--accent); color: var(--accent-ink); border: 1.5px solid var(--fg) }
+.paper .artist-card img { border: var(--ink) }
+
+/* Tarjetas y cajas: papel blanco con sombra dura */
+.paper .week-card, .paper .size-note, .paper .my, .paper .login-card, .paper .mod-item, .paper .pro-free, .paper .pro-trust, .paper .sheet, .paper .fnow-card, .paper .compat, .paper .how-box, .paper .ears li, .paper .accent-pop, .paper .report-pop, .paper .online-pop {
+  background: var(--surface); border: var(--ink); border-radius: 8px; box-shadow: var(--shadow) }
+.paper .empty { border: 2px dashed var(--fg); background: transparent }
+.paper .wk-label { color: var(--fg) }
+.paper .chal-meter i { background: var(--surface-2); border: 1.5px solid var(--fg); box-shadow: none; height: 14px }
+.paper .chal-meter i.on { background: var(--accent); box-shadow: none }
+.paper .pill { background: var(--surface-2); color: var(--fg); border: 1.5px solid var(--fg) }
+.paper .toast { background: var(--fg); color: var(--bg); box-shadow: 4px 4px 0 var(--accent) }
+.paper .modal { background: rgba(27,24,20,.55) }
+
+/* Puntuador de canciones: tira de 10 casillas de tinta */
+.paper .track { border-bottom: 1.5px solid var(--soft) }
+.paper .tracks { border-top: var(--ink) }
+.paper .strip .seg { background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--fg); border-radius: 2px }
+.paper .strip .seg i { box-shadow: none; background: var(--strip, var(--accent)) }
+.paper .strip:hover .seg { box-shadow: inset 0 0 0 1.5px var(--fg) }
+.paper .strip.empty { box-shadow: inset 0 0 0 1.5px var(--fg); background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--soft) calc(10% - 1px) 10%) }
+.paper .curve svg { background: var(--surface); box-shadow: inset 0 0 0 2px var(--fg); border-radius: 6px }
+.paper .curve .c-fav { filter: none; stroke: var(--fg); stroke-width: .6 }
+.paper .star { color: var(--soft) }
+
+/* Barra de pestañas del móvil */
+@media (max-width: 760px) {
+  .paper .tabs { background: var(--bg); border-top: var(--ink); backdrop-filter: none }
+  .paper .tab { color: var(--muted) }
+  .paper .tab.on { color: var(--fg) }
+  .paper .tab::before { background: transparent; box-shadow: none; height: 4px; width: 26px; margin-left: -13px; top: 0 }
+  .paper .tab.on::before { background: var(--accent); box-shadow: none }
+}
+
+/* Selector de color y estilo */
+.paper .accent-pop b { color: var(--fg) }
+.theme-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 14px }
+.theme-opt { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: 600 13px var(--f-body); cursor: pointer }
+.theme-opt span { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid currentColor }
+.theme-opt.paper span { background: #f2ecdf } .theme-opt.noche span { background: #0f0d0d }
+.theme-opt.on { outline: 2px solid var(--accent); outline-offset: 1px }
+
+/* Planes en papel */
+.paper .plan { background: var(--surface); border: var(--ink); box-shadow: 6px 6px 0 var(--c); transform: none !important }
+.paper .plan::before { display: none }
+.paper .plan.artist { --c: #e9a400 }
+.paper .plan.artist .plan-name { background: none; color: var(--fg); -webkit-background-clip: initial; background-clip: initial }
+.paper .plan-cta { border: var(--ink); box-shadow: 3px 3px 0 var(--fg); background: var(--c); color: var(--fg) }
+.paper .plan.pro .plan-cta { color: var(--accent-ink) }
+.paper .plan-pop { border: 1.5px solid var(--fg); color: var(--fg); background: var(--c) }
+.paper .plan-feats svg { color: var(--fg); background: color-mix(in srgb, var(--c) 35%, transparent) }
+.paper .period { background: var(--surface); border: var(--ink); box-shadow: 3px 3px 0 var(--fg) }
+.paper .period button.on { color: var(--accent-ink) }
+.paper .period-thumb { background: var(--accent); box-shadow: none; border: 1.5px solid var(--fg) }
+.paper .plan-badge { background: var(--accent); color: var(--accent-ink); border: 1.5px solid var(--fg); box-shadow: 2px 2px 0 var(--fg) }
+.paper .plan-badge.artist { background: #ffc94a; color: var(--fg) }
+.paper .pro-trust { background: var(--surface) }
+
+/* Perfil y disco */
+.paper .p-banner::after { background: linear-gradient(to bottom, transparent 30%, var(--bg)) }
+.paper .p-head .avatar, .paper .p-head img { border-color: var(--fg) }
+.paper .album-hero { border-bottom: var(--ink) }
+
+/* Intro: la escena 3D sigue siendo el estudio de noche */
+.paper .intro { color-scheme: dark }
+
+/* ===================== Lo escuché primero ===================== */
+.early-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px }
+.early-card { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line) }
+.early-card img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--surface-2) }
+.early-txt { display: flex; flex-direction: column; min-width: 0 }
+.early-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.early-txt small { font-size: 12px; color: var(--muted) }
+.early-x { font: 700 22px var(--f-mono); letter-spacing: -.04em; color: var(--muted) }
+.early-card.up .early-x { color: var(--hi) }
+.early-card.gold .early-x { color: #c98a00 }
+.paper .early-card { border: var(--ink); box-shadow: 3px 3px 0 var(--fg) }
+.paper .early-card img { border: var(--ink) }
+.paper .early-card.gold { background: #fff3c4 }
+.paper .early-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--fg) }
+.ear-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px }
+.ear-badge { font: 700 12px var(--f-body); padding: 5px 11px; border-radius: 99px; border: 1.5px solid currentColor }
+.ear-badge.gold { color: #c98a00 } .ear-badge.hunter { color: var(--hi) } .ear-badge.first { color: var(--accent-text) }
+.paper .ear-badge { background: var(--surface); box-shadow: 2px 2px 0 currentColor }
+
+/* Rangos */
+.rank { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; max-width: 360px }
+.rank-stamp { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 700 18px var(--f-mono); color: var(--accent-ink); background: var(--accent); border: 2px solid var(--fg); box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 5px var(--accent-ink); rotate: -8deg }
+.rank-stamp.sm { width: 28px; height: 28px; font-size: 12px; box-shadow: none; rotate: 0deg }
+.rank-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1 }
+.rank-name { display: flex; align-items: baseline; justify-content: space-between; gap: 10px }
+.rank-name b { font-family: var(--f-display); font-size: 17px; letter-spacing: -.02em }
+.rank-name small { font: 700 12px var(--f-mono); color: var(--muted) }
+.rank-bar { display: block; height: 10px; border-radius: 99px; background: var(--surface-2); border: 1.5px solid var(--fg); overflow: hidden }
+.rank-bar i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 75%, black) 6px 12px); transition: width .6s var(--ease-out, ease) }
+.rank-next { font-size: 12px; color: var(--muted) }
+.rank.compact { margin: 8px 0 0 }
+.rank.compact .rank-stamp { width: 36px; height: 36px; font-size: 14px }
+.hero-rank { display: block; margin-top: 12px; color: inherit }
+
+/* Página de los mejores oídos */
+.zine-head .kicker { display: inline-block; font: 700 12px var(--f-mono); text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; background: var(--fg); color: var(--bg); border-radius: 3px; margin-bottom: 10px }
+.oidos-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start }
+@media (max-width: 900px) { .oidos-cols { grid-template-columns: minmax(0, 1fr) } }
+.ears { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.ears li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line) }
+.ear-pos { font: 700 22px var(--f-mono); text-align: center }
+.ears li.p1 .ear-pos { color: #c98a00 } .ears li.p2 .ear-pos { color: #8a8f99 } .ears li.p3 .ear-pos { color: #b06a3b }
+.paper .ears li.p1 { background: #fff3c4 }
+.ear-who { display: flex; gap: 10px; align-items: center; min-width: 0; color: inherit }
+.ear-who span { display: flex; flex-direction: column; min-width: 0 }
+.ear-who small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ear-score { display: flex; flex-direction: column; align-items: flex-end }
+.ear-score b { font: 700 16px var(--f-mono) }
+.ear-score small { font-size: 12px; color: var(--muted) }
+.risers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.risers a { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: center; color: inherit; padding: 6px; border-radius: 8px }
+.risers img { width: 46px; height: 46px; object-fit: cover; border-radius: 4px; border: 1.5px solid var(--line) }
+.risers span { display: flex; flex-direction: column; min-width: 0 }
+.risers small { font: 400 12px var(--f-mono); color: var(--muted) }
+.risers em { font: 700 18px var(--f-mono); font-style: normal; color: var(--hi) }
+@media (hover: hover) { .risers a:hover { background: var(--surface) } }
+.how-box { padding: 18px 20px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line) }
+.how-box h3 { font-size: 18px; margin: 0 0 6px } .how-box p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.55 }
+.xp-how { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; font-size: 14px }
+.xp-how li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--soft, var(--line)); padding-bottom: 6px }
+.xp-how b { font-family: var(--f-mono); white-space: nowrap }
+.rank-ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px }
+.rank-ladder li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center }
+.rank-ladder small { font: 400 12px var(--f-mono); color: var(--muted) }

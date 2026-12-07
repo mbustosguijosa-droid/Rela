@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ color: "#0e0b11" }],
+  themeColor: [{ color: "#f2ecdf" }],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -28,12 +28,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const accent = isHex(raw) ? raw : null;
   const accentStyle = accent ? ({ ["--accent" as string]: accent, ["--accent-ink" as string]: inkFor(accent) } as React.CSSProperties) : undefined;
   return (
-    <html lang={lang} suppressHydrationWarning style={accentStyle}>
+    <html lang={lang} suppressHydrationWarning style={accentStyle} className={jar.get("theme")?.value === "noche" ? "noche" : "paper"}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,50..100;1,9..144,400..700,50..100&family=Figtree:wght@400;500;600;700;800&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,50..100;1,9..144,400..700,50..100&family=Figtree:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Space+Mono:wght@400;700&display=swap" />
       </head>
       <body>
         <a className="skip" href="#contenido">{t.nav.skip}</a>

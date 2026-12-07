@@ -16,6 +16,10 @@ import { ProfileMusic } from "@/components/ProfileMusic";
 import { ShareTop } from "@/components/ShareTop";
 import { ReportButton } from "@/components/ReportButton";
 import { activePlans } from "@/lib/billing";
+import { earScore, earlyBadges, getEarlyFinds } from "@/lib/early";
+import { getXp } from "@/lib/xp";
+import { EarlyFinds } from "@/components/EarlyFinds";
+import { RankBadge } from "@/components/RankBadge";
 
 type Props = { params: Promise<{ handle: string }> };
 
@@ -60,7 +64,9 @@ export default async function ProfilePage({ params }: Props) {
     getReviews(sb, { userId: p.id, sort: "hot", limit: 6, viewerId: user?.id }),
     sb.from("reviews").select("*", { count: "exact", head: true }).eq("user_id", p.id),
   ]);
-  const [artistsFollowed, plans] = await Promise.all([getFollowedArtists(sb, p.id), activePlans(sb, p.id)]);
+  const [artistsFollowed, plans, finds] = await Promise.all([getFollowedArtists(sb, p.id), activePlans(sb, p.id), getEarlyFinds(sb, p.id, { live: true })]);
+  const xp = await getXp(sb, p.id, earScore(finds));
+  const earBadges = earlyBadges(finds);
   const items = ((rated ?? []) as unknown as RatedRow[]).filter((r) => r.releases);
   const favIds = (p.favorites ?? []).map(Number);
   const extra = await releasesByIds(sb, [...favIds, ...(p.loop_release_id ? [Number(p.loop_release_id)] : [])]);
@@ -108,6 +114,7 @@ export default async function ProfilePage({ params }: Props) {
           <div className="p-id">
             <h1>{name}{plans.includes("artist") ? <span className="plan-badge artist">★ {t.pro.badgeArtist}</span> : plans.includes("pro") ? <span className="plan-badge">★ {t.pro.badgePro}</span> : null}</h1>
             <div className="handle">@{p.handle}{p.city ? ` · ${p.city}` : ""}</div>
+            <RankBadge x={xp} t={t} locale={locale} compact={!own} />
             {p.bio && <p className="bio">{p.bio}</p>}
             {loop && (
               <Link className="loop" href={`/album/${loop.id}`}>
@@ -130,6 +137,12 @@ export default async function ProfilePage({ params }: Props) {
           <div><b>{nf(followers ?? 0)}</b><span>{t.profile.followers}</span></div>
           <div><b>{nf(followingN ?? 0)}</b><span>{t.profile.following}</span></div>
         </div>
+
+        <section className="section early-sec">
+          <div className="sec-head"><div><h2>{own ? t.early.title : t.early.titleOf(name)}</h2><span>{t.early.sub}</span></div><Link href="/oidos">{t.early.cta} →</Link></div>
+          {earBadges.length > 0 && <div className="ear-badges">{earBadges.map((b) => <span key={b} className={`ear-badge ${b}`} title={t.early.badges[b][1]}>{t.early.badges[b][0]}</span>)}</div>}
+          {finds.length ? <EarlyFinds finds={finds} t={t} locale={locale} /> : <p className="empty">{own ? <>{t.early.empty} <Link className="linkbtn" href="/buscar?nivel=under">{t.early.findMore}</Link></> : t.early.emptyOther}</p>}
+        </section>
 
         {monthTop.length > 0 && (
           <section className="section month-top">
