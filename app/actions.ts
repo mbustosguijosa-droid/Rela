@@ -258,3 +258,38 @@ export async function signOut() {
   revalidatePath("/", "layout");
   redirect("/");
 }
+
+/* ---------- Apuestas de oído (las crea el servidor con los fans reales de Deezer) ---------- */
+export async function placeBet(artistId: number, multiplier: number, stake: number): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const { t } = await getT();
+  const { BET, maxStake } = await import("@/lib/bets");
+  const { supabaseAdmin } = await import("@/lib/supabase/admin");
+  const { getArtist } = await import("@/lib/deezer");
+  const { getXp } = await import("@/lib/xp");
+  const { activePlans } = await import("@/lib/billing");
+  const admin = supabaseAdmin();
+  if (!admin) return { ok: false, error: t.bets.off };
+  if (![2, 3, 5].includes(multiplier)) return { ok: false, error: t.bets.bad };
+  const ar = await getArtist(artistId);
+  const fans = ar?.nb_fan ?? 0;
+  if (!ar || fans < BET.minFans || fans >= BET.maxFans) return { ok: false, error: t.bets.notEligible };
+  const [xp, plans, { count: open }] = await Promise.all([
+    getXp(v.sb, v.user.id),
+    activePlans(v.sb, v.user.id),
+    v.sb.from("bets").select("id", { count: "exact", head: true }).eq("user_id", v.user.id).eq("status", "open"),
+  ]);
+  const limit = plans.length ? BET.openLimitPro : BET.openLimit;
+  if ((open ?? 0) >= limit) return { ok: false, error: t.bets.limit(limit) };
+  const s = Math.round(stake);
+  if (!(s >= BET.minStake && s <= maxStake(xp.xp))) return { ok: false, error: t.bets.stakeRange(BET.minStake, maxStake(xp.xp)) };
+  const { data, error } = await admin.from("bets").insert({
+    user_id: v.user.id, artist_id: ar.id, artist_name: ar.name, picture_url: ar.picture_medium ?? null,
+    fans_start: fans, multiplier, target: fans * multiplier, stake: s,
+    deadline: new Date(Date.now() + BET.days * 864e5).toISOString(),
+  }).select("id").single();
+  if (error?.code === "23505") return { ok: false, error: t.bets.already };
+  if (error || !data) return { ok: false, error: error?.message ?? t.bets.bad };
+  revalidatePath(`/artista/${ar.id}`);
+  return { ok: true, id: data.id };
+}

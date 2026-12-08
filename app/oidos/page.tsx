@@ -6,6 +6,7 @@ import { getEarRanking } from "@/lib/early";
 import { growthLabel } from "@/components/EarlyFinds";
 import { Avatar } from "@/components/Avatar";
 import { RANKS } from "@/lib/xp";
+import { EarsNav } from "@/components/EarsNav";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.early.rankTitle }; }
 
@@ -18,6 +19,7 @@ export default async function Oidos() {
   const compact = (n: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n);
   return (
     <div className="wrap oidos">
+      <EarsNav t={t} on="oidos" />
       <section className="hello zine-head">
         <span className="kicker">{t.early.title}</span>
         <h1>{t.early.rankTitle}</h1>

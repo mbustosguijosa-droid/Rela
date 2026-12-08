@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
+import { betXp, type Bet } from "./bets";
 
 /**
  * Experiencia (XP): sale de lo que haces en Rela, no de estar conectado.
@@ -13,7 +14,7 @@ export const RANKS = [0, 100, 300, 650, 1200, 2000, 3200, 5000, 7500, 11000, 160
 
 export type XpInfo = {
   xp: number; level: number; floor: number; next: number | null; progress: number;
-  parts: { ratings: number; tracks: number; reviews: number; replies: number; reactions: number; challenges: number; discoveries: number };
+  parts: { ratings: number; tracks: number; reviews: number; replies: number; reactions: number; challenges: number; discoveries: number; bets: number };
 };
 
 const count = async (q: PromiseLike<{ count: number | null; error: unknown }>) => { const r = await q; return r.error ? 0 : r.count ?? 0; };
@@ -23,16 +24,19 @@ export const getXp = cache(async (sb: SupabaseClient, userId: string, discoveryP
   const head = { count: "exact" as const, head: true };
   const { data: myReviews } = await sb.from("reviews").select("id").eq("user_id", userId).limit(1000);
   const ids = (myReviews ?? []).map((r) => r.id);
-  const [ratings, tracks, replies, reactions, challenges] = await Promise.all([
+  const [ratings, tracks, replies, reactions, challenges, betsXp] = await Promise.all([
     count(sb.from("ratings").select("user_id", head).eq("user_id", userId).not("overall", "is", null)),
     count(sb.from("track_ratings").select("user_id", head).eq("user_id", userId)),
     count(sb.from("replies").select("id", head).eq("user_id", userId)),
     ids.length ? count(sb.from("review_reactions").select("review_id", head).in("review_id", ids).neq("user_id", userId)) : Promise.resolve(0),
     count(sb.from("challenges_done").select("user_id", head).eq("user_id", userId)),
+    // Apuestas de oído resueltas: lo ganado suma, lo perdido resta
+    sb.from("bets").select("status, stake, multiplier").eq("user_id", userId).neq("status", "open").then((r) => (r.error ? 0 : (r.data as Pick<Bet, "status" | "stake" | "multiplier">[]).reduce((a, b) => a + betXp(b), 0))),
   ]);
-  const parts = { ratings, tracks, reviews: ids.length, replies, reactions, challenges, discoveries: discoveryPoints };
-  const xp = Math.round(ratings * XP.rating + tracks * XP.track + ids.length * XP.review + replies * XP.reply + reactions * XP.reactionReceived + challenges * XP.challenge + discoveryPoints * XP.discovery);
-  let level = 0; while (level + 1 < RANKS.length && xp >= RANKS[level + 1]) level++;
+  const parts = { ratings, tracks, reviews: ids.length, replies, reactions, challenges, discoveries: discoveryPoints, bets: betsXp };
+  const xp = Math.round(ratings * XP.rating + tracks * XP.track + ids.length * XP.review + replies * XP.reply + reactions * XP.reactionReceived + challenges * XP.challenge + discoveryPoints * XP.discovery + betsXp);
+  const xpSafe = Math.max(0, xp);
+  let level = 0; while (level + 1 < RANKS.length && xpSafe >= RANKS[level + 1]) level++;
   const floor = RANKS[level], next = RANKS[level + 1] ?? null;
-  return { xp, level, floor, next, progress: next ? (xp - floor) / (next - floor) : 1, parts };
+  return { xp: xpSafe, level, floor, next, progress: next ? (xpSafe - floor) / (next - floor) : 1, parts };
 });

@@ -8,6 +8,11 @@ import { getFollowedArtists } from "@/lib/reviews";
 import { getRelated } from "@/lib/deezer";
 import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
+import { BET, maxStake, withLive, type Bet } from "@/lib/bets";
+import { BetPanel } from "@/components/BetPanel";
+import { BetTicket } from "@/components/BetTicket";
+import { getXp } from "@/lib/xp";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -27,6 +32,14 @@ export default async function ArtistPage({ params }: Props) {
   let followers = 0;
   if (viewer.sb) { const { count } = await viewer.sb.from("artist_follows").select("*", { count: "exact", head: true }).eq("artist_id", ar.id); followers = count ?? 0; }
   const ti = tier(ar.nb_fan);
+  // Apuestas de oído: tu apuesta por este artista (si la hay) y cuánta XP puedes jugarte
+  const fans = ar.nb_fan ?? 0;
+  const eligible = fans >= BET.minFans && fans < BET.maxFans;
+  const [myBetRow, xp] = viewer.sb && viewer.user ? await Promise.all([
+    viewer.sb.from("bets").select("*").eq("user_id", viewer.user.id).eq("artist_id", ar.id).maybeSingle().then((r) => (r.error ? null : (r.data as Bet | null))),
+    getXp(viewer.sb, viewer.user.id),
+  ]) : [null, null];
+  const myBet = myBetRow ? (await withLive([myBetRow]))[0] : null;
   const byDate = [...releases].sort((x, y) => (y.release_date ?? "").localeCompare(x.release_date ?? ""));
   const albums = byDate.filter((a) => a.record_type === "album");
   const singles = byDate.filter((a) => a.record_type === "single" || a.record_type === "ep");
@@ -49,6 +62,13 @@ export default async function ArtistPage({ params }: Props) {
         </div>
       </section>
       <div className="wrap">
+        {(eligible || myBet) && (
+          <section className="section bet-sec">
+            {myBet ? <><div className="sec-head"><h2>{t.bets.yourBet}</h2><Link href="/apuestas">{t.bets.title} →</Link></div><BetTicket b={myBet} t={t} locale={locale} /></>
+              : <details className="invite"><summary><i aria-hidden="true" /><b>{t.bets.place}</b><span>{t.bets.inviteLine(ar.name)}</span><em>→</em></summary>
+                  <BetPanel artist={{ id: ar.id, name: ar.name, fans }} loggedIn={!!viewer.user} maxStake={maxStake(xp?.xp ?? 0)} days={BET.days} eligible={eligible} enabled={!!supabaseAdmin()} /></details>}
+          </section>
+        )}
         <section className="section">
           <div className="sec-head"><h2>{t.artist.albums}</h2><span>{albums.length}</span></div>
           {albums.length ? <div className="grid">{withArtist(albums).map((a) => <Poster key={a.id} a={a} />)}</div> : <p className="empty">{t.artist.noAlbums}</p>}
