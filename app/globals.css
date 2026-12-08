@@ -1227,3 +1227,129 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .invite > summary:hover em { translate: 3px 0 }
 .invite[open] > summary { display: none }
 .invite[open] > .bet-panel { animation: price-in .35s var(--ease-out, ease) }
+
+/* Entradas discretas a otras zonas (gemelos, pasaporte, clubs…) */
+.teaser { display: flex; align-items: center; gap: 12px; max-width: 520px; margin: 4px 0 8px; padding: 12px 16px; border-radius: 10px; color: var(--fg); border: 1.5px dashed color-mix(in srgb, var(--fg) 35%, transparent); transition: border-color .2s var(--ease-out, ease), background-color .2s var(--ease-out, ease) }
+.teaser i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent) }
+.teaser span { display: flex; flex-direction: column } .teaser small { color: var(--muted); font-size: 13px }
+.teaser em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--accent-text); transition: translate .2s var(--ease-out, ease) }
+@media (hover: hover) { .teaser:hover { border-color: var(--fg); background: var(--surface) } .teaser:hover em { translate: 3px 0 } }
+.teasers { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px } .teasers .teaser { flex: 1 1 260px; margin: 0 }
+
+/* Gemelos de oído */
+.twins { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px }
+.twin { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 20px 16px 16px; border-radius: 12px; background: var(--surface); border: 2px solid var(--fg); box-shadow: 4px 4px 0 var(--fg) }
+.twin.opp { box-shadow: 4px 4px 0 var(--lo) }
+.twin-ring { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: conic-gradient(var(--accent) var(--m), var(--surface-2) 0) }
+.twin.opp .twin-ring { background: conic-gradient(var(--lo) var(--m), var(--surface-2) 0) }
+.twin-ring > b { position: absolute; bottom: -6px; right: -10px; font: 700 13px var(--f-mono, var(--f-body)); padding: 2px 7px; border-radius: 99px; background: var(--fg); color: var(--bg) }
+.twin-name { display: flex; flex-direction: column; color: inherit } .twin-name small { color: var(--muted); font-size: 12px }
+.twin-covers { display: flex; gap: 6px } .twin-covers img { width: 44px; height: 44px; border-radius: 3px; object-fit: cover; border: 1.5px solid var(--fg) }
+.twin-actions { display: flex; gap: 8px; margin-top: 4px }
+
+/* ===================== Formularios compactos y buscadores ===================== */
+.passport-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; padding: 16px; margin-top: 4px; border-radius: 10px; background: var(--surface); border: 2px solid var(--fg); box-shadow: 4px 4px 0 var(--fg); max-width: 900px }
+.passport-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: var(--muted) }
+.passport-form label.wide { grid-column: span 2 }
+.passport-form input { height: 42px; padding: 0 12px; border-radius: 6px; border: 2px solid var(--fg); background: var(--bg); color: var(--fg); font: 500 15px var(--f-body) }
+.passport-form .btn { height: 42px }
+.passport-form .bet-err { grid-column: 1 / -1 }
+.picker { position: relative }
+.picker input { width: 100%; height: 42px; padding: 0 12px; border-radius: 6px; border: 2px solid var(--fg); background: var(--bg); color: var(--fg); font: 500 15px var(--f-body) }
+.picker ul { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px; border-radius: 8px; background: var(--surface); border: 2px solid var(--fg); box-shadow: 4px 4px 0 var(--fg) }
+.picker li button { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 6px; border: 0; background: none; color: var(--fg); text-align: left; font: 500 14px var(--f-body); border-radius: 6px; cursor: pointer }
+.picker li button:hover { background: var(--surface-2) }
+.picker img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover }
+.picker small { color: var(--muted); font-size: 11px }
+.picked { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 10px; border-radius: 6px; border: 2px solid var(--fg); background: var(--accent); color: var(--accent-ink); font: 700 14px var(--f-body); cursor: pointer }
+.picked img { width: 28px; height: 28px; border-radius: 50% } .picked span { margin-left: auto }
+
+/* ===================== Pasaporte: sellos de goma ===================== */
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px }
+.stamp-card { position: relative }
+.stamp-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; aspect-ratio: 1.15; padding: 12px; text-align: center; color: var(--c);
+  border: 3px double var(--c); border-radius: 12px; rotate: var(--r); background: color-mix(in srgb, var(--c) 6%, transparent); transition: rotate .25s var(--ease-out, ease), scale .25s var(--ease-out, ease) }
+.stamp-in small { font: 700 10px var(--f-mono, var(--f-body)); text-transform: uppercase; letter-spacing: .12em }
+.stamp-in b { font-family: var(--f-display); font-size: 19px; line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; overflow-wrap: anywhere }
+.stamp-in span { font: 700 12px var(--f-mono, var(--f-body)) }
+.stamp-in em { font-style: normal; font-size: 11px; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.stamp-in i { margin-top: 4px; font: 800 9.5px var(--f-body); font-style: normal; text-transform: uppercase; letter-spacing: .08em; padding: 2px 6px; border: 1.5px solid currentColor; border-radius: 3px }
+.stamp-card.small .stamp-in { border-style: solid; border-width: 3px }
+@media (hover: hover) { .stamp-in:hover { rotate: 0deg; scale: 1.03 } }
+.stamp-x { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--fg); background: var(--surface); color: var(--fg); font-size: 15px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .2s }
+.stamp-card:hover .stamp-x, .stamp-x:focus-visible { opacity: 1 }
+@media (hover: none) { .stamp-x { opacity: 1 } }
+
+/* ===================== Quiz ===================== */
+.quiz-head { display: flex; align-items: center; gap: 18px; margin: 22px 0 6px }
+.quiz-head img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--fg) }
+.quiz-head h1 { font-size: clamp(26px, 4vw, 42px) }
+.quiz-head .kicker, .zine-head .kicker { display: inline-block; font: 700 12px var(--f-mono, var(--f-body)); text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; background: var(--fg); color: var(--bg); border-radius: 3px; margin-bottom: 6px }
+.quiz-box { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 14px; background: var(--surface); border: 2px solid var(--fg); box-shadow: 6px 6px 0 var(--accent); align-self: start }
+.quiz-start { align-items: flex-start }
+.quiz-go { height: 54px; padding: 0 34px; font-size: 17px }
+.small { font-size: 13px; margin: 0 }
+.quiz-top { display: flex; justify-content: space-between; font: 700 12px var(--f-mono, var(--f-body)); text-transform: uppercase; color: var(--muted) }
+.quiz-time { color: var(--fg) }
+.quiz-dots { display: flex; gap: 5px } .quiz-dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--fg) }
+.quiz-dots i.done { background: var(--fg) } .quiz-dots i.on { background: var(--accent) }
+.quiz-cover { width: 120px; height: 120px; border-radius: 6px; object-fit: cover; border: 2px solid var(--fg); align-self: center }
+.quiz-q { font-size: clamp(20px, 2.6vw, 26px); line-height: 1.2 }
+.quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+@media (max-width: 560px) { .quiz-opts { grid-template-columns: 1fr } }
+.quiz-opts button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: 8px; border: 2px solid var(--fg); background: var(--bg); color: var(--fg); font: 600 15px var(--f-body); text-align: left; cursor: pointer; box-shadow: 3px 3px 0 var(--fg); transition: transform .1s var(--ease-out, ease), box-shadow .1s var(--ease-out, ease), background-color .15s }
+.quiz-opts button span { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; background: var(--fg); color: var(--bg); font: 700 12px var(--f-mono, var(--f-body)) }
+.quiz-opts button:hover { background: color-mix(in srgb, var(--accent) 18%, var(--bg)) }
+.quiz-opts button:active { transform: translate(3px, 3px); box-shadow: none }
+.quiz-score { display: flex; flex-direction: column } .quiz-score b { font: 800 56px var(--f-display); letter-spacing: -.04em; line-height: 1 } .quiz-score span { color: var(--muted); font-weight: 600 }
+.quiz-recap { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px }
+.quiz-recap li { padding-left: 4px } .quiz-recap li span { display: block; color: var(--muted) }
+.quiz-recap li.ok b { color: var(--hi) } .quiz-recap li.ko b { color: var(--lo) }
+.chips-list { display: flex; flex-wrap: wrap; gap: 8px }
+
+/* ===================== Clubs (al estilo Discord) ===================== */
+.club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px }
+.club-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; border-radius: 10px; color: inherit; background: var(--surface); border: 2px solid var(--fg); box-shadow: 3px 3px 0 var(--fg) }
+.club-card img, .club-ph { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1.5px solid var(--fg) }
+.club-ph { display: grid; place-items: center; font: 800 30px var(--f-display); background: var(--accent); color: var(--accent-ink) }
+.club-card span { display: flex; flex-direction: column; min-width: 0 } .club-card small { color: var(--muted); font-size: 12px }
+.club-card em { font-style: normal; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@media (hover: hover) { .club-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--fg) } }
+
+.club { display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 0; margin: 24px 0 40px; border: 2px solid var(--fg); border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: 6px 6px 0 var(--fg); height: min(78vh, 760px) }
+@media (max-width: 980px) { .club { grid-template-columns: minmax(0, 1fr); height: auto } .club-right { order: -1 } }
+.club-side { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--surface-2); border-right: 2px solid var(--fg) }
+.club-name b { display: block; font-family: var(--f-display); font-size: 20px; letter-spacing: -.02em; line-height: 1.1 } .club-name small { color: var(--muted); font-size: 12px }
+.club-channels { display: flex; flex-direction: column; gap: 2px }
+.club-channels a { padding: 7px 10px; border-radius: 6px; color: var(--muted); font: 600 14px var(--f-body) }
+.club-channels a.on { color: var(--fg); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--fg) }
+@media (hover: hover) { .club-channels a:hover { color: var(--fg) } }
+@media (max-width: 980px) { .club-side { border-right: 0; border-bottom: 2px solid var(--fg) } .club-channels { flex-direction: row; overflow-x: auto } }
+.club-leave { margin-top: auto; align-self: flex-start; font-size: 13px }
+.club-main { display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+.club-head { display: flex; gap: 12px; align-items: baseline; padding: 14px 18px; border-bottom: 2px solid var(--fg) } .club-head span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.club-msgs { flex: 1; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; min-height: 260px; max-height: 60vh }
+@media (min-width: 981px) { .club-msgs { max-height: none } }
+.cmsg { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding-top: 10px }
+.cmsg.grouped { padding-top: 0 } .cmsg.grouped > div { grid-column: 2 }
+.cmsg-head { margin: 0; display: flex; gap: 8px; align-items: baseline } .cmsg-head small { color: var(--muted); font-size: 11px }
+.cmsg-body { margin: 0; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap }
+.club-empty { margin: auto; text-align: center }
+.club-compose { display: flex; gap: 8px; padding: 12px; border-top: 2px solid var(--fg) }
+.club-compose input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 8px; border: 2px solid var(--fg); background: var(--bg); color: var(--fg); font: 500 15px var(--f-body) }
+.club-join-note { padding: 14px 18px; margin: 0; border-top: 2px solid var(--fg) }
+.club-right { display: flex; flex-direction: column; gap: 18px; padding: 16px; border-left: 2px solid var(--fg); overflow-y: auto }
+@media (max-width: 980px) { .club-right { border-left: 0; border-bottom: 2px solid var(--fg) } }
+.club-right small { font: 700 11px var(--f-mono, var(--f-body)); text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.club-album { display: flex; flex-direction: column; gap: 8px }
+.club-album-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; color: inherit }
+.club-album-card img { width: 72px; height: 72px; border-radius: 4px; object-fit: cover; border: 2px solid var(--fg) }
+.club-album-card span { display: flex; flex-direction: column; min-width: 0; font-size: 14px } .club-album-card em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--accent-text) } .club-album-card i { font-style: normal; font-size: 12px; font-weight: 700; margin-top: 2px }
+.album-setter summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--accent-text) } .album-setter .picker { margin-top: 8px }
+.club-members { display: flex; flex-direction: column; gap: 8px }
+.club-members a { display: flex; align-items: center; gap: 8px; color: inherit; font-size: 14px } .club-members em { font-style: normal; color: #c98a00 }
+
+.artist-teasers { margin: 22px 0 0 } .artist-teasers .teaser, .artist-teasers .invite { flex: 1 1 250px }
+.artist-teasers .invite[open] { flex-basis: 100% }
+.invite > summary .inv-txt { display: flex; flex-direction: column; color: var(--fg); font-size: 15px } .invite > summary .inv-txt small { color: var(--muted); font-size: 13px }
+.teasers.more { margin: 26px 0 4px }

@@ -132,6 +132,21 @@ export default async function Home() {
 
       <Weekly week={week} challenge={challenge} t={t} />
 
+      {(() => {
+        // Más en Rela: dos invitaciones discretas que cambian cada día
+        const all = [
+          { href: "/clubes", b: t.clubs.teaser, s: t.clubs.teaserSub },
+          { href: "/apuestas", b: t.bets.title, s: t.bets.place },
+          { href: user ? "/gemelos" : "/entrar?next=/gemelos", b: t.twins.title, s: t.twins.teaserSub },
+          { href: user ? "/pasaporte" : "/entrar?next=/pasaporte", b: t.passport.teaser, s: t.passport.teaserSub },
+          { href: "/quiz", b: t.quiz.global, s: t.quiz.inviteSub },
+          { href: "/oidos", b: t.early.rankTitle, s: t.early.homeSub },
+        ];
+        const d = Math.floor(Date.now() / 864e5);
+        const two = [all[d % all.length], all[(d + 3) % all.length]];
+        return <nav className="teasers more" aria-label={t.clubs.more}>{two.map((x) => <Link key={x.href} href={x.href} className="teaser"><i aria-hidden="true" /><span><b>{x.b}</b><small>{x.s}</small></span><em>→</em></Link>)}</nav>;
+      })()}
+
       {rising.length > 0 && (
         <section className="section early-sec">
           <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta} →</Link></div>

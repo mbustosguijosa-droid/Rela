@@ -1,0 +1,45 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { getViewer } from "@/lib/auth";
+import { getT } from "@/lib/i18n-server";
+import { EarsNav } from "@/components/EarsNav";
+import { Avatar } from "@/components/Avatar";
+
+export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.quiz.global }; }
+
+/** Clasificación general del quiz: suma de la mejor partida en cada artista. */
+export default async function QuizBoard() {
+  const [{ sb }, { t, locale }] = await Promise.all([getViewer(), getT()]);
+  const { data, error } = sb ? await sb.from("quiz_scores").select("user_id, artist_id, artist_name, score").limit(5000) : { data: null, error: true };
+  const per = new Map<string, { total: number; artists: number }>();
+  const hot = new Map<number, { name: string; plays: number }>();
+  for (const r of data ?? []) {
+    const p = per.get(r.user_id) ?? { total: 0, artists: 0 }; p.total += r.score; p.artists++; per.set(r.user_id, p);
+    const h = hot.get(r.artist_id) ?? { name: r.artist_name, plays: 0 }; h.plays++; hot.set(r.artist_id, h);
+  }
+  const top = [...per.entries()].sort((a, b) => b[1].total - a[1].total).slice(0, 20);
+  const { data: people } = sb && top.length ? await sb.from("profiles").select("id, handle, name, avatar_url, accent").in("id", top.map(([id]) => id)) : { data: [] };
+  const P = new Map((people ?? []).map((p) => [p.id, p]));
+  const popular = [...hot.entries()].sort((a, b) => b[1].plays - a[1].plays).slice(0, 12);
+  return (
+    <div className="wrap oidos">
+      <EarsNav t={t} on="quiz" />
+      <section className="hello zine-head"><span className="kicker">{t.quiz.nav}</span><h1>{t.quiz.global}</h1><p>{t.quiz.globalSub}</p></section>
+      {error ? <p className="empty">{t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")}</p> : (
+        <div className="oidos-cols">
+          <section className="section">
+            {top.length ? <ol className="ears">{top.map(([id, s], i) => { const p = P.get(id); if (!p) return null; return (
+              <li key={id} className={i < 3 ? `podium p${i + 1}` : ""}>
+                <span className="ear-pos">{i + 1}</span>
+                <Link href={`/u/${p.handle}`} className="ear-who"><Avatar p={p} size={38} /><span><b>{p.name || p.handle}</b><small>{s.artists} quiz</small></span></Link>
+                <span className="ear-score"><b>{s.total.toLocaleString(locale)}</b></span>
+              </li>
+            ); })}</ol> : <p className="empty">{t.quiz.boardEmpty}</p>}
+          </section>
+          {popular.length > 0 && <aside className="oidos-side"><section className="section"><div className="sec-head"><h2>{t.quiz.nav}</h2></div>
+            <div className="chips-list">{popular.map(([id, h]) => <Link key={id} className="chip" href={`/quiz/${id}`}>{h.name}</Link>)}</div></section></aside>}
+        </div>
+      )}
+    </div>
+  );
+}

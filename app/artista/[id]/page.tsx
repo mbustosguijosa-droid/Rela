@@ -62,13 +62,15 @@ export default async function ArtistPage({ params }: Props) {
         </div>
       </section>
       <div className="wrap">
-        {(eligible || myBet) && (
-          <section className="section bet-sec">
-            {myBet ? <><div className="sec-head"><h2>{t.bets.yourBet}</h2><Link href="/apuestas">{t.bets.title} →</Link></div><BetTicket b={myBet} t={t} locale={locale} /></>
-              : <details className="invite"><summary><i aria-hidden="true" /><b>{t.bets.place}</b><span>{t.bets.inviteLine(ar.name)}</span><em>→</em></summary>
-                  <BetPanel artist={{ id: ar.id, name: ar.name, fans }} loggedIn={!!viewer.user} maxStake={maxStake(xp?.xp ?? 0)} days={BET.days} eligible={eligible} enabled={!!supabaseAdmin()} /></details>}
-          </section>
-        )}
+        {myBet && <section className="section bet-sec"><div className="sec-head"><h2>{t.bets.yourBet}</h2><Link href="/apuestas">{t.bets.title} →</Link></div><BetTicket b={myBet} t={t} locale={locale} /></section>}
+        <div className="teasers artist-teasers">
+          <Link href={`/quiz/${ar.id}`} className="teaser"><i aria-hidden="true" /><span><b>{t.quiz.invite(ar.name)}</b><small>{t.quiz.inviteSub}</small></span><em>→</em></Link>
+          <Link href={viewer.user ? "/pasaporte" : "/entrar?next=/pasaporte"} className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.seenLive(ar.name)}</b><small>{t.clubs.seenLiveSub}</small></span><em>→</em></Link>
+          {eligible && !myBet && (
+            <details className="invite"><summary><i aria-hidden="true" /><span className="inv-txt"><b>{t.bets.place}</b><small>{t.bets.inviteLine(ar.name)}</small></span><em>→</em></summary>
+              <BetPanel artist={{ id: ar.id, name: ar.name, fans }} loggedIn={!!viewer.user} maxStake={maxStake(xp?.xp ?? 0)} days={BET.days} eligible={eligible} enabled={!!supabaseAdmin()} /></details>
+          )}
+        </div>
         <section className="section">
           <div className="sec-head"><h2>{t.artist.albums}</h2><span>{albums.length}</span></div>
           {albums.length ? <div className="grid">{withArtist(albums).map((a) => <Poster key={a.id} a={a} />)}</div> : <p className="empty">{t.artist.noAlbums}</p>}

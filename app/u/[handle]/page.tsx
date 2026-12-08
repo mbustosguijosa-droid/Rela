@@ -20,6 +20,8 @@ import { earScore, earlyBadges, getEarlyFinds } from "@/lib/early";
 import { getXp } from "@/lib/xp";
 import { EarlyFinds } from "@/components/EarlyFinds";
 import { RankBadge } from "@/components/RankBadge";
+import { getConcerts } from "@/lib/passport";
+import { Stamps } from "@/components/Stamps";
 
 type Props = { params: Promise<{ handle: string }> };
 
@@ -64,7 +66,7 @@ export default async function ProfilePage({ params }: Props) {
     getReviews(sb, { userId: p.id, sort: "hot", limit: 6, viewerId: user?.id }),
     sb.from("reviews").select("*", { count: "exact", head: true }).eq("user_id", p.id),
   ]);
-  const [artistsFollowed, plans, finds] = await Promise.all([getFollowedArtists(sb, p.id), activePlans(sb, p.id), getEarlyFinds(sb, p.id, { live: true })]);
+  const [artistsFollowed, plans, finds, concerts] = await Promise.all([getFollowedArtists(sb, p.id), activePlans(sb, p.id), getEarlyFinds(sb, p.id, { live: true }), getConcerts(sb, p.id)]);
   const xp = await getXp(sb, p.id, earScore(finds));
   const earBadges = earlyBadges(finds);
   const items = ((rated ?? []) as unknown as RatedRow[]).filter((r) => r.releases);
@@ -143,6 +145,13 @@ export default async function ProfilePage({ params }: Props) {
           {earBadges.length > 0 && <div className="ear-badges">{earBadges.map((b) => <span key={b} className={`ear-badge ${b}`} title={t.early.badges[b][1]}>{t.early.badges[b][0]}</span>)}</div>}
           {finds.length ? <EarlyFinds finds={finds} t={t} locale={locale} /> : <p className="empty">{own ? <>{t.early.empty} <Link className="linkbtn" href="/buscar?nivel=under">{t.early.findMore}</Link></> : t.early.emptyOther}</p>}
         </section>
+
+        {concerts && concerts.length > 0 && (
+          <section className="section">
+            <div className="sec-head"><div><h2>{own ? t.passport.title : t.passport.titleOf(name)}</h2><span>{t.passport.stamps(concerts.length)}</span></div>{own && <Link href="/pasaporte">{t.passport.add} →</Link>}</div>
+            <Stamps list={concerts} t={t} locale={locale} limit={8} />
+          </section>
+        )}
 
         {monthTop.length > 0 && (
           <section className="section month-top">

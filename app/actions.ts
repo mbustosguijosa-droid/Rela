@@ -293,3 +293,110 @@ export async function placeBet(artistId: number, multiplier: number, stake: numb
   revalidatePath(`/artista/${ar.id}`);
   return { ok: true, id: data.id };
 }
+
+/* ---------- Buscar artistas (para formularios) ---------- */
+export async function findArtists(q: string): Promise<{ id: number; name: string; picture: string | null; fans: number }[]> {
+  const query = q.trim(); if (query.length < 2) return [];
+  const { searchArtists } = await import("@/lib/deezer");
+  return (await searchArtists(query, 6)).map((a) => ({ id: a.id, name: a.name, picture: a.picture_medium ?? null, fans: a.nb_fan ?? 0 }));
+}
+
+/* ---------- Pasaporte de conciertos ---------- */
+export async function addConcert(input: { artistId: number; seenOn: string; venue: string; city: string }): Promise<Result> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const { t } = await getT();
+  const { getArtist } = await import("@/lib/deezer");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.seenOn) || input.seenOn > new Date().toISOString().slice(0, 10)) return { ok: false, error: t.passport.badDate };
+  const ar = await getArtist(input.artistId); if (!ar) return { ok: false, error: t.passport.noArtist };
+  const { error } = await v.sb.from("concerts").insert({
+    user_id: v.user.id, artist_id: ar.id, artist_name: ar.name, picture_url: ar.picture_medium ?? null, fans_at: ar.nb_fan ?? null,
+    venue: input.venue.trim().slice(0, 80), city: input.city.trim().slice(0, 60), seen_on: input.seenOn,
+  });
+  if (error?.code === "23505") return { ok: false, error: t.passport.dup };
+  if (error) return { ok: false, error: await errText(error) };
+  revalidatePath("/pasaporte");
+  return { ok: true };
+}
+export async function deleteConcert(id: string): Promise<Result> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const { error } = await v.sb.from("concerts").delete().eq("id", id).eq("user_id", v.user.id);
+  revalidatePath("/pasaporte");
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+/* ---------- Quiz de artistas ---------- */
+export async function startQuiz(artistId: number) {
+  const v = await viewerOrNull();
+  const { buildQuiz, sealAnswers } = await import("@/lib/quiz");
+  const quiz = await buildQuiz(artistId);
+  if (!quiz || quiz.questions.length < 5) return { ok: false as const };
+  const token = sealAnswers({ u: v?.user.id ?? "", a: quiz.answers, ar: quiz.artist.id, name: quiz.artist.name, t: Date.now() });
+  return { ok: true as const, questions: quiz.questions, token };
+}
+
+export async function submitQuiz(token: string, picks: number[]) {
+  const { openAnswers, quizScore } = await import("@/lib/quiz");
+  const { supabaseAdmin } = await import("@/lib/supabase/admin");
+  const d = openAnswers(token);
+  if (!d) return { ok: false as const };
+  const seconds = Math.round((Date.now() - d.t) / 1000);
+  const correct = d.a.reduce((n, a, i) => n + (picks[i] === a ? 1 : 0), 0);
+  const score = quizScore(correct, d.a.length, seconds);
+  let saved = false, best = score;
+  const v = await viewerOrNull(); const admin = supabaseAdmin();
+  // Solo cuenta si quien juega es quien empezó la partida, y en menos de 15 minutos
+  if (v && admin && d.u === v.user.id && seconds < 900) {
+    const { data: prev } = await admin.from("quiz_scores").select("score").eq("user_id", v.user.id).eq("artist_id", d.ar).maybeSingle();
+    if (!prev || prev.score < score) await admin.from("quiz_scores").upsert({ user_id: v.user.id, artist_id: d.ar, artist_name: d.name, score, correct, total: d.a.length, seconds, played_at: new Date().toISOString() });
+    best = Math.max(score, prev?.score ?? 0); saved = true;
+    revalidatePath(`/quiz/${d.ar}`);
+  }
+  return { ok: true as const, correct, total: d.a.length, score, seconds, answers: d.a, saved, best };
+}
+
+/* ---------- Clubs de escucha ---------- */
+const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+
+export async function createClub(name: string, description: string): Promise<{ ok: true; slug: string } | { ok: false; error: string }> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const { t } = await getT();
+  const n = name.trim(); if (n.length < 3 || n.length > 50) return { ok: false, error: t.clubs.badName };
+  const slug = slugify(n); if (slug.length < 3) return { ok: false, error: t.clubs.badName };
+  const { data, error } = await v.sb.from("clubs").insert({ slug, name: n, description: description.trim().slice(0, 200), owner_id: v.user.id }).select("id, slug").single();
+  if (error?.code === "23505") return { ok: false, error: t.clubs.taken };
+  if (error || !data) return { ok: false, error: await errText(error) };
+  await v.sb.from("club_members").insert({ club_id: data.id, user_id: v.user.id, role: "owner" });
+  revalidatePath("/clubes");
+  return { ok: true, slug: data.slug };
+}
+
+export async function joinClub(clubId: string, join: boolean): Promise<Result> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const q = join ? v.sb.from("club_members").insert({ club_id: clubId, user_id: v.user.id, role: "member" })
+    : v.sb.from("club_members").delete().eq("club_id", clubId).eq("user_id", v.user.id);
+  const { error } = await q;
+  revalidatePath("/clubes");
+  return error && error.code !== "23505" ? { ok: false, error: error.message } : { ok: true };
+}
+
+export async function sendClubMessage(clubId: string, channel: string, body: string) {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const text = body.trim(); if (!text || text.length > 1000 || !["general", "disco", "recos"].includes(channel)) return { ok: false as const, error: (await E()).writeSomething };
+  const { data, error } = await v.sb.from("club_messages").insert({ club_id: clubId, channel, user_id: v.user.id, body: text }).select("*").single();
+  if (error || !data) return { ok: false as const, error: await errText(error) };
+  return { ok: true as const, message: data };
+}
+
+export async function findAlbums(q: string): Promise<{ id: number; title: string; artist: string; cover: string }[]> {
+  const query = q.trim(); if (query.length < 2) return [];
+  const { searchAlbums } = await import("@/lib/deezer");
+  return (await searchAlbums(query, 6)).map((a) => ({ id: a.id, title: a.title, artist: a.artist?.name ?? "", cover: a.cover_medium }));
+}
+
+export async function setClubAlbum(clubId: string, albumId: number): Promise<Result> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  await ensureRelease(v.sb, albumId);
+  const { error } = await v.sb.from("clubs").update({ album_id: albumId, album_set_at: new Date().toISOString() }).eq("id", clubId).eq("owner_id", v.user.id);
+  revalidatePath("/clubes");
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
