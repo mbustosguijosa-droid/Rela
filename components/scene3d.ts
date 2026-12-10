@@ -26,6 +26,8 @@ export type ScreenInfo = {
   onlineCount: number;
   /** Portadas pegadas en el estudio: lo último que has puntuado o, sin cuenta, lo más escuchado hoy. */
   wall: Album[];
+  /** La canción que suena en la entrada (se pinta en el monitor); si no hay, la primera portada de la pared. */
+  playing?: Album | null;
   labels: {
     online: string; onlineNow: string; you: string; google: string; email: string; enter: string;
     messages: string; friends: string; explore: string; nobody: string; top4: string; noFriends: string; profile: string; hi: string;
@@ -421,7 +423,10 @@ async function paintNowPlaying(tex: THREE.CanvasTexture, a: Album | undefined, l
   g.fillStyle = PAPER; g.fillRect(0, 42, 170, 250);
   g.drawImage(img, 14, 56, 142, 142); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(14, 56, 142, 142);
   g.fillStyle = ACC; g.font = "500 15px 'DM Mono', monospace"; g.textAlign = "left"; g.fillText(`● ${label.toUpperCase()}`, 14, 224);
-  g.fillStyle = INK; g.font = "700 18px Figtree, sans-serif"; g.fillText(fitText(g, a.title, 146), 14, 250);
+  // "Canción · Artista": la canción en negrita y el artista debajo
+  const [song, by] = a.title.split(" · ");
+  g.fillStyle = INK; g.font = "700 18px Figtree, sans-serif"; g.fillText(fitText(g, song, 146), 14, 250);
+  if (by) { g.fillStyle = "#6b6255"; g.font = "500 15px Figtree, sans-serif"; g.fillText(fitText(g, by, 146), 14, 272); }
   tex.needsUpdate = true;
 }
 
@@ -429,8 +434,15 @@ async function paintNowPlaying(tex: THREE.CanvasTexture, a: Album | undefined, l
 export function createScene(container: HTMLElement, initial: ScreenInfo, onAction: (a: ScreenAction) => void, opts: SceneOptions) {
   let info = initial;
   let lite = opts.lite;
-  const maxDpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2);
-  let dpr = Math.min(maxDpr, lite ? 1 : 1.5);
+  // Presupuesto de píxeles: en pantallas grandes la escena se dibuja a ~2 megapíxeles (antes 1,5x-2x: hasta 5 MP
+  // dos veces por imagen, con el trazo). Con el antialias y el trazo grueso no se nota y va mucho más fluido.
+  const BUDGET = lite ? 0.9e6 : 2.0e6;
+  let cap = lite ? 1.25 : 2; // baja si la gráfica no llega; nunca vuelve a subir (eso causaba tirones al mover el ratón)
+  const budgetDpr = () => {
+    const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
+    return Math.max(lite ? 0.7 : 0.8, Math.min(window.devicePixelRatio || 1, cap, Math.sqrt(BUDGET / (w * h))));
+  };
+  let dpr = budgetDpr();
   const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -884,7 +896,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       inner.position.set(-(box.min.x + sz.x / 2), -box.min.y, -(box.min.z + sz.z / 2));
       const scr = meshesOf(m).find((p) => (p.material as THREE.Material).name === "Screen");
       if (scr) {
-        const tex = dawTex(1280); tex.flipY = false; dawTexes.push(tex); paintNowPlaying(tex, info.wall[0], info.labels.nowPlaying);
+        const tex = dawTex(1280); tex.flipY = false; dawTexes.push(tex); paintNowPlaying(tex, info.playing ?? info.wall[0], info.labels.nowPlaying);
         scr.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
         holder.updateMatrixWorld(true);
         const sb = new THREE.Box3().setFromObject(scr);
@@ -970,6 +982,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   }
   function fit() {
     const w = container.clientWidth, h = container.clientHeight;
+    const d = budgetDpr(); if (Math.abs(d - dpr) > 0.01) { dpr = d; renderer.setPixelRatio(dpr); }
     renderer.setSize(w, h, false); effect.setSize(w, h); camera.aspect = w / h;
     if (camera.aspect < 0.8) { camera.fov = 68; startPos.set(0.95, 2.45, 4.25); target.set(-0.95, 0.75, -3.0); }
     else if (camera.aspect < 1.25) { camera.fov = 52; startPos.set(-0.05, 2.45, 4.7); target.set(-1.1, 0.7, -3.0); }
@@ -1021,7 +1034,8 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   const finishPops = () => { pops.forEach((q) => { q.o.scale.copy(q.s); q.o.visible = !q.o.userData.gone; }); pops = []; shadows.forEach((m) => { if (m.userData.base !== undefined) (m.material as THREE.MeshBasicMaterial).opacity = m.userData.base; }); };
 
   /* Bucle: lo ambiental va a doses (12 fps) y el trazo tiembla en cada imagen; la cámara va fluida */
-  let ready = false, hits: Hit[] = [], raf = 0, alive = true, last = 0, t0 = performance.now(), frames = 0, slow = 0, fast = 0, slowAcc = 0, slowN = 0;
+  let ready = false, hits: Hit[] = [], raf = 0, alive = true, last = 0, t0 = performance.now(), frames = 0, slowAcc = 0, slowN = 0;
+  let prevMoving = false, mAcc = 0, mN = 0;
   let started = false, lastStep = -1, signAt = 0, phT = 0, lastAmb = 0;
   const render = () => { if (ready) effect.render(scene, camera); };
   const fromPos = new THREE.Vector3(), fromUp = new THREE.Vector3(), fromLook = new THREE.Vector3(), endLook = new THREE.Vector3(), endPos = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -1061,7 +1075,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   /** Si se despliega a tirones, pasa a la versión ligera sobre la marcha (menos resolución y sin lo del fondo). */
   function degrade() {
     if (lite) return; lite = true;
-    dpr = Math.min(dpr, 0.85); renderer.setPixelRatio(dpr); fit();
+    cap = Math.min(cap, 0.85); fit();
     [...propsFar, lampPole, shade].forEach((o) => { o.visible = false; o.userData.gone = true; });
     dustGeo.setDrawRange(0, 45); par.tx = par.ty = 0;
   }
@@ -1116,13 +1130,9 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     if (dt < 15) return; // máximo ~60 fps
     last = now;
     const fdt = Math.min(dt, 100);
-    if (ready && opening && !lite && frames > 2) { slowAcc += dt; slowN++; if (slowN === 24 && slowAcc / slowN > 55) degrade(); }
-    if (ready && frames++ > 20 && !going && !opening) {
-      if (dt > 28) { slow++; fast = 0; } else if (dt < 18) { fast++; slow = 0; }
-      if (slow > 25 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); fit(); slow = 0; }
-      else if (fast > 120 && dpr < maxDpr) { dpr = Math.min(maxDpr, dpr + 0.25); renderer.setPixelRatio(dpr); fit(); fast = 0; }
-    }
+    if (ready && opening && !lite && frames++ > 2) { slowAcc += dt; slowN++; if (slowN === 24 && slowAcc / slowN > 55) degrade(); }
     (window as unknown as { __relaFrame?: number }).__relaFrame = Math.round(dt);
+    (window as unknown as { __relaStats?: () => object }).__relaStats ??= () => ({ ...renderer.info.render, dpr, w: container.clientWidth, h: container.clientHeight, lite });
     // La energía sigue al fader con suavidad: las luces y el ritmo no saltan de golpe
     energy += (level - energy) * (1 - Math.exp(-fdt / 140));
     const step = Math.floor((now - t0) / STEP), newStep = step !== lastStep;
@@ -1156,14 +1166,18 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     const k = 1 - Math.exp(-fdt / 260);
     par.x += (par.tx - par.x) * k; par.y += (par.ty - par.y) * k;
     const moving = dirty || Math.abs(par.tx - par.x) + Math.abs(par.ty - par.y) > 0.002 || Math.abs(level - energy) > 0.002;
-    if (moving) { dirty = false; idleCamera(); render(); } else if (newStep) render();
+    if (moving) {
+      // Solo cuentan las imágenes seguidas que se dibujan de verdad: si van por debajo de ~40 fps, menos resolución
+      if (prevMoving) { mAcc += dt; mN++; if (mN >= 20) { if (mAcc / mN > 25 && dpr > 0.8) { cap = Math.max(0.8, dpr * 0.85); fit(); } mAcc = 0; mN = 0; } }
+      prevMoving = true; dirty = false; idleCamera(); render();
+    } else { prevMoving = false; mAcc = 0; mN = 0; if (newStep) render(); }
   }
 
   fit();
   renderer.domElement.style.opacity = "0";
   renderer.domElement.style.transition = "opacity .5s ease";
   // Filtrado anisótropo al máximo: las texturas inclinadas (mesa, suelo, pantallas) no se emborronan
-  const aniso = renderer.capabilities.getMaxAnisotropy();
+  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const sharpen = () => scene.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
     (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => {
@@ -1188,7 +1202,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   const redraw = async () => { const id = ++drawId; const h = await drawScreen(sg, info); if (id !== drawId) return; hits = h; screenTex.needsUpdate = true; render(); };
   redraw();
   buildWall(info.wall, info.labels.wall);
-  dawTexes.forEach((t) => paintNowPlaying(t, info.wall[0], info.labels.nowPlaying));
+  dawTexes.forEach((t) => paintNowPlaying(t, info.playing ?? info.wall[0], info.labels.nowPlaying));
 
   const onResize = () => { fit(); render(); };
   window.addEventListener("resize", onResize);
@@ -1245,10 +1259,11 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
 
   return {
     update(next: ScreenInfo) {
-      const wallChanged = next.wall[0]?.id !== info.wall[0]?.id || next.labels.nowPlaying !== info.labels.nowPlaying;
+      const nowOf = (x: ScreenInfo) => x.playing ?? x.wall[0];
+      const wallChanged = nowOf(next)?.cover !== nowOf(info)?.cover || nowOf(next)?.title !== nowOf(info)?.title || next.labels.nowPlaying !== info.labels.nowPlaying;
       info = next; fadeMat.color.set(next.bg); coverMat.color.set(next.bg); fullMat.color.set(next.bg); redraw();
       buildWall(next.wall, next.labels.wall);
-      if (wallChanged) dawTexes.forEach((t) => paintNowPlaying(t, next.wall[0], next.labels.nowPlaying));
+      if (wallChanged) dawTexes.forEach((t) => paintNowPlaying(t, nowOf(next), next.labels.nowPlaying));
     },
     /** El fader movido desde fuera (el de la interfaz o el teclado). */
     setLevel(x: number) { setLevelInternal(x); },

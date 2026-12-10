@@ -1,7 +1,8 @@
 // Sonido de la entrada, sintetizado en el navegador (Web Audio): no descarga ningún archivo.
 // - Solo suena después de que la persona toque algo (los navegadores bloquean el audio antes).
 // - "Saltar" no lo activa; el botón de silencio se recuerda entre visitas.
-// - Al subir el fader, el ritmo entra poco a poco y el filtro se abre ("como si sonara en la sala de al lado").
+// - Al subir el fader, la música entra poco a poco y el filtro se abre ("como si sonara en la sala de al lado").
+// - Si hay canción (tu top 4, lo último que escuchaste o algo en tendencia) suena esa; si no carga, un ritmo lo-fi sintetizado.
 
 const KEY = "rela:sound";
 const BPM = 92, SIXTEENTH = 60 / BPM / 4;
@@ -10,6 +11,9 @@ const CHORDS = [[220, 261.63, 329.63, 392, 493.88], [174.61, 220, 261.63, 329.63
 const BASS = [55, 43.65, 65.41, 49];
 
 type AC = AudioContext;
+export type IntroTrack = { src: string; title: string; artist: string; cover: string; kind: "top4" | "recent" | "trend" };
+// 0,05 s de silencio: "desbloquea" el reproductor en iOS dentro del gesto aunque la canción aún no haya llegado
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
 class IntroSound {
   muted: boolean;
@@ -26,6 +30,11 @@ class IntroSound {
   private level = 0;
   private lastPop = 0;
   private closed = false;
+  private track: IntroTrack | null = null;
+  private audio: HTMLAudioElement | null = null;
+  /** La canción está sonando de verdad (si no, el ritmo sintetizado la sustituye). */
+  private live = false;
+  private failed = false;
 
   constructor() {
     let m = false;
@@ -38,7 +47,47 @@ class IntroSound {
     if (this.muted || this.closed) return;
     if (!this.ctx) this.build();
     this.ctx?.resume().catch(() => {});
+    this.prime();
   }
+
+  /** La canción de la entrada. Puede llegar antes o después del primer toque. */
+  setTrack(t: IntroTrack) {
+    if (this.closed || this.track?.src === t.src) return;
+    this.track = t; this.failed = false;
+    if (this.audio) this.play();
+  }
+
+  get playing() { return this.live ? this.track : null; }
+
+  /** Dentro del gesto: crea el reproductor y lo conecta al filtro del fader. */
+  private prime() {
+    if (this.audio || !this.ctx || !this.music) return;
+    try {
+      const a = new Audio(); a.crossOrigin = "anonymous"; a.loop = true; a.preload = "auto";
+      this.ctx.createMediaElementSource(a).connect(this.music);
+      a.addEventListener("playing", () => { if (a.src !== SILENT) { this.live = true; this.stopSynth(); } });
+      a.addEventListener("error", () => { if (a.src && a.src !== SILENT) this.fail(); });
+      this.audio = a;
+      if (this.track) this.play();
+      else { a.src = SILENT; a.play().then(() => a.pause()).catch(() => {}); }
+    } catch { this.audio = null; }
+  }
+
+  private play() {
+    const a = this.audio; if (!a || !this.track || this.closed) return;
+    a.src = this.track.src;
+    a.play().catch(() => this.fail());
+    // Si en 5 s no suena (red lenta), sigue el ritmo sintetizado
+    setTimeout(() => { if (!this.live && !this.closed) this.fail(); }, 5000);
+  }
+
+  private fail() {
+    if (this.failed) return; this.failed = true; this.live = false;
+    try { this.audio?.pause(); } catch { /* nada */ }
+    if (this.level > 0.01) this.setLevel(this.level);
+  }
+
+  private stopSynth() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
 
   get on() { return !!this.ctx && !this.muted && !this.closed; }
 
@@ -143,9 +192,11 @@ class IntroSound {
   setLevel(x: number) {
     this.level = Math.max(0, Math.min(1, x));
     const ctx = this.ctx; if (!ctx || !this.music || !this.filter) return;
-    if (this.level > 0.01 && !this.timer) { this.next = ctx.currentTime + 0.05; this.timer = setInterval(this.schedule, 60); this.schedule(); }
+    // Mientras la canción carga suena el ritmo sintetizado; al llegar, entra la canción y el ritmo se retira
+    if (this.level > 0.01 && !this.timer && !this.live) { this.next = ctx.currentTime + 0.05; this.timer = setInterval(this.schedule, 60); this.schedule(); }
     const now = ctx.currentTime;
-    this.music.gain.setTargetAtTime(0.85 * Math.pow(this.level, 1.25), now, 0.05);
+    // Una canción masterizada suena más fuerte que el ritmo sintetizado: algo menos de ganancia
+    this.music.gain.setTargetAtTime((this.live ? 0.7 : 0.85) * Math.pow(this.level, 1.25), now, 0.05);
     this.filter.frequency.setTargetAtTime(220 * Math.pow(2, this.level * 5.4), now, 0.06);
   }
 
@@ -181,19 +232,26 @@ class IntroSound {
     const ctx = this.ctx!, t = ctx.currentTime;
     this.setLevel(1);
     this.filter!.frequency.cancelScheduledValues(t); this.filter!.frequency.setValueAtTime(14000, t);
-    this.kick(t, 1, this.master!);
-    this.noiseHit(t, 1.4, 0.32, "highpass", 5200);
+    // Con canción, un golpe grave más suave (un bombo encima podría caer a destiempo)
+    this.kick(t, this.live ? 0.45 : 1, this.master!);
+    this.noiseHit(t, 1.4, this.live ? 0.22 : 0.32, "highpass", 5200);
   }
 
-  /** Se apaga suave y libera el audio. */
-  close(after = 0.9) {
+  /** Se apaga suave y libera el audio (la canción sigue un momento mientras aparece la página). */
+  close(after = this.live ? 1.4 : 0.9) {
     if (this.closed) return; this.closed = true;
-    const ctx = this.ctx; if (!ctx || !this.master) return;
-    const t = ctx.currentTime;
+    const ctx = this.ctx, a = this.audio;
+    if (!ctx || !this.master) { try { a?.pause(); } catch { /* nada */ } return; }
+    const t = ctx.currentTime, fade = this.live ? 1.8 : 1.1;
     this.master.gain.cancelScheduledValues(t);
     this.master.gain.setValueAtTime(this.master.gain.value, t + after);
-    this.master.gain.linearRampToValueAtTime(0, t + after + 1.1);
-    setTimeout(() => { if (this.timer) clearInterval(this.timer); this.timer = null; try { this.crackle?.stop(); } catch { /* ya parado */ } ctx.close().catch(() => {}); }, (after + 1.3) * 1000);
+    this.master.gain.linearRampToValueAtTime(0, t + after + fade);
+    setTimeout(() => {
+      this.stopSynth();
+      try { this.crackle?.stop(); } catch { /* ya parado */ }
+      try { a?.pause(); if (a) { a.removeAttribute("src"); a.load(); } } catch { /* nada */ }
+      ctx.close().catch(() => {});
+    }, (after + fade + 0.2) * 1000);
   }
 }
 

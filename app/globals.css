@@ -289,7 +289,7 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 .show-intro .intro { display: block; position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #f2ecdf; color: #1b1814; color-scheme: light;
   --ip: #f2ecdf; --ii: #1b1814; --ic: #ff6a3d }
 /* Grano de papel por encima de la escena: el 3D se lee como impreso, no como pantalla */
-.intro::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: .38; mix-blend-mode: multiply;
+.intro::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: .26;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .09  0 0 0 0 .07  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") }
 .intro-copy, .intro-cta, .intro-ctl { z-index: 3 }
 .intro-3d { position: absolute; inset: 0; animation: desk-in .6s ease-out backwards }
@@ -355,6 +355,17 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 .mixer-copy b { font: 800 clamp(21px, 2.3vw, 27px)/1.02 var(--f-display); letter-spacing: -.025em; color: var(--ii) }
 .mixer-copy small { font: 600 12.5px/1.35 var(--f-body); color: #6b6255; max-width: 31ch }
 .intro-mixer.hot .mixer-copy small, .intro-mixer.hot .mixer-vu { color: var(--ii) }
+/* La canción que suena: tu top 4, lo último que escuchaste o algo en tendencia */
+.mixer-track { display: flex; align-items: center; gap: 7px; max-width: 34ch; margin-top: 3px; padding-top: 7px; border-top: 1.5px dashed rgba(27,24,20,.22); font: 600 12px/1.2 var(--f-body); color: var(--ii); animation: fade-in .4s ease both }
+.mixer-track img { width: 22px; height: 22px; flex: none; border-radius: 4px; border: 1.5px solid var(--ii); object-fit: cover }
+.mixer-track .mt-txt { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.mixer-track em { font: 700 9.5px var(--f-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--ic); margin-right: 3px }
+.intro-mixer.hot .mixer-track em { color: var(--ii) }
+.mixer-track .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; flex: none }
+.mixer-track .eq i { width: 3px; height: 4px; border-radius: 1px; background: var(--ic); transform-origin: bottom }
+.intro-mixer.hot .mixer-track .eq i { background: var(--ii) }
+.mixer-track.on .eq i { height: 12px; animation: eq .42s ease-in-out infinite alternate }
+.mixer-track.on .eq i:nth-child(2) { animation-delay: .14s } .mixer-track.on .eq i:nth-child(3) { animation-delay: .27s }
 /* Saltar y sonido: visibles desde el primer momento */
 .intro-ctl { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; display: flex; gap: 8px; transition: opacity .25s ease }
 .intro-ctl button { height: 36px; border: 2px solid var(--ii); border-radius: 99px; background: #fbf7ee; color: var(--ii); cursor: pointer; box-shadow: 2px 2px 0 var(--ii);
@@ -405,9 +416,10 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 }
 /* Intro de noche: el mismo estudio de papel con la luz apagada; solo brillan las pantallas */
 .noche.show-intro .intro { background: #15120f; color: #f1e8d6; color-scheme: dark; --ip: #15120f; --ii: #f1e8d6 }
-.noche .intro::after { filter: invert(1); mix-blend-mode: screen; opacity: .16 }
+.noche .intro::after { filter: invert(1); opacity: .07 }
 .noche .intro-copy { background: linear-gradient(to bottom, rgba(21,18,15,.94), rgba(21,18,15,.6) 65%, transparent) }
 .noche .il3, .noche .mixer-copy small, .noche .mixer-vu, .noche .intro-mute[aria-pressed="true"] { color: #a99e8e }
+.noche .mixer-track { border-top-color: rgba(241,232,214,.2) }
 .noche .intro-mixer, .noche .intro-ctl button { background: #1e1a16 }
 .noche .intro-mixer.hot, .noche .intro-ctl button:hover { background: var(--ic); color: #15120f; --ii: #15120f }
 .noche .intro-mixer.hot { border-color: #15120f; box-shadow: 4px 4px 0 #f1e8d6 }

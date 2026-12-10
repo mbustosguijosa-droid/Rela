@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useT } from "./I18n";
 import { useOnline } from "@/lib/presence";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { introSound } from "@/lib/introSound";
+import { introSound, type IntroTrack } from "@/lib/introSound";
 import type { Album, Scene3D, ScreenAction, ScreenInfo } from "./scene3d";
 
 /** Cuándo se vio la intro entera por última vez: durante 30 días, las visitas siguientes ven la versión de 1 segundo. */
@@ -119,6 +119,7 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
   const [level, setLevel] = useState(0);
   const [muted, setMuted] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [track, setTrack] = useState<IntroTrack | null>(null);
   const going = useRef(false);
   const tween = useRef(0);
   const online = useOnline(me);
@@ -132,6 +133,7 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
       friends: [...friends].sort((a, b) => Number(onlineIds.has(b.id)) - Number(onlineIds.has(a.id))).map((f) => ({ ...f, online: onlineIds.has(f.id) })),
       top4,
       wall,
+      playing: track ? { id: 0, cover: track.cover, title: `${track.title} · ${track.artist}` } : null,
       onlineCount: online.length,
       labels: {
         online: t.home.online(online.length), onlineNow: t.home.onlineNow, you: t.intro.you, google: t.intro.google, email: t.intro.email,
@@ -141,7 +143,7 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
       },
       bg: typeof window === "undefined" ? "#121016" : getComputedStyle(html()).getPropertyValue("--bg").trim() || "#121016",
     };
-  }, [online, me, t, friends, top4, wall, wallMine]);
+  }, [online, me, t, friends, top4, wall, wallMine, track]);
 
   /** Quita la entrada del todo. */
   const finish = useCallback(() => {
@@ -252,6 +254,18 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
     return () => clearTimeout(id);
   }, [visible, short, finish]);
 
+  // La canción de la entrada: tu top 4 o lo último que escuchaste (o algo en tendencia). Llega en segundo plano;
+  // solo se descarga el audio cuando tocas algo (antes, el navegador no dejaría sonar nada).
+  useEffect(() => {
+    if (!visible || short) return;
+    let off = false;
+    fetch("/api/intro-track").then((r) => (r.ok ? r.json() : null)).then((x: IntroTrack | null) => {
+      if (off || !x?.src) return;
+      setTrack(x); sound()?.setTrack(x);
+    }).catch(() => {});
+    return () => { off = true; };
+  }, [visible, short]);
+
   // Versión entera: la escena 3D, solo cuando se muestra
   const actionRef = useRef(onAction);
   actionRef.current = onAction;
@@ -340,6 +354,14 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
                   <span className="mixer-vu" aria-hidden="true">VOL{Array.from({ length: 10 }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}</span>
                   <b>{label}</b>
                   <small><span className="hint-touch">{t.intro.faderHint}</span><span className="hint-mouse">{t.intro.faderHintMouse}</span></small>
+                  {track && (
+                    <span className={`mixer-track ${level > 0.04 && !muted ? "on" : ""}`} title={`${track.title} · ${track.artist}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/img?u=${encodeURIComponent(track.cover)}`} alt="" width={22} height={22} />
+                      <span className="eq" aria-hidden="true"><i /><i /><i /></span>
+                      <span className="mt-txt"><em>{t.intro.from[track.kind]}</em> {track.title} · {track.artist}</span>
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
