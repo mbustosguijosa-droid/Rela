@@ -14,7 +14,10 @@ export async function POST(req: NextRequest) {
       const sub = await stripe<Parameters<typeof saveSubscription>[0]>(`subscriptions/${o.subscription}`);
       await saveSubscription(sub, { user_id: o.client_reference_id as string, plan: (o.metadata as Record<string, string> | undefined)?.plan });
     } else if (event.type.startsWith("customer.subscription.")) {
-      await saveSubscription(o as Parameters<typeof saveSubscription>[0]);
+      // No nos fiamos del contenido del aviso: pedimos a Stripe el estado actual (los avisos pueden llegar desordenados)
+      if (typeof o.id !== "string" || !o.id.startsWith("sub_")) return NextResponse.json({ ok: true });
+      const sub = await stripe<Parameters<typeof saveSubscription>[0]>(`subscriptions/${o.id}`);
+      await saveSubscription(sub);
     }
     return NextResponse.json({ ok: true });
   } catch {
