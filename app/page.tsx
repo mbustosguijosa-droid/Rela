@@ -27,7 +27,6 @@ import { getXp } from "@/lib/xp";
 import { EarlyFinds } from "@/components/EarlyFinds";
 import { RankBadge } from "@/components/RankBadge";
 import { PaintStain } from "@/components/PaintStain";
-import { HomeIndex, type IndexItem } from "@/components/HomeIndex";
 
 export const dynamic = "force-dynamic";
 
@@ -121,11 +120,7 @@ export default async function Home() {
         {fanItems.length > 0 && <Fan3D items={fanItems} legend={{ fav: t.home.fanFav, drop: t.home.fanDrop, new: t.home.fanNew }} />}
       </section>
 
-      <HomeIndex kicker={t.index.kicker} title={t.index.title} items={([
-        ["/buscar", "explore", "compass"], ["/buscar?nivel=culto", "culto", "vinyl"], ["/oidos", "ears", "ear"], ["/apuestas", "bets", "ticket"],
-        ["/quiz", "quiz", "question"], ["/clubes", "clubs", "bubbles"], [user ? "/pasaporte" : "/entrar?next=/pasaporte", "passport", "stamp"],
-        [user ? "/gemelos" : "/entrar?next=/gemelos", "twins", "twins"], ["/pro", "pro", "star"],
-      ] as const).map(([href, k, doodle]): IndexItem => ({ href, title: t.index.items[k][0], line: t.index.items[k][1], doodle }))} />
+
 
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore} →</Link></div>

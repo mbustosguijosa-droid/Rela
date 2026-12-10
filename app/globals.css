@@ -1409,3 +1409,72 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .quick-min { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap }
 .quick-min .linkbtn, .quick-min button.linkbtn { font-size: 14px; font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; color: var(--fg) }
 .quick-min .q, .quick-min .btn.sm { height: 38px }
+
+/* ===================== Logo nuevo: corchea con cabeza de vinilo ===================== */
+.logo { gap: 8px; color: var(--fg) }
+.logo .note-mark { width: 34px; height: 34px; flex: none; overflow: visible }
+.note-mark .nm-disc { transform-origin: 13.6px 23.4px; transition: transform .8s var(--ease-out, cubic-bezier(.23,1,.32,1)) }
+.note-mark .nm-flag { transform-origin: 21.6px 4px; transition: transform .4s var(--ease-out, ease) }
+@media (hover: hover) { .logo:hover .nm-disc { transform: rotate(200deg) } .logo:hover .nm-flag { transform: rotate(-8deg) } }
+.logo .wordmark { font-family: var(--f-display); font-weight: 800; font-size: 26px; letter-spacing: -.055em; line-height: 1; display: inline-flex; align-items: baseline }
+.logo .wordmark .logo-sub { font: 700 10px var(--f-mono, var(--f-body)); letter-spacing: .12em; text-transform: uppercase; margin-left: 6px; color: var(--muted); translate: 0 -2px }
+@media (max-width: 760px) { .logo .wordmark { display: none } }
+
+/* ===================== Botón de menú: tres rayas con cabezas de nota ===================== */
+.burger { flex: none; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; margin-right: 2px; border-radius: 10px; border: 0; background: none; color: var(--fg); cursor: pointer; position: relative; z-index: 120 }
+.burger svg { width: 30px; height: 24px; overflow: visible }
+.burger path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round }
+.burger ellipse { fill: currentColor; transition: opacity .25s, transform .35s var(--ease-out, ease) }
+.burger .bl { transform-box: view-box; transform-origin: 16px 12px; transition: transform .45s var(--ease-out, cubic-bezier(.23,1,.32,1)), opacity .3s }
+.burger .b1 ellipse { transform-box: fill-box; transform-origin: center }
+@media (hover: hover) {
+  .burger:hover .b1 ellipse { transform: translateX(-3px) } .burger:hover .b2 ellipse { transform: translateX(4px) } .burger:hover .b3 ellipse { transform: translateX(-2px) }
+  .burger:hover { background: color-mix(in srgb, var(--fg) 7%, transparent) }
+}
+.burger .b2 ellipse, .burger .b3 ellipse { transform-box: fill-box; transform-origin: center }
+.burger.x .b1 { transform: translateY(7px) rotate(45deg) } .burger.x .b3 { transform: translateY(-7px) rotate(-45deg) } .burger.x .b2 { opacity: 0; transform: scaleX(.2) }
+.burger.x ellipse { opacity: 0 }
+.burger.x { opacity: 0; pointer-events: none; transition: opacity .2s .1s }
+
+/* ===================== El menú: tinta que se extiende desde el botón ===================== */
+.mn { position: fixed; inset: 0; z-index: 110 }
+.mn-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: mn-fade .4s var(--ease-out, ease) both }
+.mn-panel { position: absolute; left: 0; top: 0; bottom: 0; width: min(780px, 100vw); overflow-y: auto; overscroll-behavior: contain; padding: 18px clamp(18px, 3vw, 34px) 26px;
+  background: var(--fg); color: var(--bg); clip-path: circle(0 at var(--ox, 36px) var(--oy, 34px)); animation: mn-ink .6s var(--ease-out, cubic-bezier(.23,1,.32,1)) forwards;
+  display: flex; flex-direction: column; gap: 22px }
+.mn.closing .mn-panel { animation: mn-ink-out .32s var(--ease-in, cubic-bezier(.55,0,1,.45)) forwards } .mn.closing .mn-scrim { animation: mn-fade .32s reverse both }
+@keyframes mn-ink { to { clip-path: circle(150% at var(--ox, 36px) var(--oy, 34px)) } }
+@keyframes mn-ink-out { from { clip-path: circle(150% at var(--ox, 36px) var(--oy, 34px)) } to { clip-path: circle(0 at var(--ox, 36px) var(--oy, 34px)) } }
+@keyframes mn-fade { from { opacity: 0 } }
+.mn-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px }
+.mn-me { display: flex; align-items: center; gap: 12px; color: inherit }
+.mn-me span { display: flex; flex-direction: column } .mn-me b { font-family: var(--f-display); font-size: 20px; letter-spacing: -.02em } .mn-me small { opacity: .6; font-size: 13px }
+.mn-join { color: var(--accent); font-weight: 700; font-size: 14px }
+.mn-close { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--bg) 35%, transparent); background: none; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; transition: rotate .3s var(--ease-out, ease) }
+.mn-close:hover { rotate: 90deg }
+.mn-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 34px }
+@media (max-width: 640px) { .mn-groups { grid-template-columns: 1fr } }
+.mn-group h3 { margin: 0 0 6px; font: 700 11px var(--f-mono, var(--f-body)); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); padding-bottom: 8px; border-bottom: 1.5px solid color-mix(in srgb, var(--bg) 22%, transparent) }
+.mn-group ul { list-style: none; margin: 0; padding: 0 }
+.mn-group li { opacity: 0; transform: translateY(14px); animation: mn-item .5s var(--ease-out, cubic-bezier(.23,1,.32,1)) forwards; animation-delay: calc(120ms + var(--i) * 35ms) }
+@keyframes mn-item { to { opacity: 1; transform: none } }
+.mn-item { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: center; padding: 9px 8px; margin: 0 -8px; border-radius: 10px; color: inherit; transition: background-color .2s, translate .25s var(--ease-out, ease) }
+.mn-doodle { width: 38px; height: 38px; overflow: visible }
+.mn-doodle path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 0; opacity: .8 }
+.mn-txt { display: flex; flex-direction: column; min-width: 0 }
+.mn-txt b { display: flex; align-items: center; gap: 8px; font-family: var(--f-display); font-size: 21px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15 }
+.mn-txt b .badge-n { font-style: normal; min-width: 20px; height: 20px; font-size: 11px }
+.mn-txt small { opacity: .58; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.mn-item.on { background: color-mix(in srgb, var(--bg) 9%, transparent) }
+.mn-item.on .mn-doodle path { stroke: var(--accent); opacity: 1 }
+@media (hover: hover) {
+  .mn-item:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); translate: 4px 0 }
+  .mn-item:hover .mn-doodle path { stroke: var(--accent); opacity: 1; animation: redraw .7s var(--ease-out, ease) }
+}
+.mn-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.mn-motto { margin: auto 0 0; padding-top: 10px; font: 700 11px var(--f-mono, var(--f-body)); letter-spacing: .12em; text-transform: uppercase; opacity: .45 }
+@media (prefers-reduced-motion: reduce) { .mn-panel { animation-duration: .01s } .mn-group li { animation-duration: .01s; animation-delay: 0s } }
+
+.mn { z-index: 200 }
+@media (max-width: 760px) { .top .search { display: none } }
+@media (max-width: 760px) { .logo span.wordmark { display: inline-flex; font-size: 24px } .logo .wordmark .logo-sub { display: none } .top .bar { gap: 8px } .top .bar .accent-pick { margin-left: auto } }

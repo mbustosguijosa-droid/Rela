@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { LogoMark } from "./Logo";
+import { NoteMark } from "./Logo";
+import { MenuButton } from "./MenuButton";
 import { Avatar } from "./Avatar";
 import { LangSwitch } from "./I18n";
 import { AccentPicker } from "./AccentPicker";
@@ -35,7 +36,8 @@ export async function Header() {
     <header className="top">
       <div className="wrap">
         <div className="bar">
-          <Link className="logo" href="/" aria-label={t.nav.homeLabel}><LogoMark tile size={30} /><span>{BRAND.short}<small className="logo-sub">{BRAND.sub.toLowerCase()}</small></span></Link>
+          <MenuButton me={user && profile ? { handle: profile.handle, name: profile.name, avatar_url: profile.avatar_url, accent: profile.accent } : null} unread={unread} notifs={notifs} />
+          <Link className="logo" href="/" aria-label={t.nav.homeLabel}><NoteMark size={34} /><span className="wordmark">{BRAND.short.toLowerCase()}<small className="logo-sub">{BRAND.sub.toLowerCase()}</small></span></Link>
           <nav className="nav" aria-label={t.nav.main}><NavLinks items={items} className="nav-link" /></nav>
           <form className="search" action="/buscar" role="search">
             {I.search}
