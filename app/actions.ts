@@ -249,6 +249,21 @@ export async function disconnectMusic(source: "spotify" | "lastfm"): Promise<Res
   return { ok: true };
 }
 
+/* ---------- Frecuencias: reaccionar a una persona ---------- */
+export async function waveAt(toId: string, kind: "oido" | "fuego" | "choca" | null): Promise<{ ok: true; mutual: boolean } | { ok: false; error: string }> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  if (!/^[0-9a-f-]{36}$/.test(toId) || toId === v.user.id) return { ok: false, error: "bad" };
+  if (kind === null) {
+    await v.sb.from("ear_waves").delete().eq("from_id", v.user.id).eq("to_id", toId);
+    return { ok: true, mutual: false };
+  }
+  if (!["oido", "fuego", "choca"].includes(kind)) return { ok: false, error: "bad" };
+  const { error } = await v.sb.from("ear_waves").upsert({ from_id: v.user.id, to_id: toId, kind }, { onConflict: "from_id,to_id" });
+  if (error) return { ok: false, error: error.code === "42P01" || error.code === "PGRST205" ? "Falta ejecutar supabase/012_frecuencias.sql" : await errText(error) };
+  const { count } = await v.sb.from("ear_waves").select("from_id", { count: "exact", head: true }).eq("from_id", toId).eq("to_id", v.user.id);
+  return { ok: true, mutual: !!count };
+}
+
 /* ---------- Avisos al móvil y por correo ---------- */
 export async function savePushSub(sub: { endpoint: string; p256dh: string; auth: string }): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();

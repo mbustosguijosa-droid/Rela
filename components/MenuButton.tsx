@@ -62,6 +62,7 @@ export function MenuButton({ me, unread = 0, notifs = 0 }: { me: Me; unread?: nu
       { href: "/oidos", label: t.early.rankTitle, line: L.ears, doodle: "ear" },
     ] },
     { k: "community", items: [
+      { href: "/frecuencias", label: t.freq.menu, line: t.freq.menuSub, doodle: "waves" },
       { href: "/amigos", label: t.nav.friends, line: L.friends, doodle: "user" },
       { href: "/gemelos", label: t.twins.nav, line: L.twins, doodle: "twins" },
       { href: "/clubes", label: t.clubs.title, line: L.clubs, doodle: "bubbles" },

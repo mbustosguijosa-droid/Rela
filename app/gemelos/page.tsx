@@ -33,7 +33,7 @@ export default async function Gemelos() {
   };
   return (
     <div className="wrap">
-      <section className="hello zine-head"><span className="kicker">{t.friends.title}</span><h1>{t.twins.title}</h1><p>{t.twins.sub}</p></section>
+      <section className="hello zine-head"><span className="kicker">{t.friends.title}</span><h1>{t.twins.title}</h1><p>{t.twins.sub}</p>{twins.length > 0 && <Link className="btn primary" href="/frecuencias">{t.freq.open} →</Link>}</section>
       {mine < 2 ? <p className="empty">{t.twins.need}</p> : !twins.length ? <p className="empty">{t.twins.none}</p> : (
         <section className="section"><div className="twins">{twins.map((x) => card(x))}</div></section>
       )}

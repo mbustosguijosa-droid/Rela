@@ -12,6 +12,24 @@ export const LANG_NAMES: Record<Lang, string> = { es: "Español", en: "English",
 export const LOCALE: Record<Lang, string> = { es: "es-ES", en: "en-GB", fr: "fr-FR", pt: "pt-BR", it: "it-IT", de: "de-DE" };
 
 const es = {
+  freq: {
+    title: "Frecuencias", kicker: "Gente que suena como tú", open: "Escúchalos uno a uno en Frecuencias",
+    sub: "Desliza. Cada página es alguien que puntúa parecido a ti. Escucha lo que tiene en bucle, reacciona o entra a su perfil.",
+    match: "en sintonía", common: (n: number) => `${n} discos en común`, agree: "Coincidís en", clash: "Vuestra discusión pendiente",
+    you: "tú", them: (n: string) => n, top: "Su top 4", loop: "En bucle", noSong: "Aún no ha elegido canción en bucle",
+    opposite: "Tu antípoda", oppositeSub: "Puntúa justo al revés que tú. A veces es lo que más descubre.",
+    fresh: "Por descubrir", freshSub: "Aún no tenéis discos en común. Puntúa más para saber vuestro %.",
+    waves: { oido: "Mismo oído", fuego: "Buen gusto", choca: "Choca" }, waveHint: "Reacciona", profile: "Ver perfil",
+    mutual: "¡Conexión! Os habéis reaccionado los dos.", waveBack: "Te ha reaccionado",
+    sound: "Sonido", soundOn: "Sonido activado: suena al llegar a cada página", soundOff: "Activar sonido",
+    of: (i: number, n: number) => `${i} de ${n}`, next: "Siguiente",
+    endTitle: "Has escuchado todas las frecuencias de hoy", endSub: (n: number) => n ? `Has reaccionado a ${n} ${n === 1 ? "persona" : "personas"}. Mañana hay más.` : "Mañana hay más. Cuantos más discos puntúes, más afinada sale la lista.",
+    endRate: "Puntuar más discos", endTwins: "Ver gemelos de oído", again: "Volver al principio",
+    empty: "Aún no hay nadie a quien enseñarte. Puntúa unos cuantos discos y vuelve.", login: "Entra para ver quién suena como tú",
+    loginSub: "Te enseñamos gente que puntúa como tú, con su canción en bucle sonando.",
+    notifWave: (k: string) => `ha reaccionado a tu perfil: ${k}`, notifMatch: "y tú os habéis reaccionado: hay conexión",
+    menu: "Frecuencias", menuSub: "gente que suena como tú",
+  },
   alerts: {
     title: "Avisos fuera de Rela", push: "En este dispositivo", pushHelp: "Te avisamos al momento cuando alguien responde, te sigue o gana tu apuesta.",
     on: "Activar", off: "Desactivar", blocked: "Los avisos están bloqueados en tu navegador. Puedes permitirlos en los ajustes del sitio.",
@@ -347,6 +365,24 @@ const es = {
 export type Dict = typeof es;
 
 const en: Dict = {
+  freq: {
+    title: "Frequencies", kicker: "People who sound like you", open: "Hear them one by one in Frequencies",
+    sub: "Scroll. Each page is someone who rates like you do. Hear what they have on repeat, react or visit their profile.",
+    match: "in tune", common: (n: number) => `${n} albums in common`, agree: "You agree on", clash: "Your pending argument",
+    you: "you", them: (n: string) => n, top: "Their top 4", loop: "On repeat", noSong: "No song on repeat yet",
+    opposite: "Your antipode", oppositeSub: "Rates exactly the opposite of you. Sometimes that's where discoveries are.",
+    fresh: "To discover", freshSub: "No albums in common yet. Rate more to see your %.",
+    waves: { oido: "Same ear", fuego: "Good taste", choca: "High five" }, waveHint: "React", profile: "View profile",
+    mutual: "Connection! You both reacted to each other.", waveBack: "Reacted to you",
+    sound: "Sound", soundOn: "Sound on: plays when you reach each page", soundOff: "Turn sound on",
+    of: (i: number, n: number) => `${i} of ${n}`, next: "Next",
+    endTitle: "You've heard all of today's frequencies", endSub: (n: number) => n ? `You reacted to ${n} ${n === 1 ? "person" : "people"}. More tomorrow.` : "More tomorrow. The more albums you rate, the sharper the list gets.",
+    endRate: "Rate more albums", endTwins: "See ear twins", again: "Back to the start",
+    empty: "Nobody to show you yet. Rate a few albums and come back.", login: "Sign in to see who sounds like you",
+    loginSub: "We show you people who rate like you, with their song on repeat playing.",
+    notifWave: (k: string) => `reacted to your profile: ${k}`, notifMatch: "and you reacted to each other: it's a connection",
+    menu: "Frequencies", menuSub: "people who sound like you",
+  },
   alerts: {
     title: "Alerts outside Rela", push: "On this device", pushHelp: "We'll tell you right away when someone replies, follows you or your bet hits.",
     on: "Turn on", off: "Turn off", blocked: "Notifications are blocked in your browser. You can allow them in the site settings.",

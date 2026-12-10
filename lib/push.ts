@@ -28,6 +28,8 @@ export async function notifText(sb: SupabaseClient, n: N): Promise<{ title: stri
     case "reply": return { title: who, body: `${t.grow.nReply} ${disc}${n.detail ? ` — “${n.detail.slice(0, 80)}”` : ""}`, url: album };
     case "follow": return { title: who, body: t.grow.nFollow, url: actor.data ? `/u/${actor.data.handle}` : "/avisos" };
     case "fav_rated": return { title: who, body: `${t.grow.nFavRated(n.detail ?? "")} ${disc}`, url: album };
+    case "wave": return { title: who, body: t.freq.notifWave(t.freq.waves[(n.detail ?? "oido") as "oido"] ?? ""), url: actor.data ? `/u/${actor.data.handle}` : "/frecuencias" };
+    case "wave_match": return { title: "¡Conexión!", body: `${who} ${t.freq.notifMatch}`, url: actor.data ? `/u/${actor.data.handle}` : "/frecuencias" };
     case "early": return { title: "Lo escuchaste primero", body: t.early.notif(a, x), url: `/artista/${id}` };
     case "bet_won": return { title: "Apuesta ganada", body: t.bets.notifWon(a), url: `/apuesta/${id}` };
     case "bet_lost": return { title: "Apuesta cerrada", body: t.bets.notifLost(a), url: `/apuesta/${id}` };

@@ -23,7 +23,7 @@ export function playPreview(src: string, maxSeconds = 30) {
 let maxLen = 30;
 export function stopPreview() { audio?.pause(); current = null; emit(); }
 
-function usePlaying(src: string) {
+export function usePlaying(src: string) {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
   const on = current === src && !!audio && !audio.paused;

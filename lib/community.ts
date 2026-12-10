@@ -83,7 +83,7 @@ export async function getMonthTop(sb: SupabaseClient, userId: string, limit = 5)
 
 /* -------------------------------- Avisos -------------------------------- */
 export type Notif = {
-  id: string; kind: "like" | "react" | "reply" | "follow" | "fav_rated" | "bet_won" | "bet_lost" | "early"; release_id: number | null; review_id: string | null;
+  id: string; kind: "like" | "react" | "reply" | "follow" | "fav_rated" | "bet_won" | "bet_lost" | "early" | "wave" | "wave_match"; release_id: number | null; review_id: string | null;
   detail: string | null; read: boolean; created_at: string;
   actor: { id: string; handle: string; name: string; avatar_url: string | null; accent: string } | null; rel: ReleaseRow | null;
 };

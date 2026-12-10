@@ -40,6 +40,8 @@ export default async function Avisos() {
       case "react": return <>{t.grow.nReact} {rel} <span aria-hidden="true">{n.detail === "fuego" ? "🔥" : n.detail === "acuerdo" ? "🤝" : n.detail === "discrepo" ? "⚡" : ""}</span></>;
       case "reply": return <>{t.grow.nReply} {rel}{n.detail && <q className="nt-quote">{n.detail}</q>}</>;
       case "follow": return <>{t.grow.nFollow}</>;
+      case "wave": return <>{t.freq.notifWave(t.freq.waves[(n.detail ?? "oido") as "oido"] ?? "")} · <Link href="/frecuencias">{t.freq.title}</Link></>;
+      case "wave_match": return <><b>{t.freq.notifMatch}</b> · <Link href={n.actor ? `/u/${n.actor.handle}` : "/frecuencias"}>{t.freq.profile}</Link></>;
       case "fav_rated": return <>{t.grow.nFavRated(n.detail ?? "")} {rel}</>;
       case "early": { const [a, id, x] = (n.detail ?? "||").split("|"); return <Link href={`/artista/${id}`}><b>{t.early.notif(a, x)}</b></Link>; }
       case "bet_won": case "bet_lost": { const [a, id] = (n.detail ?? "|").split("|"); return <Link href={`/apuesta/${id}`}><b>{n.kind === "bet_won" ? t.bets.notifWon(a) : t.bets.notifLost(a)}</b></Link>; }
