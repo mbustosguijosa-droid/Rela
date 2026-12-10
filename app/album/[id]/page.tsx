@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     description: t.album.metaDesc(a.title, a.artist.name),
     ...(de && /^[a-z0-9._]{3,24}$/i.test(de)
       ? { openGraph: { images: [{ url: `/api/og?r=${a.id}&u=${encodeURIComponent(de.toLowerCase())}&l=${lang}`, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image" as const } }
-      : { openGraph: { images: [a.cover_big] } }),
+      : { openGraph: { images: [{ url: `/api/og?r=${a.id}&l=${lang}`, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image" as const } }),
   };
 }
 
@@ -84,6 +85,12 @@ export default async function AlbumPage({ params, searchParams }: Props) {
 
   return (
     <>
+      <JsonLd data={{
+        "@context": "https://schema.org", "@type": "MusicAlbum", name: a.title, image: a.cover_big, datePublished: a.release_date || undefined,
+        numTracks: a.nb_tracks, byArtist: { "@type": "MusicGroup", name: a.artist.name },
+        track: a.tracks.data.slice(0, 40).map((x, i) => ({ "@type": "MusicRecording", position: i + 1, name: x.title, duration: `PT${Math.floor(x.duration / 60)}M${x.duration % 60}S` })),
+        ...(avg != null && scores.length ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Math.round(avg * 10) / 10, ratingCount: scores.length, bestRating: 10, worstRating: 1 } } : {}),
+      }} />
       <section className="album-hero">
         <div className="wash" style={{ backgroundImage: `url('${a.cover_medium}')` }} aria-hidden="true" />
         <div className="wrap album-head">

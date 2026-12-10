@@ -7,6 +7,7 @@ import { getViewer } from "@/lib/auth";
 import { getFollowedArtists } from "@/lib/reviews";
 import { getRelated } from "@/lib/deezer";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { getT } from "@/lib/i18n-server";
 import { BET, maxStake, withLive, type Bet } from "@/lib/bets";
 import { BetPanel } from "@/components/BetPanel";
@@ -46,6 +47,8 @@ export default async function ArtistPage({ params }: Props) {
   const withArtist = (list: typeof releases) => list.map((a) => ({ ...a, artist: a.artist ?? ar }));
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "MusicGroup", name: ar.name, image: ar.picture_big,
+        album: albums.slice(0, 20).map((x) => ({ "@type": "MusicAlbum", name: x.title, datePublished: x.release_date || undefined })) }} />
       <section className="album-hero">
         <div className="wash" style={{ backgroundImage: `url('${ar.picture_medium}')` }} aria-hidden="true" />
         <div className="wrap album-head" style={{ gridTemplateColumns: "200px minmax(0,1fr)" }}>
