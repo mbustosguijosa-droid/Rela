@@ -30,13 +30,13 @@ async function runChecks(): Promise<Check[]> {
             : `Error: ${error.message}`
           : "Conecta y las tablas existen.",
       });
-      const tables = ["releases", "ratings", "track_ratings", "reviews", "review_reactions", "replies", "follows", "reports", "artist_follows", "messages", "blocks", "music_links", "now_playing", "music_snapshots", "notifications", "admins", "subscriptions", "billing", "pro_interest", "challenges_done", "bets", "concerts", "quiz_scores", "clubs", "club_members", "club_messages"];
+      const tables = ["releases", "ratings", "track_ratings", "reviews", "review_reactions", "replies", "follows", "reports", "artist_follows", "messages", "blocks", "music_links", "now_playing", "music_snapshots", "notifications", "admins", "subscriptions", "billing", "pro_interest", "challenges_done", "bets", "concerts", "quiz_scores", "clubs", "club_members", "club_messages", "push_subs"];
       const missing: string[] = [];
       for (const t of tables) {
         const { error: e } = await sb!.from(t).select("*", { count: "exact", head: true });
         if (e) missing.push(t);
       }
-      checks.push({ name: "Tablas de Rela", ok: missing.length === 0, detail: missing.length ? `Faltan: ${missing.join(", ")}. Ejecuta en Supabase los archivos SQL que falten (schema, 002, 003, 004 y 005).` : `Las ${tables.length + 1} tablas están creadas.` });
+      checks.push({ name: "Tablas de Rela", ok: missing.length === 0, detail: missing.length ? `Faltan: ${missing.join(", ")}. Ejecuta en Supabase los archivos SQL que falten (de schema.sql a 011_noche.sql, en orden).` : `Las ${tables.length + 1} tablas están creadas.` });
     } catch (e) {
       checks.push({ name: "Conexión con la base de datos", ok: false, detail: `No se pudo conectar: ${(e as Error).message}` });
     }
@@ -81,6 +81,16 @@ async function runChecks(): Promise<Check[]> {
     const miss = ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRICE_PRO_MONTH", "STRIPE_PRICE_PRO_YEAR", "STRIPE_PRICE_ARTIST_MONTH", "STRIPE_PRICE_ARTIST_YEAR", "SUPABASE_SERVICE_ROLE_KEY"]
       .filter((k) => !(process.env[k] || (k === "SUPABASE_SERVICE_ROLE_KEY" && process.env.SUPABASE_SECRET_KEY)));
     checks.push({ name: "Pagos (Rela Pro y Artist Pro)", ok: miss.length === 0, detail: miss.length ? `Aún sin activar: faltan ${miss.join(", ")} en Vercel. Mientras tanto, quien pulsa «Comprar» queda apuntado en la lista de espera.` : "Stripe configurado: se puede cobrar." });
+  }
+  {
+    const has = (...k: string[]) => k.every((x) => !!process.env[x]);
+    const cron = has("CRON_SECRET") && adm;
+    checks.push({ name: "Tarea diaria (apuestas, fans, descubrimientos)", ok: cron, detail: cron ? "CRON_SECRET y clave secreta configuradas: se ejecuta cada día a las 04:17 (UTC)." : "Falta CRON_SECRET (cualquier texto largo y aleatorio) o SUPABASE_SERVICE_ROLE_KEY en Vercel. Sin ella, las apuestas no se cierran solas." });
+    const push = has("NEXT_PUBLIC_VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "NOTIFY_WEBHOOK_SECRET") && adm;
+    checks.push({ name: "Avisos al móvil (opcional)", ok: true, detail: push ? "Activados. Recuerda el webhook de Supabase en la tabla notifications hacia /api/notify." : "Sin activar: faltan NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY y NOTIFY_WEBHOOK_SECRET (ver NOCHE.md)." });
+    checks.push({ name: "Resumen semanal por correo (opcional)", ok: true, detail: has("RESEND_API_KEY") ? `Activado (remitente: ${process.env.EMAIL_FROM || "onboarding@resend.dev, solo para pruebas"}).` : "Sin activar: falta RESEND_API_KEY." });
+    checks.push({ name: "Analítica (opcional)", ok: true, detail: has("NEXT_PUBLIC_POSTHOG_KEY") ? "PostHog activado." : "Sin activar: falta NEXT_PUBLIC_POSTHOG_KEY." });
+    checks.push({ name: "Moderación automática con Claude (opcional)", ok: true, detail: has("ANTHROPIC_API_KEY") ? "Activada: las reseñas y respuestas dudosas pasan a /moderacion." : "Sin activar: falta ANTHROPIC_API_KEY." });
   }
   checks.push({ name: "Catálogo de Deezer", ok: !!a, detail: a ? `Responde (ejemplo: ${a.title})` : "No responde ahora mismo." });
   return checks;

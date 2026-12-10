@@ -1499,3 +1499,10 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .lfm-import { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .lfm-import > span { display: grid; gap: 2px; flex: 1 1 240px; }
 .lfm-import .notice, .lfm-import .form-error { flex-basis: 100%; margin: 0; }
+
+/* Avisos fuera de Rela */
+.alerts { display: grid; gap: 10px; }
+.alerts-h { font-size: 18px; margin: 0 0 2px; }
+.alert-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.alert-row > span { display: grid; gap: 2px; }
+.alert-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent, currentColor); flex: none; }

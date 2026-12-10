@@ -13,6 +13,8 @@ import { MarkRead } from "@/components/MarkRead";
 import { cls } from "@/lib/format";
 import { getEarlyFinds } from "@/lib/early";
 import { EarlyFinds } from "@/components/EarlyFinds";
+import { AlertSettings } from "@/components/AlertSettings";
+import { emailConfigured } from "@/lib/push";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.grow.notifs }; }
 
@@ -25,6 +27,7 @@ export default async function Avisos() {
     followed.length ? getLatestFrom(followed.slice(0, 24).map((f) => Number(f.artist_id)), 1) : Promise.resolve([]),
     getEarlyFinds(sb, user.id, { live: true, max: 16 }),
   ]);
+  const digest = emailConfigured() ? (await sb.from("profiles").select("email_digest").eq("id", user.id).maybeSingle()).data?.email_digest ?? true : null;
   const growing = finds.filter((f) => f.growth >= 1.5);
   const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
   const drops = latest.filter((a) => (a.release_date ?? "") >= since);
@@ -72,6 +75,8 @@ export default async function Avisos() {
             </ul>
           )}
       </section>
+
+      <AlertSettings vapid={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null} email={digest} />
 
       {followed.length > 0 && (
         <section className="section">

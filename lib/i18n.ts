@@ -12,6 +12,12 @@ export const LANG_NAMES: Record<Lang, string> = { es: "Español", en: "English",
 export const LOCALE: Record<Lang, string> = { es: "es-ES", en: "en-GB", fr: "fr-FR", pt: "pt-BR", it: "it-IT", de: "de-DE" };
 
 const es = {
+  alerts: {
+    title: "Avisos fuera de Rela", push: "En este dispositivo", pushHelp: "Te avisamos al momento cuando alguien responde, te sigue o gana tu apuesta.",
+    on: "Activar", off: "Desactivar", blocked: "Los avisos están bloqueados en tu navegador. Puedes permitirlos en los ajustes del sitio.",
+    unsupported: "Tu navegador no admite avisos. En iPhone, añade Rela a la pantalla de inicio primero.", fail: "No se pudieron activar los avisos. Inténtalo de nuevo.",
+    email: "Resumen semanal por correo", emailHelp: "Solo si tienes avisos sin leer. Un correo los lunes, como mucho.",
+  },
   meta: { tagline: "Puntúa tu música canción a canción", description: "Rela Music es el sitio para la gente que vive la música: puntúa tus discos y singles canción a canción, descubre artistas de tu nicho, conecta tu Spotify y comparte tus notas con tus amigos." },
   nav: { home: "Inicio", explore: "Explorar", friends: "Amigos", myProfile: "Mi perfil", profile: "Perfil", search: "Buscar", enter: "Entrar", searchPh: "Álbumes, singles o artistas", searchLabel: "Buscar", homeLabel: "Rela Music, inicio", main: "Principal", tabs: "Pestañas", skip: "Saltar al contenido" },
   grow: {
@@ -341,6 +347,12 @@ const es = {
 export type Dict = typeof es;
 
 const en: Dict = {
+  alerts: {
+    title: "Alerts outside Rela", push: "On this device", pushHelp: "We'll tell you right away when someone replies, follows you or your bet hits.",
+    on: "Turn on", off: "Turn off", blocked: "Notifications are blocked in your browser. You can allow them in the site settings.",
+    unsupported: "Your browser doesn't support notifications. On iPhone, add Rela to your home screen first.", fail: "Couldn't turn on alerts. Please try again.",
+    email: "Weekly email summary", emailHelp: "Only if you have unread alerts. One email on Mondays, at most.",
+  },
   meta: { tagline: "Rate your music track by track", description: "Rela Music is the place for people who live music: rate your albums and singles track by track, discover artists from your niche, connect your Spotify and share your scores with your friends." },
   nav: { home: "Home", explore: "Explore", friends: "Friends", myProfile: "My profile", profile: "Profile", search: "Search", enter: "Sign in", searchPh: "Albums, singles or artists", searchLabel: "Search", homeLabel: "Rela Music, home", main: "Main", tabs: "Tabs", skip: "Skip to content" },
   grow: {

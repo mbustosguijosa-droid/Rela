@@ -245,6 +245,26 @@ export async function disconnectMusic(source: "spotify" | "lastfm"): Promise<Res
   return { ok: true };
 }
 
+/* ---------- Avisos al móvil y por correo ---------- */
+export async function savePushSub(sub: { endpoint: string; p256dh: string; auth: string }): Promise<Result> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  if (!/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 1000 || !sub.p256dh || !sub.auth || sub.p256dh.length > 200 || sub.auth.length > 100) return { ok: false, error: "bad" };
+  const { error } = await v.sb.from("push_subs").upsert({ endpoint: sub.endpoint, user_id: v.user.id, p256dh: sub.p256dh, auth: sub.auth });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+export async function removePushSub(endpoint: string): Promise<Result> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  await v.sb.from("push_subs").delete().eq("user_id", v.user.id).eq("endpoint", endpoint);
+  return { ok: true };
+}
+
+export async function setEmailDigest(on: boolean): Promise<Result> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const { error } = await v.sb.from("profiles").update({ email_digest: on }).eq("id", v.user.id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
 export async function setShareListening(on: boolean): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   const { error } = await v.sb.from("music_links").upsert({ user_id: v.user.id, share_listening: on, updated_at: new Date().toISOString() });

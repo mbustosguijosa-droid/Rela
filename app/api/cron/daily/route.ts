@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { withLive, type Bet } from "@/lib/bets";
 import { getArtist, pool } from "@/lib/deezer";
+import { weeklyDigest } from "@/lib/push";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
  * 1. Resuelve las apuestas abiertas (ganadas si llegaron al objetivo; perdidas si pasó el plazo).
  * 2. Actualiza los fans de los artistas que alguien puntuó (para «Lo escuché primero»).
  * 3. Avisa a quien descubrió un artista cuando este duplica, quintuplica o multiplica por 10 sus fans.
+ * 4. Los lunes, manda el resumen semanal por correo (solo si RESEND_API_KEY está configurada).
  */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -47,5 +49,7 @@ export async function GET(req: NextRequest) {
       out.notices++;
     }
   }
+  // 4) Resumen semanal por correo
+  if (new Date().getUTCDay() === 1) out.emails = await weeklyDigest(admin);
   return NextResponse.json({ ok: true, ...out });
 }
