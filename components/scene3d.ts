@@ -1,16 +1,18 @@
-// Escena 3D de la entrada de Rela Music (three.js, sin modelos externos).
-// Un estudio de grabación amplio en penumbra morada. Al fondo, arriba a la izquierda, una cabina
-// elevada con alguien cantando a contraluz y un neón "for real music lovers". En la mesa, bajo un
-// foco, el móvil en su soporte (la app), los cascos conectados y un vaso de lean.
-// La cámara está quieta hasta que tocas el móvil; solo hay animaciones ambientales ligeras
-// (neón, cantante, medidores, reproducción en el ordenador, polvo en la luz) y se ajusta la
-// calidad sola si el dispositivo va justo.
+// Escena 3D de la entrada de Rela Music (three.js).
+// «Estudio de papel»: el mismo estudio de grabación, pero dibujado como el fanzine de la web.
+// Sombreado plano en dos o tres bandas (cel shading), contorno de tinta en cada objeto, paleta de
+// risografía (papel, tinta, coral y tres tintas planas) y sombras de trama de puntos.
+// Al abrirse, la cámara pasa de mirar la mesa desde arriba (como una página) a la vista de 3/4
+// mientras los objetos se levantan uno a uno, como un libro desplegable. Lo ambiental (medidores,
+// cantante, reproducción) va «a doses», a 12 imágenes por segundo como la animación hecha a mano,
+// y el trazo tiembla un poco en cada imagen (line boil). Al tocar el móvil la cámara entra en la
+// pantalla, que es de papel como la web: el paso a la página no tiene corte.
 
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { OutlineEffect } from "three/examples/jsm/effects/OutlineEffect.js";
 import { drawLogoTile } from "@/lib/brand";
 
 export type Person = { id?: string; name: string; handle?: string; avatar_url?: string | null; accent?: string };
@@ -30,6 +32,9 @@ export type ScreenInfo = {
 };
 
 const ACC = "#ff6a3d"; // coral de Rela
+// Paleta de risografía: el papel y la tinta de la web y cuatro tintas planas
+const PAPER = "#f2ecdf", PAPER2 = "#fbf7ee", KRAFT = "#e2d3b6", INK = "#1b1814", INK2 = "#3b342d", GREY = "#a99d8b";
+const RISO = { coral: ACC, yellow: "#ffd23f", teal: "#2fbfa6", lilac: "#b9a4ff", pink: "#ff8fab" };
 const proxied = (u: string) => (u.startsWith("/") ? u : `/api/img?u=${encodeURIComponent(u)}`);
 const imgCache = new Map<string, Promise<HTMLImageElement | null>>();
 function loadImg(src: string) {
@@ -47,59 +52,73 @@ const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-/* ---------- Texturas del estudio ---------- */
+/* ---------- Texturas del estudio (dibujadas a tinta sobre papel) ---------- */
+/** Paneles de espuma acústica: cuadros alternos con rayado a plumilla. */
 const foamTex = () => canvasTex(256, 256, (g) => {
+  g.fillStyle = PAPER; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "rgba(27,24,20,.55)"; g.lineWidth = 2;
   for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
     const vertical = (x + y) % 2 === 0;
     for (let k = 0; k < 4; k++) {
-      const gr = vertical ? g.createLinearGradient(x * 64 + k * 16, 0, x * 64 + k * 16 + 16, 0) : g.createLinearGradient(0, y * 64 + k * 16, 0, y * 64 + k * 16 + 16);
-      gr.addColorStop(0, "#221e29"); gr.addColorStop(0.5, "#332d3d"); gr.addColorStop(1, "#121017");
-      g.fillStyle = gr;
-      if (vertical) g.fillRect(x * 64 + k * 16, y * 64, 16, 64); else g.fillRect(x * 64, y * 64 + k * 16, 64, 16);
+      g.beginPath();
+      if (vertical) { g.moveTo(x * 64 + k * 16 + 8, y * 64 + 6); g.lineTo(x * 64 + k * 16 + 8, y * 64 + 58); }
+      else { g.moveTo(x * 64 + 6, y * 64 + k * 16 + 8); g.lineTo(x * 64 + 58, y * 64 + k * 16 + 8); }
+      g.stroke();
     }
   }
 }, [8, 3]);
-/** Listones de madera oscura (pared del fondo). */
+/** Listones de la pared del fondo: papel con una línea de tinta entre listón y listón. */
 const slatTex = () => canvasTex(512, 256, (g) => {
-  g.fillStyle = "#0b090d"; g.fillRect(0, 0, 512, 256);
-  for (let i = 0; i < 32; i++) {
-    const x = i * 16, gr = g.createLinearGradient(x, 0, x + 12, 0);
-    const v = 30 + rnd() * 14; gr.addColorStop(0, `rgb(${v + 10},${v},${v - 4})`); gr.addColorStop(1, `rgb(${v - 8},${v - 14},${v - 16})`);
-    g.fillStyle = gr; g.fillRect(x, 0, 12, 256);
-  }
+  g.fillStyle = PAPER; g.fillRect(0, 0, 512, 256);
+  for (let i = 0; i < 32; i++) { g.fillStyle = i % 2 ? "#ebe3d2" : PAPER; g.fillRect(i * 16, 0, 16, 256); g.fillStyle = "rgba(27,24,20,.4)"; g.fillRect(i * 16, 0, 1.5, 256); }
 }, [6, 1]);
+/** Tablero de la mesa: cartón kraft con vetas a lápiz. */
 const woodTex = () => canvasTex(1024, 512, (g) => {
-  g.fillStyle = "#1c1519"; g.fillRect(0, 0, 1024, 512);
-  for (let i = 0; i < 220; i++) { g.strokeStyle = `rgba(255,214,190,${rnd() * 0.05})`; g.lineWidth = 1 + rnd() * 2; g.beginPath(); const y = rnd() * 512; g.moveTo(0, y); g.bezierCurveTo(340, y + 8 * (rnd() - 0.5), 680, y - 8 * (rnd() - 0.5), 1024, y + 3); g.stroke(); }
+  g.fillStyle = "#efe3c9"; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 60; i++) { g.strokeStyle = `rgba(27,24,20,${0.04 + rnd() * 0.08})`; g.lineWidth = 1 + rnd() * 1.5; g.beginPath(); const y = rnd() * 512; g.moveTo(0, y); g.bezierCurveTo(340, y + 8 * (rnd() - 0.5), 680, y - 8 * (rnd() - 0.5), 1024, y + 3); g.stroke(); }
 }, [2, 1]);
+/** Suelo: baldosas de papel kraft con la junta a tinta. */
 const floorTex = () => canvasTex(512, 512, (g) => {
-  g.fillStyle = "#121015"; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.025})`; g.fillRect(rnd() * 512, rnd() * 512, 2, 2); }
-  g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 2; g.strokeRect(0, 0, 512, 512);
+  g.fillStyle = KRAFT; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(27,24,20,${rnd() * 0.05})`; g.fillRect(rnd() * 512, rnd() * 512, 2, 2); }
+  g.strokeStyle = "rgba(27,24,20,.35)"; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512);
 }, [10, 10]);
+/** El programa de música del ordenador, en papel: pistas de colores planos con su contorno. */
 const dawTex = (W = 1024) => canvasTex(W, 576, (g) => {
-  g.fillStyle = "#100e13"; g.fillRect(0, 0, W, 576);
-  g.fillStyle = "#1b1920"; g.fillRect(0, 0, W, 40); g.fillRect(0, 40, 170, 536);
-  g.fillStyle = "#a77bff"; g.font = "600 18px Figtree, sans-serif"; g.fillText("new_song_v7 · 92 BPM", 190, 27);
-  g.fillStyle = "rgba(255,255,255,.4)"; g.fillText("REC ●", W - 94, 27);
-  const cols = ["#a77bff", "#ff6f91", "#2fbfa6", "#ffd23f", "#7d5cff", "#5f9cff", "#c58bff"];
+  g.fillStyle = PAPER2; g.fillRect(0, 0, W, 576);
+  g.fillStyle = PAPER; g.fillRect(0, 0, W, 40); g.fillRect(0, 40, 170, 536);
+  g.fillStyle = INK; g.fillRect(0, 40, W, 2); g.fillRect(170, 40, 2, 536);
+  g.font = "700 18px 'Space Mono', monospace"; g.fillText("new_song_v7 · 92 BPM", 190, 27);
+  g.fillStyle = ACC; g.fillText("REC ●", W - 94, 27);
+  const cols = [RISO.lilac, RISO.pink, RISO.teal, RISO.yellow, ACC, "#8fb8ff", RISO.lilac];
   for (let tr = 0; tr < 7; tr++) {
     const y = 60 + tr * 72, c = cols[tr % cols.length];
-    g.fillStyle = c; g.fillRect(12, y + 10, 8, 46); g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(30, y + 22, 90, 8); g.fillRect(30, y + 38, 60, 6);
+    g.fillStyle = c; g.fillRect(12, y + 10, 8, 46); g.fillStyle = "rgba(27,24,20,.5)"; g.fillRect(30, y + 22, 90, 6); g.fillRect(30, y + 38, 60, 5);
     let x = 180 + (tr * 37) % 120;
     while (x < W - 24) {
       const w = 80 + ((tr * 53 + x) % 170);
-      g.fillStyle = c + "38"; g.fillRect(x, y, w, 62); g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath();
-      for (let k = 0; k < w; k += 3) { const a = Math.abs(Math.sin((x + k) * 0.13 + tr)) * Math.abs(Math.sin((x + k) * 0.021)) * 26; g.moveTo(x + k, y + 31 - a); g.lineTo(x + k, y + 31 + a); }
+      g.fillStyle = c; g.fillRect(x, y, w, 62); g.strokeStyle = INK; g.lineWidth = 2.5; g.strokeRect(x, y, w, 62);
+      g.lineWidth = 1.5; g.beginPath();
+      for (let k = 4; k < w - 4; k += 4) { const a = Math.abs(Math.sin((x + k) * 0.13 + tr)) * Math.abs(Math.sin((x + k) * 0.021)) * 24; g.moveTo(x + k, y + 31 - a); g.lineTo(x + k, y + 31 + a); }
       g.stroke(); x += w + 20 + ((tr * 17) % 60);
     }
   }
 });
+/** Sombra de contacto en trama de puntos (como en una risografía): los puntos crecen hacia el centro. */
+const halftoneTex = () => canvasTex(256, 256, (g) => {
+  g.fillStyle = INK;
+  for (let y = 4; y < 256; y += 9) for (let x = 4 + ((y / 9) % 2) * 4.5; x < 256; x += 9) {
+    const d = Math.hypot(x - 128, y - 128) / 128; const r = Math.max(0, (1 - d * d)) * 3.6;
+    if (r > 0.4) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  }
+});
 /** Interior de la cabina: luz morada que sale de arriba y de detrás. */
 const boothRoomTex = () => canvasTex(256, 256, (g) => {
-  const bg = g.createRadialGradient(150, 70, 10, 128, 128, 220); bg.addColorStop(0, "#d6a8ff"); bg.addColorStop(0.4, "#7a33cf"); bg.addColorStop(1, "#1d0b33");
-  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
-  g.globalAlpha = 0.18; g.fillStyle = "#000"; for (let i = 0; i < 8; i++) g.fillRect(i * 32, 0, 14, 256);
+  // Fondo de risografía: amarillo con un sol coral en trama de puntos y cortinas a tinta
+  g.fillStyle = RISO.yellow; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = ACC;
+  for (let y = 3; y < 256; y += 7) for (let x = 3 + ((y / 7) % 2) * 3.5; x < 256; x += 7) { const d = Math.hypot(x - 150, y - 70) / 160; const r = Math.max(0, 1 - d) * 3.3; if (r > 0.3) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
+  g.fillStyle = "rgba(27,24,20,.16)"; for (let i = 0; i < 8; i++) g.fillRect(i * 32, 0, 3, 256);
 });
 /**
  * Siluetas de la cabina (fondo transparente). Cada vez que se abre la entrada sale una distinta:
@@ -199,26 +218,26 @@ const SILHOUETTES: ((g: CanvasRenderingContext2D) => void)[] = [
   },
 ];
 const singerTex = (variant: number) => canvasTex(512, 768, (g) => {
-  g.fillStyle = "#06040a"; g.strokeStyle = "#06040a"; g.lineJoin = "round";
+  g.fillStyle = INK; g.strokeStyle = INK; g.lineJoin = "round";
   SILHOUETTES[variant % SILHOUETTES.length](g);
-  // contorno iluminado por la luz de la cabina
-  g.globalCompositeOperation = "source-atop"; const rim = g.createLinearGradient(140, 0, 320, 0); rim.addColorStop(0, "rgba(230,190,255,.5)"); rim.addColorStop(0.3, "rgba(230,190,255,0)"); g.fillStyle = rim; g.fillRect(0, 0, 512, 768);
 });
-/** Neón "for real music lovers": tubo fino + halo. */
+/** Cartel "for real music lovers": letra pintada a tinta con la sombra dura coral de la web. */
 const neonCanvas = async (text: string, sub: string) => {
-  try { await Promise.all([document.fonts.load("italic 500 120px Fraunces"), document.fonts.load("600 40px Figtree")]); } catch { /* sin fuentes: serif por defecto */ }
+  try { await Promise.all([document.fonts.load("italic 500 120px Fraunces"), document.fonts.load("700 40px 'Space Mono'")]); } catch { /* sin fuentes: serif por defecto */ }
   const c = document.createElement("canvas"); c.width = 1400; c.height = 420;
   const g = c.getContext("2d")!;
   g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-  const line = (font: string, y: number, glow: string, core: string, width: number, txt: string) => {
-    g.font = font;
-    for (const [blur, alpha, lw] of [[48, 0.55, width * 3], [22, 0.8, width * 1.6], [8, 1, width]] as const) {
-      g.shadowColor = glow; g.shadowBlur = blur; g.globalAlpha = alpha; g.strokeStyle = glow; g.lineWidth = lw; g.strokeText(txt, 700, y);
-    }
-    g.shadowBlur = 0; g.globalAlpha = 1; g.strokeStyle = core; g.lineWidth = width * 0.45; g.strokeText(txt, 700, y);
-  };
-  line("italic 500 128px Fraunces, Georgia, serif", 170, "#b67cff", "#fbf4ff", 4.2, text);
-  line("600 34px Figtree, Arial, sans-serif", 318, "#ff7ab6", "#ffe6f1", 2.2, sub.split("").join(String.fromCharCode(8202)));
+  // banderola de papel con borde de tinta, un poco torcida
+  g.save(); g.translate(700, 210); g.rotate(-0.025);
+  g.fillStyle = INK; roundRect(g, -628, -168, 1268, 352, 26); g.fill();
+  g.fillStyle = PAPER2; roundRect(g, -640, -180, 1268, 352, 26); g.fill();
+  g.strokeStyle = INK; g.lineWidth = 8; roundRect(g, -640, -180, 1268, 352, 26); g.stroke();
+  g.font = "italic 500 128px Fraunces, Georgia, serif";
+  g.fillStyle = ACC; g.fillText(text, -6 + 8, -32 + 8);
+  g.fillStyle = INK; g.fillText(text, -6, -32);
+  g.font = "700 34px 'Space Mono', monospace"; g.fillStyle = INK;
+  g.fillText(sub.split("").join(String.fromCharCode(8202)), -6, 104);
+  g.restore();
   return c;
 };
 /* ---------- Pantalla del móvil ---------- */
@@ -240,10 +259,12 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
 
   g.clearRect(0, 0, W, H);
   g.save(); roundRect(g, 0, 0, W, H, 78); g.clip();
-  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#2c1a45"); bg.addColorStop(0.55, "#17111f"); bg.addColorStop(1, "#0f0b14"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const glow = g.createRadialGradient(W * 0.85, 0, 0, W * 0.85, 0, W * 1.1); glow.addColorStop(0, "rgba(167,123,255,.45)"); glow.addColorStop(1, "rgba(167,123,255,0)"); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  // Papel de la web, con la mancha coral de la portada asomando arriba a la derecha
+  g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(255,106,61,.28)"; g.beginPath(); g.ellipse(W * 0.92, 40, 210, 170, -0.4, 0, 7); g.fill();
+  g.strokeStyle = "rgba(27,24,20,.07)"; g.lineWidth = 2; for (let ly = 120; ly < H; ly += 46) { g.beginPath(); g.moveTo(0, ly); g.lineTo(W, ly); g.stroke(); }
   g.fillStyle = "#000"; roundRect(g, W / 2 - 78, 24, 156, 44, 22); g.fill();
-  g.fillStyle = "#f5f0fb"; g.font = "600 28px Figtree, sans-serif"; g.textAlign = "left"; g.fillText("9:41", 50, 58);
+  g.fillStyle = INK; g.font = "700 28px Figtree, sans-serif"; g.textAlign = "left"; g.fillText("9:41", 50, 58);
   g.textAlign = "right"; g.fillText("▮▮▮", W - 46, 58); g.textAlign = "left";
 
   const avatar = (x: number, y: number, size: number, img: HTMLImageElement | null, name: string, accent?: string, round = true) => {
@@ -252,21 +273,27 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
     else { g.fillStyle = accent ?? "#6a5c7a"; g.fillRect(x, y, size, size); g.fillStyle = "#1b1424"; g.font = `700 ${size * 0.48}px Fraunces, Georgia, serif`; g.textAlign = "center"; g.fillText((name || "?")[0].toUpperCase(), x + size / 2, y + size * 0.66); g.textAlign = "left"; }
     g.restore();
   };
-  const greenDot = (x: number, y: number, r = 9) => { g.fillStyle = "#17111f"; g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.fill(); g.fillStyle = "#5fd39b"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-  const section = (y: number, text: string) => { g.fillStyle = "rgba(245,240,251,.55)"; g.font = "700 20px Figtree, sans-serif"; g.fillText(text.toUpperCase(), 44, y); };
+  /** Tarjeta de papel con borde de tinta y sombra dura (como los botones de la web). */
+  const card = (x: number, y: number, w: number, h: number, r: number, fill = PAPER2, sh = 6) => {
+    g.fillStyle = INK; roundRect(g, x + sh, y + sh, w, h, r); g.fill();
+    g.fillStyle = fill; roundRect(g, x, y, w, h, r); g.fill();
+    g.strokeStyle = INK; g.lineWidth = 3.5; roundRect(g, x, y, w, h, r); g.stroke();
+  };
+  const greenDot = (x: number, y: number, r = 9) => { g.fillStyle = INK; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fill(); g.fillStyle = "#5fd39b"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  const section = (y: number, text: string) => { g.fillStyle = "rgba(27,24,20,.6)"; g.font = "700 20px 'Space Mono', monospace"; g.fillText(text.toUpperCase(), 44, y); };
   const onlinePill = (x: number, y: number) => {
     g.font = "700 22px Figtree, sans-serif"; const w = g.measureText(info.labels.online).width + 58;
-    g.fillStyle = "rgba(95,211,155,.16)"; roundRect(g, x - w, y, w, 44, 22); g.fill();
+    card(x - w, y, w, 44, 22, "#d8f3e4", 3);
     g.fillStyle = "#5fd39b"; g.beginPath(); g.arc(x - w + 24, y + 22, 7, 0, 7); g.fill();
-    g.fillStyle = "#c9f2dc"; g.fillText(info.labels.online, x - w + 40, y + 30);
+    g.fillStyle = "#14532d"; g.fillText(info.labels.online, x - w + 40, y + 30);
   };
 
   if (me) {
     avatar(44, 100, 92, meImg, me.name, me.accent);
     g.strokeStyle = me.accent ?? ACC; g.lineWidth = 5; g.beginPath(); g.arc(90, 146, 51, 0, 7); g.stroke();
     hits.push({ x: 40, y: 96, w: 300, h: 100, action: "profile" });
-    g.fillStyle = "#f5f0fb"; g.font = "600 40px Fraunces, Georgia, serif"; g.fillText(fitText(g, info.labels.hi, W - 380), 156, 140);
-    g.fillStyle = "rgba(245,240,251,.6)"; g.font = "500 24px Figtree, sans-serif"; g.fillText(`@${me.handle ?? ""}`, 158, 174);
+    g.fillStyle = INK; g.font = "800 40px 'Bricolage Grotesque', Figtree, sans-serif"; g.fillText(fitText(g, info.labels.hi, W - 380), 156, 140);
+    g.fillStyle = "rgba(27,24,20,.6)"; g.font = "700 22px 'Space Mono', monospace"; g.fillText(`@${me.handle ?? ""}`, 158, 174);
     onlinePill(W - 40, 210);
 
     let y = 290; section(y, info.labels.top4);
@@ -274,8 +301,9 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
     for (let i = 0; i < 4; i++) {
       const x = 44 + i * (cs + 16), yy = y + 18, img = covers[i], alb = info.top4[i];
       g.save(); roundRect(g, x, yy, cs, cs, 14); g.clip();
-      if (img) g.drawImage(img, x, yy, cs, cs); else { g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x, yy, cs, cs); g.fillStyle = "rgba(245,240,251,.35)"; g.font = "600 40px Figtree, sans-serif"; g.textAlign = "center"; g.fillText("+", x + cs / 2, yy + cs / 2 + 14); g.textAlign = "left"; }
+      if (img) g.drawImage(img, x, yy, cs, cs); else { g.fillStyle = "rgba(27,24,20,.06)"; g.fillRect(x, yy, cs, cs); g.fillStyle = "rgba(27,24,20,.35)"; g.font = "600 40px Figtree, sans-serif"; g.textAlign = "center"; g.fillText("+", x + cs / 2, yy + cs / 2 + 14); g.textAlign = "left"; }
       g.restore();
+      g.strokeStyle = INK; g.lineWidth = 3.5; roundRect(g, x, yy, cs, cs, 14); g.stroke();
       g.fillStyle = ACC; g.beginPath(); g.arc(x + 20, yy + 20, 15, 0, 7); g.fill(); g.fillStyle = "#1b1424"; g.font = "700 18px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(String(i + 1), x + 20, yy + 26); g.textAlign = "left";
       hits.push({ x, y: yy, w: cs, h: cs, action: alb ? `album:${alb.id}` : "profile" });
     }
@@ -283,63 +311,63 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
     y = y + cs + 72; section(y, info.labels.friends);
     y += 16;
     if (!friends.length) {
-      g.fillStyle = "rgba(255,255,255,.07)"; roundRect(g, 36, y, W - 72, 92, 26); g.fill();
-      g.fillStyle = "rgba(245,240,251,.6)"; g.font = "500 22px Figtree, sans-serif"; g.fillText(fitText(g, info.labels.noFriends, W - 130), 66, y + 54);
+      card(36, y, W - 78, 92, 26);
+      g.fillStyle = "rgba(27,24,20,.6)"; g.font = "500 22px Figtree, sans-serif"; g.fillText(fitText(g, info.labels.noFriends, W - 130), 66, y + 54);
       hits.push({ x: 36, y, w: W - 72, h: 92, action: "friends" });
       y += 110;
     }
     friends.forEach((f, i) => {
       const ry = y + i * 92;
-      g.fillStyle = "rgba(255,255,255,.07)"; roundRect(g, 36, ry, W - 72, 80, 24); g.fill();
+      card(36, ry, W - 78, 80, 24);
       avatar(52, ry + 12, 56, friendImgs[i], f.name, f.accent);
       if (f.online) greenDot(52 + 50, ry + 18, 7);
-      g.fillStyle = "#f5f0fb"; g.font = "600 25px Figtree, sans-serif"; g.fillText(fitText(g, f.name, W - 260), 126, ry + 38);
-      g.fillStyle = "rgba(245,240,251,.55)"; g.font = "500 20px Figtree, sans-serif"; g.fillText(fitText(g, `@${f.handle ?? ""}`, W - 260), 126, ry + 64);
-      g.fillStyle = "rgba(245,240,251,.4)"; g.font = "600 30px Figtree, sans-serif"; g.fillText("›", W - 70, ry + 50);
+      g.fillStyle = INK; g.font = "700 25px Figtree, sans-serif"; g.fillText(fitText(g, f.name, W - 260), 126, ry + 38);
+      g.fillStyle = "rgba(27,24,20,.55)"; g.font = "500 20px Figtree, sans-serif"; g.fillText(fitText(g, `@${f.handle ?? ""}`, W - 260), 126, ry + 64);
+      g.fillStyle = INK; g.font = "700 30px Figtree, sans-serif"; g.fillText("›", W - 74, ry + 50);
       if (f.handle) hits.push({ x: 36, y: ry, w: W - 72, h: 80, action: `person:${f.handle}` });
     });
     y += friends.length * 92 + 8;
 
-    const qs: [string, string, string, ScreenAction][] = [["✉", info.labels.messages, "#5f6fd6", "messages"], ["♫", info.labels.explore, "#8b5cf6", "explore"], ["☺", info.labels.friends, "#2f8a7f", "friends"], ["◎", info.labels.profile, "#c2479b", "profile"]];
-    const qw = (W - 72 - 3 * 14) / 4;
+    const qs: [string, string, string, ScreenAction][] = [["✉", info.labels.messages, RISO.lilac, "messages"], ["♫", info.labels.explore, RISO.yellow, "explore"], ["☺", info.labels.friends, RISO.teal, "friends"], ["◎", info.labels.profile, RISO.pink, "profile"]];
+    const qw = (W - 78 - 3 * 14) / 4;
     if (y + 110 < H - 210) qs.forEach(([ic, lb, c, a], i) => {
       const x = 36 + i * (qw + 14);
-      g.fillStyle = c; roundRect(g, x, y, qw, 100, 24); g.fill(); g.fillStyle = "rgba(255,255,255,.16)"; roundRect(g, x, y, qw, 50, 24); g.fill();
-      g.fillStyle = "#fff"; g.font = "600 34px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(ic, x + qw / 2, y + 48);
-      g.font = "600 18px Figtree, sans-serif"; g.fillText(fitText(g, lb, qw - 10), x + qw / 2, y + 82); g.textAlign = "left";
+      card(x, y, qw, 100, 24, c, 5);
+      g.fillStyle = INK; g.font = "700 34px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(ic, x + qw / 2, y + 48);
+      g.font = "700 18px Figtree, sans-serif"; g.fillText(fitText(g, lb, qw - 10), x + qw / 2, y + 82); g.textAlign = "left";
       hits.push({ x, y, w: qw, h: 100, action: a });
     });
   } else {
-    g.fillStyle = "#f5f0fb"; g.font = "600 52px Fraunces, Georgia, serif"; g.fillText("Rela", 48, 150);
+    g.fillStyle = INK; g.font = "800 60px 'Bricolage Grotesque', Figtree, sans-serif"; g.fillText("rela", 48, 150);
     onlinePill(W - 40, 112);
-    const s = 112, gap = (W - 72 - 4 * s) / 3;
+    const s = 112, gap = (W - 78 - 4 * s) / 3;
     const tile = (i: number, draw: (x: number, y: number) => void, label: string, a: ScreenAction) => {
       const x = 36 + i * (s + gap), y = 220; draw(x, y);
-      g.fillStyle = "rgba(245,240,251,.9)"; g.font = "500 21px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(fitText(g, label, s + gap - 6), x + s / 2, y + s + 30); g.textAlign = "left";
+      g.fillStyle = INK; g.font = "600 21px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(fitText(g, label, s + gap - 6), x + s / 2, y + s + 34); g.textAlign = "left";
       hits.push({ x, y, w: s, h: s, action: a });
     };
     tile(0, (x, y) => {
-      g.fillStyle = "#fff"; roundRect(g, x, y, s, s, 28); g.fill();
+      card(x, y, s, s, 28, "#ffffff", 5);
       const cx = x + s / 2, cy = y + s / 2, r = 32;
       ([["#EA4335", -2.4, -0.7], ["#FBBC05", -0.7 - Math.PI, -2.4], ["#34A853", 0.7, 2.45], ["#4285F4", -0.05, 0.7]] as const).forEach(([c, a0, a1]) => { g.strokeStyle = c; g.lineWidth = 15; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke(); });
       g.fillStyle = "#4285F4"; g.fillRect(cx, cy - 7.5, r + 7, 15);
     }, info.labels.google, "google");
-    const plain = (c1: string, ch: string) => (x: number, y: number) => { g.fillStyle = c1; roundRect(g, x, y, s, s, 28); g.fill(); g.fillStyle = "rgba(255,255,255,.16)"; roundRect(g, x, y, s, s / 2, 28); g.fill(); g.fillStyle = "#fff"; g.font = "600 52px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(ch, x + s / 2, y + s / 2 + 19); g.textAlign = "left"; };
-    tile(1, plain("#6a5c7a", "@"), info.labels.email, "email");
-    tile(2, plain("#8b5cf6", "♫"), info.labels.explore, "explore");
-    tile(3, plain("#2f8a7f", "☺"), info.labels.friends, "friends");
+    const plain = (c1: string, ch: string) => (x: number, y: number) => { card(x, y, s, s, 28, c1, 5); g.fillStyle = INK; g.font = "700 52px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(ch, x + s / 2, y + s / 2 + 19); g.textAlign = "left"; };
+    tile(1, plain(PAPER2, "@"), info.labels.email, "email");
+    tile(2, plain(RISO.yellow, "♫"), info.labels.explore, "explore");
+    tile(3, plain(RISO.teal, "☺"), info.labels.friends, "friends");
     let y = 430; section(y, info.labels.onlineNow); y += 18;
-    if (!people.length) { g.fillStyle = "rgba(245,240,251,.45)"; g.font = "500 22px Figtree, sans-serif"; g.fillText(info.labels.nobody, 44, y + 40); y += 70; }
+    if (!people.length) { g.fillStyle = "rgba(27,24,20,.5)"; g.font = "500 22px Figtree, sans-serif"; g.fillText(info.labels.nobody, 44, y + 40); y += 70; }
     people.forEach((p, i) => {
       const x = 36 + i * (s + gap);
-      avatar(x, y, s, peopleImgs[i], p.name, p.accent, false); greenDot(x + s - 8, y + 8);
-      g.fillStyle = "rgba(245,240,251,.9)"; g.font = "500 21px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(fitText(g, p.name || "Rela", s + gap - 6), x + s / 2, y + s + 30); g.textAlign = "left";
+      avatar(x, y, s, peopleImgs[i], p.name, p.accent, false); g.strokeStyle = INK; g.lineWidth = 3.5; roundRect(g, x, y, s, s, s * 0.25); g.stroke(); greenDot(x + s - 8, y + 8);
+      g.fillStyle = INK; g.font = "600 21px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(fitText(g, p.name || "Rela", s + gap - 6), x + s / 2, y + s + 30); g.textAlign = "left";
       if (p.handle) hits.push({ x, y, w: s, h: s, action: `person:${p.handle}` });
     });
   }
 
   const dy = H - 196;
-  g.fillStyle = "rgba(255,255,255,.12)"; roundRect(g, 32, dy, W - 64, 156, 50); g.fill();
+  card(32, dy, W - 70, 156, 50, PAPER2);
   const ix = W / 2 - 62, iy = dy + 18;
   drawLogoTile(g, ix, iy, 124);
   hits.push({ x: 32, y: dy, w: W - 64, h: 156, action: "enter" });
@@ -351,43 +379,35 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
 /* ---------- Escena ---------- */
 export function createScene(container: HTMLElement, initial: ScreenInfo, onAction: (a: ScreenAction) => void) {
   let info = initial;
-  // La escena siempre se mueve (luces, medidores, neón), también con "reducir animaciones" de Windows:
-  // son movimientos suaves y sin ellos la entrada parecía rota. Solo se respeta para no marear con la cámara.
-  const reduce = false;
   const maxDpr = Math.min(window.devicePixelRatio || 1, 2);
   let dpr = Math.min(maxDpr, 1.5);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  renderer.toneMapping = THREE.NoToneMapping; // colores de tinta exactos, como en la web
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const BG = "#08060b";
-  scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.FogExp2(BG, 0.045);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.2;
+  // El fondo es el papel de la web: lo lejano se funde con la página, como una ilustración sin marco
+  scene.background = new THREE.Color(PAPER);
+  scene.fog = new THREE.FogExp2(PAPER, 0.042);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
 
   /* Medidas: la mesa está en y=0, el suelo en y=-1.15, el techo en y=4.6 */
   const FLOOR = -1.15, CEIL = 5.2, BACK = -13.5;
 
   /* Luces (pocas: cuesta poco en móviles) */
-  scene.add(new THREE.HemisphereLight("#d9c6ff", "#0c0812", 0.22));
-  const fill = new THREE.DirectionalLight("#cdb8ff", 0.35); fill.position.set(-3, 6, 5); scene.add(fill);
-  const spot = new THREE.SpotLight("#f7f1ff", 70, 10, 0.36, 0.7, 1.4); spot.position.set(0.6, 4.4, 3.6); scene.add(spot, spot.target);
-  const boothLight = new THREE.PointLight("#a64dff", 22, 9, 1.5); boothLight.position.set(-4.3, 2.2, -9.9); scene.add(boothLight);
-  const neonLight = new THREE.PointLight("#c58bff", 8, 6, 1.6); neonLight.position.set(-4.3, 3.9, -9.2); scene.add(neonLight);
-  const lamp = new THREE.PointLight("#ffb070", 6, 7, 1.6); lamp.position.set(4.9, 1.3, -11.0); scene.add(lamp);
-  const screenGlow = new THREE.PointLight("#9fa8ff", 3, 4.5, 2); screenGlow.position.set(2.0, 0.9, -0.6); scene.add(screenGlow);
+  // Cel shading: una luz principal marca las bandas (luz / sombra) y el cielo de papel rellena
+  scene.add(new THREE.HemisphereLight("#fffaf0", "#d8c9ad", 1.55));
+  const key = new THREE.DirectionalLight("#fff8ec", 2.5); key.position.set(-3.5, 6, 4); scene.add(key);
+  const fill = new THREE.DirectionalLight("#fff3e6", 0.55); fill.position.set(4, 2.5, 5); scene.add(fill);
+  const spot = { target: new THREE.Object3D() }; // (antes un foco; se mantiene el punto al que miraba)
 
   const glowTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
-  const blobTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(0,0,0,.9)"); r.addColorStop(0.55, "rgba(0,0,0,.4)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+  const blobTex = halftoneTex(), shadows: THREE.Mesh[] = []; // sombras de trama de puntos, no difuminadas
   const blob = (w: number, h: number, x: number, z: number, y = 0.004, rot = 0, opacity = 0.6) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity, depthWrite: false }));
-    m.rotation.set(-Math.PI / 2, 0, rot); m.position.set(x, y, z); scene.add(m); return m;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: opacity * 0.5, depthWrite: false }));
+    m.rotation.set(-Math.PI / 2, 0, rot); m.position.set(x, y, z); scene.add(m); shadows.push(m); return m;
   };
   /** Sombra de contacto del tamaño real del objeto (huella en el suelo/mesa), más oscura en el centro. */
   const contactShadow = (o: THREE.Object3D, opacity = 0.65, y = 0) => {
@@ -397,7 +417,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   /** Halo luminoso falso (sustituye al bloom, que es caro). */
   const halo = (color: string, size: number, pos: THREE.Vector3, opacity = 0.5) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
-    s.scale.set(size, size, 1); s.position.copy(pos); scene.add(s); return s;
+    s.scale.set(size, size, 1); s.position.copy(pos); s.visible = false; scene.add(s); return s;
   };
   /** Haz de luz volumétrico falso (cono aditivo). */
   const beamTex = canvasTex(64, 256, (g) => { const r = g.createLinearGradient(0, 0, 0, 256); r.addColorStop(0, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 256); });
@@ -412,23 +432,23 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   /* ===== Sala amplia ===== */
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: floorTex(), roughness: 0.32, metalness: 0.25 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR, -4); scene.add(floor);
-  const rug = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.MeshStandardMaterial({ color: "#241a2e", roughness: 1 }));
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.MeshStandardMaterial({ color: ACC, roughness: 1 }));
   rug.rotation.x = -Math.PI / 2; rug.scale.y = 0.6; rug.position.set(2.4, FLOOR + 0.005, -10.2); scene.add(rug);
   const foamMat = new THREE.MeshStandardMaterial({ map: foamTex(), roughness: 1 });
   const slatMat = new THREE.MeshStandardMaterial({ map: slatTex(), roughness: 0.75 });
   const back = new THREE.Mesh(new THREE.PlaneGeometry(22, CEIL - FLOOR), slatMat); back.position.set(0, (CEIL + FLOOR) / 2, BACK); scene.add(back);
   const sideL = new THREE.Mesh(new THREE.PlaneGeometry(21, CEIL - FLOOR), foamMat); sideL.rotation.y = Math.PI / 2; sideL.position.set(-7.5, (CEIL + FLOOR) / 2, -4.5); scene.add(sideL);
   const sideR = sideL.clone(); sideR.rotation.y = -Math.PI / 2; sideR.position.x = 7.5; scene.add(sideR);
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(22, 21), new THREE.MeshStandardMaterial({ color: "#0c0a0f", roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL, -4.5); scene.add(ceil);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(22, 21), new THREE.MeshStandardMaterial({ color: "#efe7d6", roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL, -4.5); scene.add(ceil);
   // Tiras de luz en el techo, perdiéndose al fondo (dan profundidad)
-  const stripMat = new THREE.MeshBasicMaterial({ color: "#4a3d63", toneMapped: false });
+  const stripMat = new THREE.MeshBasicMaterial({ color: "#dccfb6", toneMapped: false }); // carriles del techo, en papel
   [-3.2, 3.2].forEach((x) => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 16), stripMat); s.position.set(x, CEIL - 0.02, -5.5); scene.add(s); });
   // Tira LED morada a ras de suelo en la pared del fondo
   const floorLed = new THREE.Mesh(new THREE.BoxGeometry(20, 0.03, 0.03), new THREE.MeshBasicMaterial({ color: ACC, toneMapped: false })); floorLed.position.set(0, FLOOR + 0.05, BACK + 0.05); scene.add(floorLed);
 
   /* ===== Cabina de voz elevada, al fondo a la izquierda ===== */
   const BX = -4.3, BZ = -9.6, BY = 0.35; // centro de la cabina, frente de cristal en BZ, suelo de la cabina en BY
-  const stage = new THREE.Mesh(new THREE.BoxGeometry(4.8, BY - FLOOR, 3.4), new THREE.MeshStandardMaterial({ color: "#121016", roughness: 0.6 }));
+  const stage = new THREE.Mesh(new THREE.BoxGeometry(4.8, BY - FLOOR, 3.4), new THREE.MeshStandardMaterial({ color: RISO.lilac, roughness: 0.6 }));
   stage.position.set(BX, (BY + FLOOR) / 2, BZ - 1.4); scene.add(stage);
   const stageLed = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: ACC, toneMapped: false })); stageLed.position.set(BX, BY - 0.02, BZ + 0.31); scene.add(stageLed);
   [[1, 0.75], [0.5, 1.15]].forEach(([k, dz]) => { const hgt = (BY - FLOOR) * k; const st = new THREE.Mesh(new THREE.BoxGeometry(1.3, hgt, 0.4), stage.material); st.position.set(BX + 1.5, FLOOR + hgt / 2, BZ + dz - 0.4); scene.add(st); });
@@ -436,7 +456,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   const roomMat = new THREE.MeshBasicMaterial({ map: boothRoomTex(), side: THREE.BackSide, toneMapped: false, color: "#b9a3cc", fog: false });
   const roomBox = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 2.6), roomMat); roomBox.position.set(BX, BY + 1.6, BZ - 1.32); scene.add(roomBox);
   // Fachada con ventana
-  const wallMat = new THREE.MeshStandardMaterial({ color: "#16131b", roughness: 0.7 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: RISO.lilac, roughness: 0.7 }); // cabina en tinta lila
   const WIN = { x0: BX - 1.5, x1: BX + 1.5, y0: BY + 0.75, y1: BY + 2.55 }, FX0 = BX - 2.4, FX1 = BX + 2.4, FY1 = BY + 3.6;
   const panel = (x0: number, x1: number, y0: number, y1: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, 0.18), wallMat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, BZ); scene.add(m); };
   panel(FX0, FX1, BY, WIN.y0); panel(FX0, FX1, WIN.y1, FY1); panel(FX0, WIN.x0, WIN.y0, WIN.y1); panel(WIN.x1, FX1, WIN.y0, WIN.y1);
@@ -451,10 +471,10 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   const singer = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 2.18), new THREE.MeshBasicMaterial({ map: singerTex(Math.floor(Math.random() * SILHOUETTES.length)), transparent: true, toneMapped: false, fog: false, depthWrite: false }));
   singer.scale.setScalar(1.18); singer.position.y = 1.29; singerPivot.add(singer);
   // Su sombra proyectada en la pared del fondo de la cabina, más grande y difusa
-  const shadow = new THREE.Mesh(singer.geometry, new THREE.MeshBasicMaterial({ map: (singer.material as THREE.MeshBasicMaterial).map, color: "#000000", transparent: true, opacity: 0.38, toneMapped: false, fog: false, depthWrite: false }));
+  const shadow = new THREE.Mesh(singer.geometry, new THREE.MeshBasicMaterial({ map: (singer.material as THREE.MeshBasicMaterial).map, color: INK, transparent: true, opacity: 0.18, toneMapped: false, fog: false, depthWrite: false }));
   shadow.scale.setScalar(1.45); shadow.position.set(BX + 0.85, BY + 1.5, BZ - 2.56); scene.add(shadow);
   // Micro con antipop
-  const micMat = new THREE.MeshBasicMaterial({ color: "#07050a", fog: false });
+  const micMat = new THREE.MeshBasicMaterial({ color: INK, fog: false });
   const micStand = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.7, 8), micMat); micStand.position.set(BX - 0.55, BY + 0.85, BZ - 0.8); scene.add(micStand);
   const micArm = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 8), micMat); micArm.rotation.z = Math.PI / 2.6; micArm.position.set(BX - 0.38, BY + 1.72, BZ - 0.85); scene.add(micArm);
   const mic = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.16, 4, 10), micMat); mic.rotation.z = Math.PI / 2; mic.position.set(BX - 0.18, BY + 1.62, BZ - 0.88); scene.add(mic);
@@ -464,10 +484,10 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
 
   /* Neón "for real music lovers" encima de la cabina */
   const neonTex = new THREE.CanvasTexture(document.createElement("canvas")); neonTex.colorSpace = THREE.SRGBColorSpace;
-  const neonMat = new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
+  const neonMat = new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, fog: false });
   const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.26), neonMat); neon.position.set(BX, FY1 - 0.5, BZ + 0.11); scene.add(neon);
   const neonHalo = halo("#b67cff", 5.4, new THREE.Vector3(BX, FY1 - 0.55, BZ + 0.2), 0);
-  neonCanvas("for real music lovers", "RELA MUSIC").then((c) => { neonTex.image = c; neonTex.needsUpdate = true; kick(); });
+  neonCanvas("for real music lovers", "RELA MUSIC").then((c) => { neonTex.image = c; neonTex.needsUpdate = true; });
 
   /* Fondo: sofá, guitarra, lámpara y estanterías de vinilos (siluetas con poca luz) */
   const darkMat = new THREE.MeshStandardMaterial({ color: "#1a1620", roughness: 0.8 });
@@ -477,7 +497,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   [-1.45, 1.45].forEach((x) => { const arm = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.6, 1.0, 3, 0.1), darkMat); arm.position.set(x, 0.48, 0); sofa.add(arm); });
   sofa.position.set(2.5, FLOOR, -12.2); scene.add(sofa);
   const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.2, 8), frameMat); lampPole.position.set(4.9, FLOOR + 1.1, -12.0); scene.add(lampPole);
-  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 0.36, 24, 1, true), new THREE.MeshBasicMaterial({ color: "#ffb36b", side: THREE.DoubleSide, toneMapped: false }));
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 0.36, 24, 1, true), new THREE.MeshBasicMaterial({ color: RISO.yellow, side: THREE.DoubleSide, toneMapped: false }));
   shade.position.set(4.9, FLOOR + 2.25, -12.0); scene.add(shade);
   halo("#ffa45c", 2.6, new THREE.Vector3(4.9, FLOOR + 2.25, -11.9), 0.35);
   // Guitarra en su soporte
@@ -499,7 +519,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   for (let i = 0; i < dustN; i++) { dustPos[i * 3] = (rnd() - 0.5) * 12; dustPos[i * 3 + 1] = FLOOR + rnd() * 5.5; dustPos[i * 3 + 2] = -1 - rnd() * 11; }
   const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: glowTex, color: "#d8c2ff", size: 0.05, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  scene.add(dust);
+  dust.visible = false; scene.add(dust);
 
   /* ===== Mesa de producción ===== */
   const desk = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 3.6), new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.42, metalness: 0.08 }));
@@ -515,12 +535,12 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   const knobs = new THREE.InstancedMesh(knobGeo, new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.2 }), ch * 3);
   const faders = new THREE.InstancedMesh(faderGeo, new THREE.MeshStandardMaterial({ color: "#d9d6dd", roughness: 0.3, metalness: 0.6 }), ch);
   const meters = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 1, 0.012), new THREE.MeshBasicMaterial({ toneMapped: false }), ch);
-  const m4 = new THREE.Matrix4(), colorsK = ["#a77bff", "#ff6f91", "#2fbfa6"].map((c) => new THREE.Color(c));
+  const m4 = new THREE.Matrix4(), colorsK = [RISO.lilac, RISO.pink, RISO.teal].map((c) => new THREE.Color(c));
   const chX = (i: number) => -1.35 + i * (2.7 / (ch - 1));
   for (let i = 0; i < ch; i++) {
     for (let r = 0; r < 3; r++) { m4.makeTranslation(chX(i), 0.14, -0.3 + r * 0.14); knobs.setMatrixAt(i * 3 + r, m4); knobs.setColorAt(i * 3 + r, colorsK[r]); }
     m4.makeTranslation(chX(i), 0.135, 0.3 - ((i * 7) % 5) * 0.04); faders.setMatrixAt(i, m4);
-    meters.setColorAt(i, new THREE.Color(i % 5 === 4 ? "#ffd23f" : "#5fd39b"));
+    meters.setColorAt(i, new THREE.Color(i % 5 === 4 ? ACC : RISO.teal));
   }
   for (let i = 0; i < ch; i++) { m4.makeScale(1, 0.1, 1).setPosition(chX(i), 0.17, -0.46); meters.setMatrixAt(i, m4); }
   mixer.add(knobs, faders, meters);
@@ -528,12 +548,12 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
 
   // Pantalla del ordenador con la canción produciéndose
   const daw = new THREE.Group();
-  const dawScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.07), new THREE.MeshBasicMaterial({ map: dawTex(), toneMapped: false, color: "#c9c2d2" }));
+  const dawScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.07), new THREE.MeshBasicMaterial({ map: dawTex(), toneMapped: false }));
   daw.add(dawScreen);
   const bezel = new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.17, 0.06, 2, 0.02), frameMat); bezel.position.z = -0.035; daw.add(bezel);
   const dstand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.55, 0.06), frameMat); dstand.position.set(0, -0.78, -0.07); daw.add(dstand);
   let phX0 = -0.7, phX1 = 0.9;
-  let playhead = new THREE.Mesh(new THREE.PlaneGeometry(0.006, 0.98), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false })); playhead.position.set(0, -0.02, 0.002); daw.add(playhead);
+  let playhead = new THREE.Mesh(new THREE.PlaneGeometry(0.006, 0.98), new THREE.MeshBasicMaterial({ color: INK, toneMapped: false })); playhead.position.set(0, -0.02, 0.002); daw.add(playhead);
   daw.position.set(2.15, 1.05, -0.95); daw.rotation.y = -0.38; scene.add(daw);
   halo("#8e8cff", 3.2, new THREE.Vector3(2.15, 1.05, -1.0), 0.12);
 
@@ -607,7 +627,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   spot.target.position.set(0, 0.8, PZ);
   const poolTex = canvasTex(256, 256, (g) => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "rgba(236,226,255,.3)"); r.addColorStop(1, "rgba(236,226,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); });
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.003, PZ + 0.3); scene.add(pool);
+  pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.003, PZ + 0.3); pool.visible = false; scene.add(pool);
   const phoneHalo = halo("#a77bff", 3.4, new THREE.Vector3(0, lift, PZ - 0.25), 0.16);
 
   /* Cable de los cascos a la base del móvil */
@@ -626,7 +646,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 16), rubber); plug.rotation.x = Math.PI / 2 - 0.35; plug.position.set(0, 0.07, bottomZ + 0.12); scene.add(plug);
 
   /* Un vaso de lean (double cup) a la derecha */
-  const foam = new THREE.MeshStandardMaterial({ color: "#f3f1ec", roughness: 0.92 });
+  const foam = new THREE.MeshStandardMaterial({ color: "#f6f4f0", roughness: 0.92 }); foam.userData.noInk = true;
   const cupG = new THREE.Group();
   const Hc = 0.95, rb = 0.33, rt = 0.5;
   const prof = [new THREE.Vector2(0, 0), new THREE.Vector2(rb, 0), new THREE.Vector2(rt, Hc), new THREE.Vector2(rt - 0.03, Hc), new THREE.Vector2(rb - 0.03, 0.03), new THREE.Vector2(0, 0.03)];
@@ -655,6 +675,9 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     for (let i = 0; i < tri.length; i += 3) { const cx = pos.getX(tri[i]) + pos.getX(tri[i + 1]) + pos.getX(tri[i + 2]); if (left ? cx < 0 : cx >= 0) keep.push(tri[i], tri[i + 1], tri[i + 2]); }
     const g = new THREE.BufferGeometry(); for (const k of Object.keys(geo.attributes)) g.setAttribute(k, geo.getAttribute(k)); g.setIndex(keep); return g;
   };
+  const paperMaps = new Set<THREE.Texture | null>(); // texturas que se conservan bajo el sombreado plano
+  /* Lo que se levanta al abrirse (cerca, en medio y al fondo); los modelos reales se añaden al cargar */
+  const propsNear: THREE.Object3D[] = [phones, cupG], propsMid: THREE.Object3D[] = [...speakerGroups, daw], propsFar: THREE.Object3D[] = [sofa, guitar, shelf];
   const models = Promise.all([
     // Altavoces: la pareja se separa y cada uno va a un lado de la mesa
     loadGLB("/models/speakers.glb").then((m) => {
@@ -662,11 +685,11 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       const parts = meshesOf(m);
       speakerGroups.forEach((sp, i) => {
         const g = new THREE.Group();
-        parts.forEach((p) => { const mesh = new THREE.Mesh(half(p.geometry, i === 0), p.material); mesh.applyMatrix4(p.matrixWorld); g.add(mesh); });
+        parts.forEach((p) => { const mesh = new THREE.Mesh(half(p.geometry, i === 0), p.material); mesh.applyMatrix4(p.matrixWorld); g.add(mesh); const mm = p.material as THREE.MeshStandardMaterial; if (mm.map) paperMaps.add(mm.map); });
         const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), k = 0.95 / (box.max.y - box.min.y);
         g.children.forEach((ch) => ch.position.sub(new THREE.Vector3(c.x, box.min.y, c.z)));
         const holder = new THREE.Group(); holder.add(g); g.scale.setScalar(k);
-        holder.position.copy(sp.position); holder.rotation.copy(sp.rotation); scene.add(holder); sp.visible = false;
+        holder.position.copy(sp.position); holder.rotation.copy(sp.rotation); scene.add(holder); sp.visible = false; sp.userData.gone = true; propsMid.push(holder);
       });
     }),
     // Vaso: el modelo doble y encima la bebida morada con hielo
@@ -682,7 +705,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       const rTop = (sz.x / 2) * k, H = sz.y * k;
       const surf = new THREE.Mesh(new THREE.CircleGeometry(rTop * 0.86, 48), drink.material); surf.rotation.x = -Math.PI / 2; surf.position.y = H * 0.9; real.add(surf);
       for (let q = 0; q < 6; q++) { const a = q * 2.4, r = rTop * (0.15 + (q % 3) * 0.22); const c = new THREE.Mesh(iceGeo, iceMat); c.scale.setScalar(0.62); c.position.set(Math.cos(a) * r, H * 0.9 + 0.02, Math.sin(a) * r); c.rotation.set(0.3 * (q % 3), a, 0.2); real.add(c); }
-      real.position.copy(cupG.position); scene.add(real); cupG.visible = false;
+      real.position.copy(cupG.position); scene.add(real); cupG.visible = false; cupG.userData.gone = true; propsNear.push(real);
     }),
     // iPhone: el cuerpo real, con nuestra pantalla (la app) encima
     loadGLB("/models/iphone.glb").then((m) => {
@@ -709,7 +732,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       const box = new THREE.Box3().setFromObject(holder, true), sz = box.getSize(new THREE.Vector3()), k = 1.25 / sz.x;
       inner.position.set(-(box.min.x + sz.x / 2), -box.min.y, -(box.min.z + sz.z / 2));
       holder.scale.setScalar(k); holder.position.set(-1.75, 0, 0.5); holder.rotation.y = -0.35; // diadema hacia el fondo
-      scene.add(holder); phones.visible = false; phonesShadow.visible = false;
+      scene.add(holder); phones.visible = false; phones.userData.gone = true; phonesShadow.visible = false; propsNear.unshift(holder);
       holder.updateMatrixWorld(true);
       // sombra suave del conjunto y una más oscura bajo cada auricular
       contactShadow(holder, 0.45);
@@ -730,7 +753,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       const scr = meshesOf(m).find((p) => (p.material as THREE.Material).name === "Screen");
       if (scr) {
         const tex = dawTex(1280); tex.flipY = false;
-        scr.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: "#d6cfe0" });
+        scr.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
         holder.updateMatrixWorld(true);
         const sb = new THREE.Box3().setFromObject(scr);
         playhead = new THREE.Mesh(new THREE.PlaneGeometry(0.02, (sb.max.y - sb.min.y) * 0.8), playhead.material);
@@ -740,7 +763,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       }
       meshesOf(m).forEach((p) => { if (p !== scr) (p.material as THREE.MeshStandardMaterial).envMapIntensity = 1.2; });
       holder.scale.setScalar(k); holder.position.set(2.05, 0, -1.05); holder.rotation.y = -0.38;
-      scene.add(holder); daw.visible = false;
+      scene.add(holder); daw.visible = false; daw.userData.gone = true; propsMid.push(holder);
       holder.updateMatrixWorld(true); contactShadow(holder, 0.6);
     }),
     // Sofá Chesterfield al fondo
@@ -749,58 +772,129 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), k = 3.2 / sz.x;
       m.position.set(-(box.min.x + sz.x / 2), -box.min.y, -(box.min.z + sz.z / 2));
       const holder = new THREE.Group(); holder.add(m); holder.scale.setScalar(k);
-      holder.position.copy(sofa.position); scene.add(holder); sofa.visible = false;
+      holder.position.copy(sofa.position); scene.add(holder); sofa.visible = false; sofa.userData.gone = true; propsFar.unshift(holder);
       holder.updateMatrixWorld(true); contactShadow(holder, 0.7, FLOOR);
     }),
   ]);
 
-  /* Cámara quieta de frente: mesa delante y el estudio abriéndose al fondo */
-  const target = new THREE.Vector3(), startPos = new THREE.Vector3();
+  /* ===== Aspecto de fanzine: materiales planos de risografía y contorno de tinta ===== */
+  // Degradado de tres pasos (sombra, medio, luz) con filtro "más cercano": bandas limpias, sin difuminado
+  const grad = new THREE.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, THREE.RedFormat);
+  grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
+  const HUES: [number, string][] = [[14, RISO.coral], [47, RISO.yellow], [170, RISO.teal], [255, RISO.lilac], [340, RISO.pink]];
+  const hsl = { h: 0, s: 0, l: 0 };
+  /** Lleva cualquier color a la tinta de risografía más cercana (o a papel/gris/tinta si es neutro). */
+  const riso = (c: THREE.Color) => {
+    c.getHSL(hsl, THREE.SRGBColorSpace);
+    if (hsl.l < 0.13 || (hsl.s < 0.3 && hsl.l < 0.3)) return INK2;
+    if (hsl.s < 0.3) return hsl.l < 0.55 ? GREY : hsl.l < 0.8 ? "#dcd2c0" : PAPER2;
+    const h = hsl.h * 360;
+    return HUES.reduce((best, cur) => (Math.min(Math.abs(cur[0] - h), 360 - Math.abs(cur[0] - h)) < Math.min(Math.abs(best[0] - h), 360 - Math.abs(best[0] - h)) ? cur : best))[1];
+  };
+  const OUT = 0.0034; // grosor del trazo (relativo a la pantalla)
+  const toonCache = new Map<THREE.Material, THREE.MeshToonMaterial>(), inks: THREE.MeshToonMaterial[] = [];
+  /** Texturas propias (papel, kraft, espuma, listones) que se conservan tal cual bajo el sombreado plano. */
+  const toonify = (root: THREE.Object3D) => root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.material) return;
+    const flat = mesh.geometry?.type === "PlaneGeometry" || mesh.geometry?.type === "CircleGeometry";
+    const conv = (m: THREE.Material) => {
+      if (!(m as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+        // Pantallas, sombras y brillos: sin trazo
+        if (!(m as THREE.MeshToonMaterial).isMeshToonMaterial) m.userData.outlineParameters = { visible: false };
+        return m;
+      }
+      const std = m as THREE.MeshStandardMaterial;
+      let t = toonCache.get(std);
+      if (!t) {
+        const keep = paperMaps.has(std.map);
+        t = new THREE.MeshToonMaterial({ color: keep ? std.color : riso(std.color), map: keep ? std.map : null, gradientMap: grad, transparent: std.transparent, opacity: std.opacity, side: std.side, alphaTest: std.alphaTest });
+        t.userData.outlineParameters = { thickness: OUT, visible: !std.transparent && !std.userData.noInk };
+        toonCache.set(std, t); inks.push(t);
+      }
+      if (flat) t.userData.outlineParameters.visible = false; // paredes y suelo: el trazo lo ponen los objetos
+      return t;
+    };
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(conv) : conv(mesh.material);
+  });
+  [foamMat.map, slatMat.map, (floor.material as THREE.MeshStandardMaterial).map, (desk.material as THREE.MeshStandardMaterial).map].forEach((m) => paperMaps.add(m));
+  const effect = new OutlineEffect(renderer, { defaultThickness: OUT, defaultColor: new THREE.Color(INK).toArray(), defaultAlpha: 1, defaultKeepAlive: true });
+
+  /* Cámara: empieza mirando la mesa desde arriba (como una página) y se abre a la vista de 3/4 */
+  const target = new THREE.Vector3(), startPos = new THREE.Vector3(), look = new THREE.Vector3();
+  const topPos = new THREE.Vector3(), topLook = new THREE.Vector3(0, 0, 0.35), topUp = new THREE.Vector3(0, 0, -1), UP = new THREE.Vector3(0, 1, 0);
   let going: { p: number; ms: number; done: () => void } | null = null;
+  let opening: { at: number } | null = null;
+  // Con "reducir movimiento" se omite la apertura (cámara y objetos que saltan); lo demás se queda
+  const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function fit() {
     const w = container.clientWidth, h = container.clientHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h;
+    renderer.setSize(w, h, false); effect.setSize(w, h); camera.aspect = w / h;
     if (camera.aspect < 0.8) { camera.fov = 68; startPos.set(0.95, 2.45, 4.25); target.set(-0.95, 0.75, -3.0); }
     else if (camera.aspect < 1.25) { camera.fov = 52; startPos.set(-0.05, 2.45, 4.7); target.set(-1.1, 0.7, -3.0); }
     else { camera.fov = 40; startPos.set(-0.25, 2.55, 4.85); target.set(-0.7, 0.55, -3.0); }
+    topPos.set(0, camera.aspect < 0.8 ? 8.6 : 6.4, 0.55);
     camera.updateProjectionMatrix();
-    if (!going) { camera.position.copy(startPos); camera.up.set(0, 1, 0); camera.lookAt(target); }
+    if (!going && !opening) { camera.position.copy(startPos); camera.up.copy(UP); look.copy(target); camera.lookAt(look); }
   }
 
-  /* Bucle: animaciones ambientales; la calidad se ajusta si el dispositivo va justo */
+  /* Libro desplegable: cada objeto se levanta de la mesa con estirar y encoger (squash & stretch) */
+  type Pop = { o: THREE.Object3D; s: THREE.Vector3; at: number };
+  let pops: Pop[] = [];
+  const POP_MS = 560, STEP = 1000 / 12; // "a doses": 12 imágenes por segundo
+  const backOut = (x: number) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const collectPops = () => {
+    const visibleOnes = (list: THREE.Object3D[]) => list.filter((o) => o.visible && o.parent);
+    // de delante a atrás y de la mano al fondo: primero lo que vas a tocar
+    const order = visibleOnes([phone, dockBase, dockBack, cable, plug, ...propsNear, mixer, ...propsMid, ...propsFar]);
+    pops = order.map((o, i) => ({ o, s: o.scale.clone(), at: 200 + i * 75 }));
+    pops.forEach((q) => { q.o.visible = false; });
+    shadows.forEach((m) => { m.userData.base = m.userData.base ?? (m.material as THREE.MeshBasicMaterial).opacity; (m.material as THREE.MeshBasicMaterial).opacity = 0; });
+  };
+  const popAt = (el: number) => {
+    let busy = false;
+    for (const q of pops) {
+      const p = Math.min(1, Math.max(0, (el - q.at) / POP_MS));
+      if (p < 1) busy = true;
+      q.o.visible = p > 0 && !q.o.userData.gone;
+      // crece con rebote y se estira al subir / se ensancha al caer (estirar y encoger)
+      const k = Math.max(0.0001, backOut(p)), w = Math.sin(p * Math.PI) * (1 - p);
+      q.o.scale.set(q.s.x * k * (1 - w * 0.25), q.s.y * k * (1 + w * 0.5), q.s.z * k * (1 - w * 0.25));
+    }
+    // las sombras de trama aparecen cuando ya está todo en su sitio
+    const sp = Math.min(1, Math.max(0, (el - 900) / 600));
+    shadows.forEach((m) => { (m.material as THREE.MeshBasicMaterial).opacity = m.userData.base * sp; });
+    return busy || sp < 1;
+  };
+  const finishPops = () => { pops.forEach((q) => { q.o.scale.copy(q.s); q.o.visible = !q.o.userData.gone; }); pops = []; shadows.forEach((m) => { if (m.userData.base !== undefined) (m.material as THREE.MeshBasicMaterial).opacity = m.userData.base; }); };
+
+  /* Bucle: lo ambiental va a doses (12 fps) y el trazo tiembla en cada imagen; la cámara va fluida */
   let ready = false, hits: Hit[] = [], raf = 0, alive = true, last = 0, t0 = performance.now(), frames = 0, slow = 0, fast = 0;
-  let neonOn = 0, started = false; // momento en que el neón ha terminado de encenderse
-  const render = () => { if (ready) renderer.render(scene, camera); };
+  let started = false, lastStep = -1, signAt = 0;
+  const render = () => { if (ready) effect.render(scene, camera); };
   const fromPos = new THREE.Vector3(), fromUp = new THREE.Vector3(), fromLook = new THREE.Vector3(), endLook = new THREE.Vector3(), endPos = new THREE.Vector3(), endUp = new THREE.Vector3(), tmp = new THREE.Vector3();
   const BPM = 92, beatMs = 60000 / BPM;
 
   function ambient(now: number) {
-    const t = (now - t0) / 1000;
-    const beat = Math.pow(1 - ((now - t0) % beatMs) / beatMs, 3); // pulso que cae tras cada golpe
-    // Neón: parpadeo al encenderse y luego un brillo estable que respira muy poco
-    const nt = t - 0.6;
-    let n = 0;
+    const ms = Math.floor((now - t0) / STEP) * STEP, t = ms / 1000;
+    const beat = Math.pow(1 - (ms % beatMs) / beatMs, 3);
+    // Cartel: se "estampa" (aparece grande y torcido y cae en su sitio), como un sello
     if (neonTex.image && (neonTex.image as HTMLCanvasElement).width > 0) {
-      if (nt < 0) n = 0;
-      else if (nt < 1.3) n = [0.9, 0, 0.7, 0.15, 1, 0.3, 1][Math.floor(nt / 0.19)] ?? 1;
-      else { n = 0.94 + Math.sin(t * 2.1) * 0.03 + (Math.sin(t * 0.37) > 0.995 ? -0.4 : 0); if (!neonOn) neonOn = now; }
+      if (!signAt) signAt = ms + (calm ? 0 : 900);
+      const p = Math.min(1, Math.max(0, (ms - signAt) / 330));
+      neonMat.opacity = p > 0 ? 1 : 0;
+      const k = 1 + (1 - backOut(p)) * 0.35; neon.scale.set(k, k, 1); neon.rotation.z = (1 - p) * 0.12;
     }
-    neonMat.opacity = n; neonHalo.material.opacity = n * 0.22; neonLight.intensity = 8 * n;
-    // Cabina: luz al ritmo y quien canta se balancea
-    boothLight.intensity = 18 + beat * 7; boothHalo.material.opacity = 0.26 + beat * 0.08; (boothBeam.material as THREE.MeshBasicMaterial).opacity = 0.11 + beat * 0.04;
-    singerPivot.rotation.z = Math.sin(t * (Math.PI * 2) * (BPM / 60) / 2) * 0.035; singer.position.y = 1.29 + beat * 0.012;
-    // Medidores de la mesa y altavoces
+    singerPivot.rotation.z = Math.sin(t * (Math.PI * 2) * (BPM / 60) / 2) * 0.05; singer.position.y = 1.29 + beat * 0.02;
     for (let i = 0; i < ch; i++) {
       const lv = 0.15 + Math.abs(Math.sin(t * (2.1 + i * 0.37) + i)) * 0.5 * (0.6 + beat * 0.6);
       m4.makeScale(1, lv * 0.32, 1).setPosition(chX(i), 0.12 + lv * 0.16, -0.46); meters.setMatrixAt(i, m4);
     }
     meters.instanceMatrix.needsUpdate = true;
     woofers.forEach((w) => { w.scale.y = 1 + beat * 0.6; });
-    // Reproducción en el ordenador
     playhead.position.x = phX0 + ((t * 0.08) % 1) * (phX1 - phX0);
-    // Polvo
-    dust.rotation.y = Math.sin(t * 0.05) * 0.08; dust.position.y = Math.sin(t * 0.2) * 0.08;
-    phoneHalo.material.opacity = 0.14 + Math.sin(t * 1.6) * 0.03;
+    // Line boil: el grosor del trazo cambia un poco en cada imagen, como redibujado a mano
+    for (const m of inks) m.userData.outlineParameters.thickness = OUT * (0.82 + Math.random() * 0.36);
   }
 
   function loop(now: number) {
@@ -808,20 +902,18 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     raf = requestAnimationFrame(loop);
     if (document.hidden) return;
     const dt = now - last;
-    // Máximo ~60 fps; si el dispositivo va lento, baja resolución y quita el polvo
-    if (dt < 15) return;
+    if (dt < 15) return; // máximo ~60 fps
     last = now;
-    if (ready && frames++ > 20 && !going) {
+    if (ready && frames++ > 20 && !going && !opening) {
       if (dt > 28) { slow++; fast = 0; } else if (dt < 18) { fast++; slow = 0; }
       if (slow > 25 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); fit(); slow = 0; }
-      else if (slow > 25 && dust.visible) { dust.visible = false; slow = 0; }
       else if (fast > 120 && dpr < maxDpr) { dpr = Math.min(maxDpr, dpr + 0.25); renderer.setPixelRatio(dpr); fit(); fast = 0; }
     }
     (window as unknown as { __relaFrame?: number }).__relaFrame = Math.round(dt);
-    if (!reduce || going) ambient(now);
+    const step = Math.floor((now - t0) / STEP), newStep = step !== lastStep;
+    if (newStep) { lastStep = step; ambient(now); }
     if (going) {
-      // El avance se suma por fotograma con un tope: si el equipo da un tirón (cargar la página de detrás,
-      // compilar algo), la animación se ralentiza en vez de saltarse entera.
+      // El avance se suma por fotograma con un tope: si el equipo da un tirón, se ralentiza en vez de saltarse
       going.p = Math.min(1, going.p + Math.min(dt, 120) / going.ms);
       const p = going.p, e = ease(p);
       camera.position.lerpVectors(fromPos, endPos, e);
@@ -832,11 +924,18 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       if (p >= 1) { const d = going.done; going = null; d(); }
       return;
     }
-    render();
-    if (reduce) { alive = false; }
+    if (opening) {
+      const el = now - opening.at, p = Math.min(1, el / 1700), e = ease(p);
+      camera.position.lerpVectors(topPos, startPos, e);
+      camera.up.lerpVectors(topUp, UP, e).normalize();
+      look.lerpVectors(topLook, target, e); camera.lookAt(look);
+      const busy = popAt(Math.floor(el / STEP) * STEP);
+      render();
+      if (p >= 1 && !busy) { opening = null; finishPops(); }
+      return;
+    }
+    if (newStep) render(); // quieta: solo se pinta cuando cambia la imagen (gasta mucho menos)
   }
-  /** Vuelve a pintar (con movimiento reducido no hay bucle continuo). */
-  const kick = () => { if (reduce && ready) { neonMat.opacity = 1; neonHalo.material.opacity = 0.22; render(); } };
 
   fit();
   renderer.domElement.style.opacity = "0";
@@ -852,14 +951,18 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       });
     });
   });
-  Promise.race([models, new Promise((r) => setTimeout(r, 5000))]).then(() => { sharpen(); return renderer.compileAsync(scene, camera); }).catch(() => null).then(() => {
+  Promise.race([models, new Promise((r) => setTimeout(r, 5000))]).then(() => { sharpen(); toonify(scene); return renderer.compileAsync(scene, camera); }).catch(() => null).then(() => {
     if (started) return; // ya arrancó al tocar el móvil antes de terminar de cargar
     started = true; ready = true; t0 = performance.now();
+    toonify(scene);
+    if (!calm) { collectPops(); opening = { at: performance.now() }; camera.position.copy(topPos); camera.up.copy(topUp); camera.lookAt(topLook); }
     renderer.domElement.style.opacity = "1";
-    if (reduce) { kick(); render(); } else raf = requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
   });
+  // Si algún modelo llega después de arrancar, también pasa a tinta
+  models.then(() => { toonify(scene); render(); }).catch(() => null);
   let drawId = 0;
-  const redraw = async () => { const id = ++drawId; const h = await drawScreen(sg, info); if (id !== drawId) return; hits = h; screenTex.needsUpdate = true; if (reduce) render(); };
+  const redraw = async () => { const id = ++drawId; const h = await drawScreen(sg, info); if (id !== drawId) return; hits = h; screenTex.needsUpdate = true; render(); };
   redraw();
 
   const onResize = () => { fit(); render(); };
@@ -891,10 +994,11 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       const top = new THREE.Vector3(0, 0, -1).applyQuaternion(phone.quaternion).normalize();
       const fovH = THREE.MathUtils.degToRad(camera.fov) / 2;
       const dist = Math.min((PL - 0.08) / 2 / Math.tan(fovH), (PW - 0.06) / 2 / (Math.tan(fovH) * camera.aspect)) * 0.92;
-      fromPos.copy(camera.position); fromUp.copy(camera.up); fromLook.copy(target);
+      if (opening) { opening = null; finishPops(); }
+      fromPos.copy(camera.position); fromUp.copy(camera.up); fromLook.copy(look);
       endLook.copy(center); endPos.copy(center).addScaledVector(normal, dist); endUp.copy(top);
       // Con "reducir movimiento" activado (muy habitual en Windows) se hace igual, pero más corta
-      going = { p: 0, ms: reduce ? 800 : 1500, done };
+      going = { p: 0, ms: calm ? 900 : 1500, done };
       // Si aún estaba cargando, se arranca ya: mejor entrar con la escena a medias que no responder
       if (!started) { started = true; ready = true; renderer.domElement.style.opacity = "1"; }
       // Arranca siempre el bucle: con "reducir animaciones" (Windows) la escena está quieta y no había bucle que moviera la cámara
@@ -904,7 +1008,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       alive = false; cancelAnimationFrame(raf); window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener("pointermove", onMove); renderer.domElement.removeEventListener("click", onClick);
       scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); const mat = m.material as THREE.Material | THREE.Material[] | undefined; (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => { (x as THREE.MeshBasicMaterial).map?.dispose(); x.dispose(); }); });
-      renderer.dispose(); pmrem.dispose(); renderer.domElement.remove();
+      renderer.dispose(); renderer.domElement.remove();
     },
   };
 }

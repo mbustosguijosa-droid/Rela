@@ -135,7 +135,7 @@ export function Intro({ me, friends = [], top4 = [] }: { me: Me; friends?: Frien
         <div ref={holder} className="intro-3d" />
         <div className="intro-copy">
           <span className="il il1">{t.intro.l1}</span>
-          <span className="il il2">{t.intro.l2}</span>
+          <span className="il il2"><span>{t.intro.l2}</span></span>
           <span className="il il3">{t.intro.l3}</span>
         </div>
         <div className="intro-cta">
