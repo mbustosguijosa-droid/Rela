@@ -208,6 +208,29 @@ export async function connectLastfm(username: string): Promise<Result> {
   return { ok: true };
 }
 
+/** Trae a Rela los discos que más has escuchado en Last.fm, marcados como escuchados y sin nota. No toca lo que ya tenías. */
+export async function importLastfm(): Promise<{ ok: true; added: number; found: number } | { ok: false; error: string }> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const t = (await getT()).t.music;
+  const { data: link } = await v.sb.from("music_links").select("lastfm_user").eq("user_id", v.user.id).maybeSingle();
+  if (!link?.lastfm_user) return { ok: false, error: t.importNeed };
+  const { lastfmTopAlbums, matchAlbum } = await import("@/lib/music");
+  const { pool } = await import("@/lib/deezer");
+  const tops = await lastfmTopAlbums(link.lastfm_user, 40);
+  const ids = [...new Set((await pool(tops, 4, (a) => matchAlbum(a.artist, a.album))).map((m) => m?.id).filter((x): x is number => !!x))];
+  if (!ids.length) return { ok: true, added: 0, found: 0 };
+  const { data: had } = await v.sb.from("ratings").select("release_id").eq("user_id", v.user.id).in("release_id", ids);
+  const fresh = ids.filter((id) => !(had ?? []).some((h) => h.release_id === id));
+  const ok = (await pool(fresh, 3, (id) => ensureRelease(v.sb, id))).map((r, i) => (r ? fresh[i] : null)).filter((x): x is number => !!x);
+  if (ok.length) {
+    const now = new Date().toISOString();
+    const { error } = await v.sb.from("ratings").upsert(ok.map((id) => ({ user_id: v.user.id, release_id: id, overall: null, listened: true, liked: false, updated_at: now })), { onConflict: "user_id,release_id", ignoreDuplicates: true });
+    if (error) return { ok: false, error: await errText(error) };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, added: ok.length, found: ids.length };
+}
+
 export async function disconnectMusic(source: "spotify" | "lastfm"): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   if (source === "spotify") {

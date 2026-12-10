@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "./I18n";
-import { connectLastfm, disconnectMusic, setShareListening } from "@/app/actions";
+import { connectLastfm, disconnectMusic, importLastfm, setShareListening } from "@/app/actions";
 
 export function LastfmForm({ current }: { current: string | null }) {
   const { t } = useT();
@@ -37,5 +37,23 @@ export function ShareToggle({ initial }: { initial: boolean }) {
       <input type="checkbox" checked={on} onChange={(e) => { const n = e.target.checked; setOn(n); start(async () => { const r = await setShareListening(n); if (!r.ok) setOn(!n); }); }} />
       <span><b>{t.music.share}</b><small className="muted">{t.music.shareHelp}</small></span>
     </label>
+  );
+}
+
+export function ImportLastfm() {
+  const { t } = useT();
+  const router = useRouter();
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <div className="lfm-import">
+      <span><b>{t.music.importTitle}</b><small className="muted">{t.music.importHelp}</small></span>
+      <button type="button" className="btn sm" disabled={pending} onClick={() => { setMsg(null); start(async () => {
+        const r = await importLastfm();
+        setMsg(r.ok ? { ok: true, text: t.music.importDone(r.added, r.found) } : { ok: false, text: r.error });
+        if (r.ok) router.refresh();
+      }); }}>{pending ? t.music.importing : t.music.importBtn}</button>
+      {msg && <p className={msg.ok ? "notice ok" : "form-error"} role="status">{msg.text}</p>}
+    </div>
   );
 }

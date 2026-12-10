@@ -123,6 +123,12 @@ export async function lastfmUserExists(user: string) {
   return r?.user?.name ?? null;
 }
 
+/** Los discos más escuchados de siempre en Last.fm (para importarlos a Rela). */
+export async function lastfmTopAlbums(user: string, limit = 40) {
+  const r = await lastfm<{ topalbums: { album: { name: string; artist: { name: string }; playcount: string }[] } }>({ method: "user.gettopalbums", user, period: "overall", limit: String(limit) }, 0);
+  return (r?.topalbums?.album ?? []).map((a) => ({ album: a.name, artist: a.artist?.name ?? "", plays: +a.playcount || 0 })).filter((a) => a.album && a.artist);
+}
+
 export async function lastfmNow(user: string): Promise<Play | null> {
   const r = await lastfm<{ recenttracks: { track: LTrack[] } }>({ method: "user.getrecenttracks", user, limit: "1" }, 20);
   const t = r?.recenttracks?.track?.[0];

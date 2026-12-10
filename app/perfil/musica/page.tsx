@@ -5,7 +5,7 @@ import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getLink, lastfmConfigured, spotifyConfigured } from "@/lib/music";
 import { SourceIcon } from "@/components/Music";
-import { Disconnect, LastfmForm, ShareToggle } from "@/components/MusicSettings";
+import { Disconnect, ImportLastfm, LastfmForm, ShareToggle } from "@/components/MusicSettings";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.music.settings }; }
@@ -32,6 +32,7 @@ export default async function MusicaPage({ searchParams }: Props) {
             {!lastfmConfigured() && !link?.lastfm_user && <small className="muted">{t.music.lfmNoKey}</small>}
           </div>
           <LastfmForm current={link?.lastfm_user ?? null} />
+          {link?.lastfm_user && <ImportLastfm />}
           {!link?.lastfm_user && (
             <div className="lfm-steps">
               <ol>{t.music.lfmSteps.map((x) => <li key={x}>{x}</li>)}</ol>

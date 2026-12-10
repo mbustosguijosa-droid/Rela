@@ -303,7 +303,7 @@ const es = {
     connectSpotify: "Conectar Spotify", connectedAs: (n: string) => `Conectado como ${n}`, disconnect: "Desconectar", reconnect: "Volver a conectar",
     spotifyHelp: "Tus últimas escuchas, temas y artistas top, playlists y lo que suena ahora.",
     lastfmHelp: "Funciona con Spotify, Apple Music, YouTube Music y más, para todo el mundo y gratis. Así se hace:",
-    lfmPh: "Tu usuario de Last.fm", lfmSave: "Conectar", lfmBad: "Ese usuario de Last.fm no es válido.", lfmNoKey: "Last.fm aún no está activado en Rela (falta LASTFM_API_KEY).",
+    lfmPh: "Tu usuario de Last.fm", lfmSave: "Conectar", importTitle: "Trae tu historial", importHelp: "Añade a tu perfil los 40 discos que más has escuchado en Last.fm, como escuchados y sin nota. Lo que ya tenías no se toca.", importBtn: "Importar", importing: "Buscando tus discos…", importNeed: "Conecta antes tu usuario de Last.fm.", importDone: (a: number, f: number) => a ? `Listo: ${a} discos nuevos en tu perfil (${f} encontrados).` : f ? "Ya tenías todos esos discos." : "No encontramos tus discos en el catálogo.", lfmBad: "Ese usuario de Last.fm no es válido.", lfmNoKey: "Last.fm aún no está activado en Rela (falta LASTFM_API_KEY).",
     lfmNotFound: (u: string) => `No encontramos el usuario «${u}» en Last.fm.`, sql005: "Falta ejecutar supabase/005_spotify_lastfm.sql en Supabase.",
     share: "Mostrar lo que escucho en mi perfil y a mis amigos", shareHelp: "Si lo desactivas, solo lo verás tú.",
     status: {
@@ -632,7 +632,7 @@ const en: Dict = {
     connectSpotify: "Connect Spotify", connectedAs: (n) => `Connected as ${n}`, disconnect: "Disconnect", reconnect: "Connect again",
     spotifyHelp: "Your latest plays, top tracks and artists, playlists and what's playing now.",
     lastfmHelp: "Works with Spotify, Apple Music, YouTube Music and more, for everyone and for free. Here is how:",
-    lfmPh: "Your Last.fm username", lfmSave: "Connect", lfmBad: "That Last.fm username isn't valid.", lfmNoKey: "Last.fm isn't enabled on Rela yet (LASTFM_API_KEY is missing).",
+    lfmPh: "Your Last.fm username", lfmSave: "Connect", importTitle: "Bring your history", importHelp: "Adds the 40 albums you've played most on Last.fm to your profile, as listened with no score. Nothing you already had changes.", importBtn: "Import", importing: "Finding your albums…", importNeed: "Connect your Last.fm username first.", importDone: (a: number, f: number) => a ? `Done: ${a} new albums on your profile (${f} found).` : f ? "You already had all of those." : "We couldn't find your albums in the catalogue.", lfmBad: "That Last.fm username isn't valid.", lfmNoKey: "Last.fm isn't enabled on Rela yet (LASTFM_API_KEY is missing).",
     lfmNotFound: (u) => `We couldn't find the user “${u}” on Last.fm.`, sql005: "Run supabase/005_spotify_lastfm.sql in Supabase first.",
     share: "Show what I listen to on my profile and to my friends", shareHelp: "If you turn it off, only you will see it.",
     status: {
