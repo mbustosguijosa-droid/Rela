@@ -1205,6 +1205,18 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .rank-ladder small { font: 400 12px var(--f-mono); color: var(--muted) }
 
 /* ===================== Apuestas de oído ===================== */
+/* «Cómo funciona» en tres pasos, bajo el título de cada sección nueva */
+.how-steps { list-style: none; margin: 18px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--fg); border-radius: 12px; background: var(--surface); box-shadow: 3px 3px 0 var(--sh); overflow: hidden; counter-reset: hs }
+.how-steps li { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 2px; align-content: start; padding: 14px 16px }
+.how-steps li + li { border-left: 1.5px dashed var(--line) }
+.how-steps .hs-n { grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 700 12px var(--f-mono); color: var(--accent-ink); background: var(--accent); border: 1.5px solid var(--fg) }
+.how-steps b { font: 600 15px/1.25 var(--f-display); letter-spacing: -.01em }
+.how-steps small { color: var(--muted); font-size: 13px; line-height: 1.45 }
+@media (max-width: 720px) {
+  .how-steps { grid-template-columns: 1fr }
+  .how-steps li { padding: 11px 14px }
+  .how-steps li + li { border-left: 0; border-top: 1.5px dashed var(--line) }
+}
 .ears-nav { display: flex; gap: 6px; margin: 22px 0 0; flex-wrap: wrap }
 .ears-nav a { padding: 7px 14px; border-radius: 6px; font: 700 13px var(--f-mono, var(--f-body)); text-transform: uppercase; color: var(--muted); border: 1.5px solid transparent }
 .ears-nav a.on { color: var(--fg); border-color: var(--fg); background: var(--surface); box-shadow: 3px 3px 0 var(--sh) }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HowSteps } from "@/components/HowSteps";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
@@ -19,6 +20,7 @@ export default async function Pasaporte() {
         <span className="kicker">{t.passport.stamps(list?.length ?? 0)}{cities ? ` · ${t.passport.cities(cities)}` : ""}{list?.some(smallRoom) ? ` · ${t.passport.smallN(list.filter(smallRoom).length)}` : ""}</span>
         <h1>{t.passport.title}</h1><p>{t.passport.sub}</p>
       </section>
+      <HowSteps t={t} steps={t.how.passport} />
       {list === null ? <p className="empty">{t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")}</p> : (
         <>
           <details className="invite" open={!list.length}><summary><i aria-hidden="true" /><b>{t.passport.add}</b><em>+</em></summary><PassportForm /></details>

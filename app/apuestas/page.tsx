@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n-server";
 import { getBetsBoard, getUserBets, type BetView } from "@/lib/bets";
 import { BetTicket } from "@/components/BetTicket";
 import { EarsNav } from "@/components/EarsNav";
+import { HowSteps } from "@/components/HowSteps";
 import { Avatar } from "@/components/Avatar";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.bets.title }; }
@@ -20,10 +21,11 @@ export default async function Apuestas() {
     <div className="wrap oidos">
       <EarsNav t={t} on="apuestas" />
       <section className="hello zine-head">
-        <span className="kicker">{t.early.title}</span>
+        <span className="kicker">{t.early.nav}</span>
         <h1>{t.bets.title}</h1>
         <p>{t.bets.sub}</p>
       </section>
+      <HowSteps t={t} steps={t.how.bets} />
       {board === null ? <p className="empty">{t.bets.setup}</p> : (
         <div className="oidos-cols">
           <div>

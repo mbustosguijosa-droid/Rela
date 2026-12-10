@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HowSteps } from "@/components/HowSteps";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
@@ -27,6 +28,7 @@ export default async function Clubes() {
   return (
     <div className="wrap">
       <section className="hello zine-head"><span className="kicker">{t.clubs.nav}</span><h1>{t.clubs.title}</h1><p>{t.clubs.sub}</p></section>
+      <HowSteps t={t} steps={t.how.clubs} />
       {error ? <p className="empty">{t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")}</p> : (
         <>
           {user && <details className="invite"><summary><i aria-hidden="true" /><b>{t.clubs.create}</b><em>+</em></summary><CreateClub /></details>}

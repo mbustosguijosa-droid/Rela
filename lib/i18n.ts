@@ -105,7 +105,7 @@ const es = {
     yours: "Tu rango",
   },
   bets: {
-    nav: "Apuestas", title: "Apuestas de oído", sub: "Apuesta a que un artista pequeño va a petar. Si en 90 días multiplica sus fans, ganas experiencia; si no, la pierdes. Aquí se demuestra quién tiene oído.",
+    nav: "Apuestas", title: "Apuestas de oído", sub: "Apuesta a que un artista pequeño va a petar. Aquí se demuestra quién tiene oído.",
     place: "¿Va a petar?", inviteLine: (a: string) => `Apuesta experiencia a que ${a} multiplica sus fans`, placeSub: (d: string) => `Si llega al objetivo antes del ${d}, ganas. Si no, pierdes lo apostado.`,
     target: "Objetivo", reward: (x: string) => `Ganas ${x} XP`, stake: "Te juegas", confirm: (n: string) => `Apostar ${n} XP`, placing: "Apostando…",
     placed: "¡Apuesta hecha! Compártela: si acierta, tendrás la prueba de que lo dijiste antes que nadie.",
@@ -125,6 +125,16 @@ const es = {
     card: { kicker: "APUESTA DE OÍDO", bet: (f: string) => `Aposté con ${f} fans`, goal: (m: number, f: string, d: string) => `Objetivo ×${m}: ${f} fans antes del ${d}`, now: (f: string) => `Hoy: ${f} fans`, won: "ACERTADA", lost: "FALLADA", open: "EN JUEGO", cta: "¿Te atreves? Apuesta en Rela Music" },
     shareText: (a: string, m: number) => `Apuesto a que ${a} multiplica sus fans por ${m}. Guarda esto.`, shareWonText: (a: string, m: number) => `Te lo dije: aposté por ${a} y ha multiplicado sus fans por ${m}.`,
     by: (h: string) => `Apuesta de @${h}`, cta: "Haz tu apuesta",
+  },
+  how: {
+    title: "Cómo funciona",
+    twins: [["Puntúa discos", "Cuantos más puntúes, mejor te conocemos. Con 2 ya empezamos a buscar."], ["Comparamos notas", "No basta con escuchar lo mismo: si os flipan y os aburren los mismos discos, sube el %."], ["Síguelos", "Sus próximas notas son tus mejores recomendaciones."]],
+    bets: [["Elige a alguien pequeño", "Un artista de 300 a 100.000 fans que creas que va a despegar."], ["Apuesta experiencia", "Elige objetivo ×2, ×3 o ×5 en 90 días. Nunca es dinero."], ["Cobra si acierta", "Hasta 9 veces lo apostado, y la prueba de que lo dijiste antes."]],
+    ears: [["Puntúa artistas pequeños", "Rela apunta cuántos fans tenían el día que los puntuaste."], ["Espera a que despeguen", "Cada vez que duplican sus fans, sumas un punto (+120 XP)."], ["Sube en la lista", "Gana quien llega antes, no quien más puntúa."]],
+    quiz: [["Elige un artista", "En su página verás «¿Cuánto sabes de…?». Aquí abajo tienes los más jugados."], ["8 preguntas", "Sobre discos y canciones; algunas, escuchando un trozo."], ["Rápido = más puntos", "Cuenta tu mejor partida de cada artista."]],
+    passport: [["Añade un concierto", "Artista, fecha, sala y ciudad."], ["Se sella", "Cada concierto suma un sello y +40 XP."], ["Lo vi en sala", "Si tenía menos de 100.000 fans, sello especial y +40 XP más."]],
+    clubs: [["Crea o únete", "Grupos pequeños con un tema: indie de domingo, jazz raro…"], ["Un disco por semana", "El club elige qué se escucha."], ["Comentadlo", "Por canales, y comparad vuestra nota con la media del club."]],
+    quizPick: "Buscar un artista",
   },
   twins: {
     nav: "Gemelos de oído", title: "Tus gemelos de oído", sub: "Gente que puntúa como tú, no solo que escucha lo mismo. Comparamos vuestras notas disco a disco.",
@@ -479,6 +489,16 @@ const en: Dict = {
     card: { kicker: "EAR BET", bet: (f) => `I bet at ${f} fans`, goal: (m, f, d) => `Target ×${m}: ${f} fans before ${d}`, now: (f) => `Today: ${f} fans`, won: "CALLED IT", lost: "MISSED", open: "LIVE", cta: "Dare to bet? Rela Music" },
     shareText: (a, m) => `I'm betting ${a} multiplies their fans by ${m}. Save this.`, shareWonText: (a, m) => `Told you: I bet on ${a} and their fans multiplied by ${m}.`,
     by: (h) => `@${h}'s bet`, cta: "Place your bet",
+  },
+  how: {
+    title: "How it works",
+    twins: [["Rate albums", "The more you rate, the better we know you. We start looking after 2."], ["We compare scores", "Listening to the same isn't enough: loving and hating the same albums raises the %."], ["Follow them", "Their next scores are your best recommendations."]],
+    bets: [["Pick someone small", "An artist with 300 to 100,000 fans you think will blow up."], ["Stake XP", "Choose a ×2, ×3 or ×5 target within 90 days. Never money."], ["Collect if right", "Up to 9× your stake, plus proof you called it first."]],
+    ears: [["Rate small artists", "Rela notes their fan count on the day you rated them."], ["Wait for them to rise", "Each time they double their fans, you score a point (+120 XP)."], ["Climb the list", "Whoever gets there first wins, not whoever rates the most."]],
+    quiz: [["Pick an artist", "On their page you'll see “How well do you know…?”. The most played are below."], ["8 questions", "About albums and songs; some by listening to a clip."], ["Fast = more points", "Your best game per artist counts."]],
+    passport: [["Add a gig", "Artist, date, venue and city."], ["It gets stamped", "Each gig adds a stamp and +40 XP."], ["Saw them small", "Under 100,000 fans earns a special stamp and +40 XP more."]],
+    clubs: [["Create or join", "Small groups with a theme: Sunday indie, weird jazz…"], ["One album a week", "The club picks what to listen to."], ["Talk it through", "By channel, and compare your score with the club average."]],
+    quizPick: "Find an artist",
   },
   twins: {
     nav: "Ear twins", title: "Your ear twins", sub: "People who rate like you, not just listen to the same things. We compare your scores record by record.",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
+import { HowSteps } from "@/components/HowSteps";
 import { EarsNav } from "@/components/EarsNav";
 import { Avatar } from "@/components/Avatar";
 
@@ -24,7 +25,8 @@ export default async function QuizBoard() {
   return (
     <div className="wrap oidos">
       <EarsNav t={t} on="quiz" />
-      <section className="hello zine-head"><span className="kicker">{t.quiz.nav}</span><h1>{t.quiz.global}</h1><p>{t.quiz.globalSub}</p></section>
+      <section className="hello zine-head"><span className="kicker">{t.quiz.nav}</span><h1>{t.quiz.global}</h1><p>{t.quiz.globalSub}</p><Link className="btn primary" href="/buscar">{t.how.quizPick} →</Link></section>
+      <HowSteps t={t} steps={t.how.quiz} />
       {error ? <p className="empty">{t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")}</p> : (
         <div className="oidos-cols">
           <section className="section">

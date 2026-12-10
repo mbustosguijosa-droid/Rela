@@ -6,6 +6,7 @@ import { getEarRanking } from "@/lib/early";
 import { growthLabel } from "@/components/EarlyFinds";
 import { Avatar } from "@/components/Avatar";
 import { RANKS } from "@/lib/xp";
+import { HowSteps } from "@/components/HowSteps";
 import { EarsNav } from "@/components/EarsNav";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.early.rankTitle }; }
@@ -21,10 +22,11 @@ export default async function Oidos() {
     <div className="wrap oidos">
       <EarsNav t={t} on="oidos" />
       <section className="hello zine-head">
-        <span className="kicker">{t.early.title}</span>
+        <span className="kicker">{t.early.nav}</span>
         <h1>{t.early.rankTitle}</h1>
         <p>{t.early.rankSub}</p>
       </section>
+      <HowSteps t={t} steps={t.how.ears} />
 
       {data === null ? <p className="empty">{t.early.setup}</p> : (
         <div className="oidos-cols">
@@ -60,7 +62,6 @@ export default async function Oidos() {
               ) : <p className="empty">{t.early.rankEmpty}</p>}
             </section>
             <section className="section how-box">
-              <h3>{t.early.how}</h3><p>{t.early.howText}</p>
               <h3>{t.xp.title}</h3><p>{t.xp.sub}</p>
               <ul className="xp-how">{t.xp.how.map(([a, b]) => <li key={a}><span>{a}</span><b>{b}</b></li>)}</ul>
               <ol className="rank-ladder">{t.xp.ranks.map((r, i) => <li key={r}><span className="rank-stamp sm">{i + 1}</span>{r}<small>{RANKS[i].toLocaleString(locale)} XP</small></li>)}</ol>

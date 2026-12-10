@@ -5,13 +5,14 @@ import { getT } from "@/lib/i18n-server";
 import { getTwins, type Twin } from "@/lib/twins";
 import { getFollowing } from "@/lib/reviews";
 import { Avatar } from "@/components/Avatar";
+import { HowSteps } from "@/components/HowSteps";
 import { FollowButton } from "@/components/FollowButton";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.twins.title }; }
 
 export default async function Gemelos() {
   const [{ sb, user }, { t }] = await Promise.all([getViewer(), getT()]);
-  if (!sb || !user) return <div className="wrap"><section className="hello zine-head"><h1>{t.twins.title}</h1><p>{t.twins.sub}</p></section><p className="empty"><Link className="linkbtn" href="/entrar?next=/gemelos">{t.twins.login}</Link></p></div>;
+  if (!sb || !user) return <div className="wrap"><section className="hello zine-head"><h1>{t.twins.title}</h1><p>{t.twins.sub}</p></section><HowSteps t={t} steps={t.how.twins} /><p className="empty"><Link className="linkbtn" href="/entrar?next=/gemelos">{t.twins.login}</Link></p></div>;
   const [{ twins, opposite, mine }, following] = await Promise.all([getTwins(sb, user.id), getFollowing(sb, user.id)]);
   const ids = [...twins.map((x) => x.user_id), ...(opposite ? [opposite.user_id] : [])];
   const { data: people } = ids.length ? await sb.from("profiles").select("id, handle, name, avatar_url, accent, city").in("id", ids) : { data: [] };
@@ -34,6 +35,7 @@ export default async function Gemelos() {
   return (
     <div className="wrap">
       <section className="hello zine-head"><span className="kicker">{t.friends.title}</span><h1>{t.twins.title}</h1><p>{t.twins.sub}</p>{twins.length > 0 && <Link className="btn primary" href="/frecuencias">{t.freq.open} →</Link>}</section>
+      <HowSteps t={t} steps={t.how.twins} />
       {mine < 2 ? <p className="empty">{t.twins.need}</p> : !twins.length ? <p className="empty">{t.twins.none}</p> : (
         <section className="section"><div className="twins">{twins.map((x) => card(x))}</div></section>
       )}
