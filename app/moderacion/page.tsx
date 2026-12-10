@@ -8,7 +8,7 @@ import { ModButtons } from "@/components/ModButtons";
 
 export const metadata: Metadata = { title: "Moderación", robots: { index: false } };
 
-type Rep = { id: string; reporter_id: string; target_type: "review" | "reply" | "profile" | "conversation"; target_id: string; reason: string; status: string; created_at: string };
+type Rep = { id: string; reporter_id: string; target_type: "review" | "reply" | "profile" | "conversation"; target_id: string; reason: string; status: string; note?: string | null; created_at: string };
 
 export default async function Moderacion() {
   const [{ sb, user }, { t }] = await Promise.all([getViewer(), getT()]);
@@ -48,6 +48,7 @@ export default async function Moderacion() {
                     <span className="muted">{timeAgoT(t, r.created_at)}</span>
                   </div>
                   {reasons.length > 0 && <small className="muted">{reasons.join(" · ")}</small>}
+                  {g.filter((x) => x.note).map((x) => <small key={x.id} className="mod-ai">✦ {x.note}</small>)}
                   {!item ? <p className="muted">{t.grow.gone}</p>
                     : "body" in item ? <>
                         <p className="mod-body">{item.body}</p>

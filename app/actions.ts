@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { screen } from "@/lib/moderation";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { ensureRelease } from "@/lib/releases";
@@ -78,8 +80,9 @@ export async function saveReview(releaseId: number, body: string): Promise<Resul
   } else {
     if (text.length > 5000) return { ok: false, error: (await E()).reviewLong };
     await ensureRelease(v.sb, releaseId);
-    const { error } = await v.sb.from("reviews").upsert({ user_id: v.user.id, release_id: releaseId, body: text, updated_at: new Date().toISOString() }, { onConflict: "user_id,release_id" });
+    const { data: saved, error } = await v.sb.from("reviews").upsert({ user_id: v.user.id, release_id: releaseId, body: text, updated_at: new Date().toISOString() }, { onConflict: "user_id,release_id" }).select("id").single();
     if (error) return { ok: false, error: await errText(error) };
+    if (saved) after(() => screen("review", saved.id, text));
   }
   revalidatePath(`/album/${releaseId}`);
   return { ok: true };
@@ -103,6 +106,7 @@ export async function addReply(reviewId: string, body: string): Promise<{ ok: tr
   if (text.length > 1000) return { ok: false, error: (await E()).replyLong };
   const { data, error } = await v.sb.from("replies").insert({ review_id: reviewId, user_id: v.user.id, body: text }).select("id, body, created_at").single();
   if (error || !data) return { ok: false, error: await errText(error, (await E()).cantPublish) };
+  after(() => screen("reply", data.id, text));
   return { ok: true, reply: data };
 }
 

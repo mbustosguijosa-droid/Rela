@@ -1506,3 +1506,4 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .alert-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .alert-row > span { display: grid; gap: 2px; }
 .alert-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent, currentColor); flex: none; }
+.mod-ai { display: block; font-style: italic; color: var(--muted, inherit); }

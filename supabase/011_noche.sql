@@ -8,6 +8,7 @@ alter table public.notifications add constraint notifications_kind_check
 
 -- Denuncias automáticas (las hace el sistema, sin persona detrás)
 alter table public.reports alter column reporter_id drop not null;
+alter table public.reports add column if not exists note text;   -- explicación de la moderación automática
 
 -- Suscripciones a avisos en el móvil (Web Push). Cada persona ve y borra solo las suyas.
 create table if not exists public.push_subs (
