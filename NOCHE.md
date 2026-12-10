@@ -1,8 +1,75 @@
-# Lo que hice esta noche
+# Lo que hice esta noche (segunda noche)
+
+Tres encargos, todos subidos a `main`. Vercel los publica solo.
+
+## 1. Frecuencias: un scroll de gente que puntúa como tú
+
+Está en `/frecuencias`. También se llega desde el menú y desde el botón nuevo de `/gemelos`.
+
+**Cómo funciona:**
+- Cada página es una persona. Se ve:
+  - vuestro % de sintonía;
+  - los discos en los que coincidís;
+  - **vuestra discusión pendiente**: el disco en el que más os separáis, con las dos notas;
+  - su top 4;
+  - su canción en bucle, que suena sola al llegar a su página si activas el sonido.
+- Solo hay dos acciones: **reaccionar** («Mismo oído», «Buen gusto», «Choca») o **ver su perfil**. No se pueden mandar mensajes desde aquí.
+- Si los dos os reaccionáis, sale **«¡Conexión!»** y a los dos os llega un aviso.
+
+**Lo que cambié respecto a tu idea, y por qué:**
+- **La baraja tiene un final: 12 personas al día, no un scroll infinito.** Los estudios sobre el scroll infinito (Lukoff 2021, Ruiz 2024) muestran que hace sentir que pierdes el control y luego deja mal sabor. Un final claro («Has escuchado todas las frecuencias de hoy») da ganas de volver mañana en vez de quemarte hoy.
+- **La quinta persona es tu antípoda**, alguien que puntúa justo al revés que tú. Rompe la rutina y es donde más se descubre: es la idea de recompensa variable, pero sin trucos.
+- **Cada persona entra por la música**, no por la foto: su canción en bucle y vuestra discusión pendiente. Así Rela no parece una app de citas, y la discusión pendiente da una excusa natural para entrar al perfil.
+- **Reaccionar en vez de escribir** quita la presión de tener que decir algo. Como en las apps donde un gesto basta, recibir una reacción invita a devolverla.
+
+Hay un límite de 60 reacciones por hora por persona, para frenar el spam.
+
+## 2. La intro 3D pasa a ser un «estudio de papel»
+
+Busqué intros 3D parecidas a la nuestra. Las que mejor funcionan no buscan el realismo: tienen un estilo propio que encaja con el resto de la web. La nuestra era un estudio realista y oscuro, y la web es de papel claro y tinta. Por eso la cambié:
+
+- **El estudio parece dibujado**: sombreado plano en tres tonos, contorno de tinta en todos los objetos, colores de risografía (coral, amarillo, turquesa, lila) y el fondo color papel.
+- **Animación «a dos»**, a 12 fotogramas por segundo, como en Spider-Verse o la animación clásica. El contorno «tiembla» un poco en cada fotograma, como un dibujo a mano.
+- **Una entrada nueva**: la cámara empieza mirando desde arriba y baja hasta su sitio. Los objetos aparecen uno a uno con un pequeño rebote, y el cartel cae como un sello.
+- **El texto de la intro** también es de papel: titular grueso con subrayado de rotulador coral, grano de papel encima y un botón de entrar con sombra dura que se hunde al pulsarlo.
+- Con «reducir movimiento» activado en el sistema, la entrada se salta y la escena aparece quieta.
+
+**Fallo arreglado:** en el móvil, la página medía 551 px de ancho en vez de 390. La mancha de pintura y las fundas de vinilo de la portada se salían por la derecha, así que el titular de la intro se cortaba y el botón de entrar quedaba fuera de la pantalla. Ahora mide 390.
+
+## 3. La búsqueda: qué hace que una interfaz enganche y parezca bonita
+
+Lo más importante que encontré, y dónde lo he aplicado:
+
+| Hallazgo | Fuente | Dónde está en Rela |
+|---|---|---|
+| Decidimos si una web nos gusta en unos 50 ms. Gustan más las que se reconocen al instante y no están recargadas. | Lindgaard 2006, Tuch 2012 | Intro y portada con una sola estética coherente (papel y tinta) |
+| Lo que se entiende sin esfuerzo nos parece más bonito («fluidez») y, a la vez, más fácil de usar. | Reber 2004 | Menos estilos mezclados; la intro ahora habla el mismo idioma que la web |
+| Preferimos las curvas a los picos. | Bar y Neta 2006 | Botones redondeados, la curva del disco |
+| Ver cuánto falta para terminar anima a terminar (efecto de meta cercana). | Hull 1932, Kivetz 2006 | **Nuevo:** barra «8 de 14 puntuadas» al puntuar un disco |
+| Recordamos una experiencia por su mejor momento y por el final (regla del pico y el final). | Kahneman 1993 | **Nuevo:** al puntuar la última canción sale un sello «Disco puntuado entero», con tu nota final y un botón para compartir tu curva |
+| Si algo responde en menos de 100 ms, parece que lo has hecho tú. | Nielsen, Card 1983 | **Nuevo:** la nota da un pequeño salto al cambiar y el móvil vibra un poco al cambiar de número |
+| La sorpresa engancha más que la recompensa fija. | Skinner, Zeiler | La antípoda en Frecuencias |
+| El scroll infinito y la reproducción automática hacen perder el control y dejan mal sabor. | Lukoff 2021, Ruiz 2024 | Por eso Frecuencias tiene final y el sonido se activa a mano |
+| Animar «a dos» y con contorno da carácter y se percibe como hecho a mano. | Williams, *The Animator's Survival Kit*; estilo toon (NPR) | La intro nueva |
+
+## Lo que no pude probar
+
+- Todo lo que necesita la base de datos (reaccionar, la conexión, los avisos). Aquí no tengo Supabase, así que lo probé con datos de ejemplo.
+- Que suene la canción en bucle (Deezer no responde desde aquí).
+- Cómo va la intro con una tarjeta gráfica real. Aquí va por software y es muy lenta, así que no sirve de referencia. Échale un ojo en tu móvil.
+
+## Lo que tienes que hacer tú
+
+1. **Ejecutar `supabase/012_frecuencias.sql`** en el editor SQL de Supabase. Sin eso, Frecuencias se ve pero las reacciones fallan.
+2. Abrir la web en el móvil y mirar la intro nueva. Si te parece muy lenta o el contorno muy grueso, dímelo y lo ajusto.
+
+---
+
+# Noche anterior
 
 Ocho cambios, cada uno en su propio commit, todos subidos a `main`. Vercel los publica solo.
 
-## Lo que está hecho
+### Lo que está hecho
 
 1. **Tarea diaria automática**: `app/api/cron/daily`, que se ejecuta cada día a las 04:17 UTC. Hace cuatro cosas:
    - cierra las apuestas que han llegado al objetivo o al plazo;
@@ -28,14 +95,14 @@ Ocho cambios, cada uno en su propio commit, todos subidos a `main`. Vercel los p
 
 `/estado` ahora comprueba todas estas claves.
 
-## Lo que no pude hacer o probar
+### Lo que no pude hacer o probar
 
 - **No pude oír el audio.** El servidor de prueba bloquea la web de audio de Deezer. Los botones aparecen y el quiz genera las preguntas de audio, pero no he escuchado ningún fragmento. Pruébalo en el móvil.
 - **No probé nada que use la base de datos**: apuestas, avisos, importación, moderación e imágenes de perfil y de apuesta. Aquí no hay Supabase. Todo compila y las páginas responden, pero no he visto esas funciones funcionar de verdad.
 - **No probé el envío real** de avisos push, correos ni la moderación, porque faltan las claves.
 - **Avisos de seguridad del paquete (`npm audit`)**: `next` (moderado) y `ws` (alto, viene de Supabase realtime). Ya estaban antes de esta noche. No ejecuté el comando de actualización de Next que sugiere el build, porque no me lo pediste. Si quieres, lo revisamos juntos.
 
-## Lo que tienes que hacer tú (en este orden)
+### Lo que tienes que hacer tú (en este orden)
 
 1. **Supabase → SQL Editor**: ejecuta, en orden, los archivos que falten. Pueden repetirse sin problema.
    - `006_avisos_y_moderacion.sql`
@@ -60,14 +127,14 @@ Ocho cambios, cada uno en su propio commit, todos subidos a `main`. Vercel los p
 3. Haz Redeploy y abre `/estado` para comprobar que todo sale en verde.
 4. Cuando tengas dominio, envía el mapa del sitio en Google Search Console: `https://<tu-web>/sitemap.xml`.
 
-## Pendiente y detalles
+### Pendiente y detalles
 
 - Los iconos PNG antiguos (`app/apple-icon.png`, `app/icon1.png`) y el logo dentro de las imágenes que se comparten en redes todavía usan el logo anterior.
 - Los textos nuevos aparecen en inglés en francés, portugués, italiano y alemán. Falta traducirlos.
 - Los avisos al móvil y los correos están solo en español, porque aún no guardamos el idioma de cada persona. Idea: añadir una columna `lang` a `profiles`.
 - El manifiesto de la app aún usa los colores del tema oscuro antiguo. Conviene pasarlo al color papel.
 
-## Ideas nuevas
+### Ideas nuevas
 
 - **Escucha ciega**: suena un fragmento, puntúas sin saber de quién es y después se revela el artista. Encaja con los botones de 30 segundos.
 - **Racha diaria**: puntuar una canción al día, con aviso push si estás a punto de perderla.
@@ -77,6 +144,6 @@ Ocho cambios, cada uno en su propio commit, todos subidos a `main`. Vercel los p
 - **Página pública de cada club** con su propia imagen para compartir.
 - **Avisos por artista**: «sale disco nuevo de alguien que sigues», con push el mismo día.
 
-## Sobre el nivel de esfuerzo alto
+### Sobre el nivel de esfuerzo alto
 
 Yo no puedo cambiar mi propio nivel de esfuerzo. Lo eliges tú: en Claude Code con `/effort` o en los ajustes del modelo. Para noches como esta, con trabajo largo y sin nadie mirando, **sí te recomiendo el alto**: revisa mejor cada paso y se equivoca menos. Para cambios pequeños y rápidos, el normal basta y va más rápido.

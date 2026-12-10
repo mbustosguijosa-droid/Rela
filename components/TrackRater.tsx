@@ -38,6 +38,8 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const [top4, setTop4] = useState(inTop4);
   const [sharing, setSharing] = useState(false);
   const [loop, setLoopState] = useState(inLoop);
+  const [touched, setTouched] = useState(-1); // última canción tocada: su nota da un pequeño salto
+  const [done, setDone] = useState(false); // acabas de puntuar el disco entero (el momento final)
   const [, start] = useTransition();
   const dirty = useRef(false);
   const focusIdx = focus ? tracks.findIndex((x) => norm(x.title) === norm(focus) || (norm(focus).length > 3 && norm(x.title).startsWith(norm(focus)))) : -1;
@@ -68,6 +70,15 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
 
   const update = (fn: (x: RatingState) => RatingState) => { dirty.current = true; setR(fn); };
   const vals = Object.values(r.tracks);
+  const rated = vals.length, many = tracks.length > 1;
+  // Regla del pico y el final: al completar el disco, un cierre que se note (sello + compartir)
+  const wasComplete = useRef(rated >= tracks.length);
+  useEffect(() => {
+    const complete = rated >= tracks.length;
+    if (complete && !wasComplete.current && dirty.current && many) { setDone(true); try { navigator.vibrate?.([10, 40, 18]); } catch {} }
+    if (!complete) setDone(false);
+    wasComplete.current = complete;
+  }, [rated, tracks.length, many]);
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   const score = r.overall ?? avg;
 
@@ -80,6 +91,13 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
           <header className="panel-head">
             {tracks.length > 1 ? <><h2>{t.rater.rateTracks}</h2><p>{t.rater.rateTracksSub}</p></>
               : <><h2>{t.rater.rateTrack}</h2><p>{t.rater.rateTrackSub}</p></>}
+            {/* Efecto de meta cercana: ver cuánto falta anima a terminar el disco */}
+            {many && (
+              <div className={`rate-progress ${rated >= tracks.length ? "full" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={tracks.length} aria-valuenow={rated} aria-label={t.rater.progress(rated, tracks.length)}>
+                <span className="rp-bar"><i style={{ transform: `scaleX(${rated / tracks.length})` }} /></span>
+                <span className="rp-txt">{t.rater.progress(rated, tracks.length)}</span>
+              </div>
+            )}
           </header>
           <ol className="tracks">
             {tracks.map((tr, i) => {
@@ -94,12 +112,20 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
                   <button className={`star ${r.fav === i ? "on" : ""}`} aria-label={t.rater.favOf(tr.title)} aria-pressed={r.fav === i}
                     onClick={() => update((x) => ({ ...x, fav: x.fav === i ? null : i }))}>★</button>
                   <ScoreStrip value={v ?? null} label={t.rater.scoreOf(tr.title)} hint={t.rater.tapToRate} clearLabel={t.rater.clearScore}
-                    onChange={(val) => update((x) => { const tracks = { ...x.tracks }; if (val == null) delete tracks[i]; else tracks[i] = val; return { ...x, listened: true, tracks }; })} />
-                  <output className={`score s-${cls(v)}`}>{f1(v)}</output>
+                    onChange={(val) => { setTouched(i); update((x) => { const tracks = { ...x.tracks }; if (val == null) delete tracks[i]; else tracks[i] = val; return { ...x, listened: true, tracks }; }); }} />
+                  <output key={touched === i ? `t-${v}` : "s"} className={`score s-${cls(v)} ${touched === i && v != null ? "pop" : ""}`}>{f1(v)}</output>
                 </li>
               );
             })}
           </ol>
+          {done && (
+            <div className="rate-done" role="status">
+              <svg className="rd-stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="36" /><path d="M33 52 l11 11 l24 -26" /></svg>
+              <div><b>{t.rater.doneTitle}</b><p>{t.rater.doneSub(f1(score))}</p></div>
+              <button type="button" className="btn primary" onClick={() => setSharing(true)}>{t.rater.doneShare}</button>
+              <span className="rd-notes" aria-hidden="true">{"♪♫♬♩♪♫".split("").map((n, z) => <i key={z} style={{ ["--z" as string]: z }}>{n}</i>)}</span>
+            </div>
+          )}
         </section>
         {children}
       </div>

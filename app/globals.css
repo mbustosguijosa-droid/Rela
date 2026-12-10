@@ -1675,3 +1675,28 @@ main { overflow-x: clip }
   .fq-record.spin .fq-grooves, .fq-record.spin .fq-label, .fq-next, .fq-sound.on .eq i { animation: none }
   .fq-page .fq-record, .fq-page .fq-who > *, .fq-page .fq-albums, .fq-page .fq-agree, .fq-page .fq-actions { opacity: 1; transform: none; transition: none }
 }
+
+/* ===================== Puntuar: progreso, respuesta inmediata y cierre ===================== */
+/* Meta cercana: la barra se llena con cada canción puntuada */
+.rate-progress { display: flex; align-items: center; gap: 10px; margin: -6px 0 14px }
+.rp-bar { flex: 1; max-width: 260px; height: 10px; border-radius: 99px; background: var(--surface-2); border: 1.5px solid var(--line); overflow: hidden }
+.paper .rp-bar { border-color: var(--fg) }
+.rp-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform .4s var(--ease-out, cubic-bezier(.2,.8,.2,1)) }
+.rp-txt { font: 700 12px var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap }
+.rate-progress.full .rp-txt { color: var(--accent-text) }
+/* La nota da un pequeño salto al cambiar (respuesta en menos de 100 ms) */
+.track output.score.pop { display: inline-block; animation: score-pop .32s var(--ease-out, ease) }
+@keyframes score-pop { 0% { transform: none } 35% { transform: scale(1.32) rotate(-6deg) } 100% { transform: none } }
+/* Pico y final: al completar el disco, un sello y la invitación a compartir */
+.rate-done { position: relative; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); animation: rd-in .45s cubic-bezier(.3,1.5,.5,1) }
+.paper .rate-done { border: var(--ink); box-shadow: 4px 4px 0 var(--fg) }
+.rate-done b { font-family: var(--f-display); font-size: 19px; letter-spacing: -.02em }
+.rate-done p { margin: 2px 0 0; color: var(--muted); font-size: 14px }
+.rd-stamp { width: 60px; height: 60px; fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; rotate: -12deg; animation: rd-stamp .5s cubic-bezier(.3,1.6,.5,1) .1s backwards }
+.rd-notes { position: absolute; left: 30px; top: 30px; pointer-events: none }
+.rd-notes i { position: absolute; font-style: normal; font-size: 16px; color: var(--accent-text); opacity: 0; animation: rd-note 1.1s var(--ease-out, ease) forwards; animation-delay: calc(.25s + var(--z) * 60ms); --a: calc(var(--z) * 36deg - 90deg) }
+@keyframes rd-in { from { opacity: 0; transform: translateY(10px) scale(.97) } }
+@keyframes rd-stamp { from { opacity: 0; transform: scale(1.7) } }
+@keyframes rd-note { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(calc(-1 * var(--a))) scale(.6) } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-54px) rotate(calc(-1 * var(--a))) scale(1.1) } }
+@media (max-width: 560px) { .rate-done { grid-template-columns: 48px minmax(0, 1fr) } .rd-stamp { width: 48px; height: 48px } .rate-done .btn { grid-column: 1 / -1 } }
+@media (prefers-reduced-motion: reduce) { .track output.score.pop, .rate-done, .rd-stamp { animation: none } .rd-notes { display: none } }

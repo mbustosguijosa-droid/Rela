@@ -17,7 +17,12 @@ export function ScoreStrip({ value, onChange, label, hint, clearLabel }: {
     const raw = ((clientX - r.left) / r.width) * 10; // 0..10
     return Math.min(10, Math.max(1, Math.ceil(raw * 2) / 2));
   };
-  const set = (v: number | null) => { if (v !== value) onChange(v); };
+  // Respuesta inmediata: un toque de vibración (en el móvil) cada vez que cambias de punto entero
+  const set = (v: number | null) => {
+    if (v === value) return;
+    if (v == null || value == null || Math.floor(v) !== Math.floor(value)) { try { navigator.vibrate?.(6); } catch {} }
+    onChange(v);
+  };
   const tier = cls(value);
   return (
     <div className="strip-wrap">
