@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = sb ? await getBet(sb, id) : null;
   if (!b) return { title: t.bets.title };
   const title = b.status === "won" ? t.bets.shareWonText(b.artist_name, b.multiplier) : t.bets.shareText(b.artist_name, b.multiplier);
-  return { title, description: t.bets.sub, openGraph: { title, description: t.bets.sub, images: b.picture_url ? [b.picture_url] : undefined } };
+  return { title, description: t.bets.sub, openGraph: { title, description: t.bets.sub }, twitter: { card: "summary_large_image" } };
 }
 
 /** Página pública de una apuesta: es lo que se comparte ("guarda esto") y lo que demuestra el acierto. */

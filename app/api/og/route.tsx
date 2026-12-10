@@ -2,12 +2,13 @@ import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { getAlbum } from "@/lib/deezer";
 import { supabaseServer } from "@/lib/supabase/server";
+import { OgBrand, OgFrame, C, clip, H, ogFonts } from "@/lib/og";
 
 // Imagen de vista previa (WhatsApp, Instagram, X…) para el enlace de la nota de una persona.
 export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("r") ?? "";
   const handle = (req.nextUrl.searchParams.get("u") ?? "").toLowerCase();
-  const lang = req.nextUrl.searchParams.get("l") === "en" ? "en" : "es";
+  const lang = req.nextUrl.searchParams.get("l") === "es" || !req.nextUrl.searchParams.get("l") ? "es" : "en";
   const a = /^\d+$/.test(id) ? await getAlbum(id) : null;
   if (!a) return new Response("No encontrado", { status: 404 });
 
@@ -22,33 +23,28 @@ export async function GET(req: NextRequest) {
       score = r?.overall != null ? Number(r.overall) : null;
     }
   }
-  const col = score == null ? "#b7afc4" : score >= 8 ? "#5fd39b" : score >= 6 ? "#ffc04d" : "#ff7f7f";
+  const col = score == null ? C.muted : score >= 8 ? C.hi : score >= 6 ? "#b26a00" : C.lo;
   const label = lang === "en" ? (score != null ? `${name}'s score` : "Rate it on Rela") : (score != null ? `La nota de ${name}` : "Puntúalo en Rela");
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#121016", color: "#f4f0f7", fontFamily: "sans-serif" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={a.cover_big} width={630} height={630} alt="" style={{ objectFit: "cover" }} />
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 56px 48px", width: 570 }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 26, color: "#b7afc4", textTransform: "uppercase", letterSpacing: 2 }}>{label}</div>
-            <div style={{ display: "flex", alignItems: "baseline", marginTop: 8 }}>
-              <div style={{ fontSize: 150, fontWeight: 700, color: col, lineHeight: 1 }}>{score != null ? score.toFixed(1) : "?"}</div>
-              <div style={{ fontSize: 44, color: "#9c95aa", marginLeft: 10 }}>/10</div>
+      <OgFrame>
+        <div style={{ display: "flex", alignItems: "center", gap: 54, padding: "0 64px", width: "100%" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={a.cover_big} width={470} height={470} alt="" style={{ objectFit: "cover", border: `6px solid ${C.ink}`, boxShadow: `16px 16px 0 ${C.ink}` }} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
+            <OgBrand />
+            <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, background: C.ink, color: C.paper, padding: "5px 12px", alignSelf: "flex-start", marginTop: 18 }}>{label.toUpperCase()}</div>
+            <div style={{ display: "flex", alignItems: "baseline" }}>
+              <div style={{ ...H, fontSize: 150, fontWeight: 800, color: col, lineHeight: 1, letterSpacing: -6 }}>{score != null ? score.toFixed(1) : "?"}</div>
+              <div style={{ fontSize: 44, color: C.muted, marginLeft: 10 }}>/10</div>
             </div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 50, fontWeight: 700, lineHeight: 1.05 }}>{a.title.length > 40 ? a.title.slice(0, 38) + "…" : a.title}</div>
-            <div style={{ fontSize: 32, color: "#b7afc4", marginTop: 10 }}>{a.artist.name}</div>
-            <div style={{ display: "flex", alignItems: "center", marginTop: 34, fontSize: 30, fontWeight: 700 }}>
-              <div style={{ width: 22, height: 22, borderRadius: 11, background: "#FFD23F", marginRight: 12 }} />
-              Rela{handle && score != null ? ` · @${handle}` : ""}
-            </div>
+            <div style={{ ...H, fontSize: 50, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>{clip(a.title, 34)}</div>
+            <div style={{ fontSize: 30, color: C.muted }}>{`${a.artist.name}${handle && score != null ? ` · @${handle}` : ""}`}</div>
           </div>
         </div>
-      </div>
+      </OgFrame>
     ),
-    { width: 1200, height: 630, headers: { "cache-control": "public, max-age=600, s-maxage=600" } },
+    { width: 1200, height: 630, fonts: await ogFonts(), headers: { "cache-control": "public, max-age=600, s-maxage=600" } },
   );
 }
