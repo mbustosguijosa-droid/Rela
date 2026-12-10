@@ -26,6 +26,8 @@ import { earScore, getEarlyFinds } from "@/lib/early";
 import { getXp } from "@/lib/xp";
 import { EarlyFinds } from "@/components/EarlyFinds";
 import { RankBadge } from "@/components/RankBadge";
+import { PaintStain } from "@/components/PaintStain";
+import { HomeIndex, type IndexItem } from "@/components/HomeIndex";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +92,7 @@ export default async function Home() {
     <div className="wrap">
       <Intro me={meLite} friends={introFriends} top4={introTop4} />
       <section className="hero">
+        <PaintStain seed={new Date().getDate()} />
         <div className="hero-copy">
           {user && profile ? (
             <>
@@ -99,7 +102,7 @@ export default async function Home() {
             </>
           ) : (
             <>
-              <h1>{t.home.title1} <em>{t.home.title2}</em></h1>
+              <h1>{t.home.title1} <em className="scribble">{t.home.title2}<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13c40-6 90-9 140-8 50 0 100 3 154-3M18 17c60-4 140-6 250-3" /></svg></em></h1>
               <p className="hero-sub">{t.home.intro}</p>
             </>
           )}
@@ -109,19 +112,20 @@ export default async function Home() {
             <button className="btn primary" type="submit">{t.nav.search}</button>
           </form>
           <div style={{ marginTop: 18 }}><OnlineNow me={meLite} /></div>
-          <div className="quick">
-            <Link href="/buscar" className="q"><span className="qi"><Icon name="star" /></span>{t.home.qRate}</Link>
-            <Link href="/amigos" className="q"><span className="qi"><Icon name="users" /></span>{t.home.qFriends}</Link>
-            {user ? <>
-              <Link href="/mensajes" className="q"><span className="qi"><Icon name="mail" /></span>{t.home.qMessages}{unread > 0 && <span className="badge-n">{unread}</span>}</Link>
-              <Link href="/perfil" className="q"><span className="qi"><Icon name="user" /></span>{t.home.qProfile}</Link>
-            </> : <Link href="/entrar" className="q"><span className="qi"><Icon name="plus" /></span>{t.home.qEnter}</Link>}
-            <Link href="/pro" className="q q-accent"><span className="qi"><Icon name="star" filled /></span>{t.pro.qPro}</Link>
+          <div className="quick-min">
+            {user && unread > 0 && <Link href="/mensajes" className="linkbtn">{t.home.qMessages} <span className="badge-n">{unread}</span></Link>}
+            {!user && <Link href="/entrar" className="btn primary sm">{t.home.qEnter}</Link>}
             <ReplayIntro label={t.home.replay} />
           </div>
         </div>
         {fanItems.length > 0 && <Fan3D items={fanItems} legend={{ fav: t.home.fanFav, drop: t.home.fanDrop, new: t.home.fanNew }} />}
       </section>
+
+      <HomeIndex kicker={t.index.kicker} title={t.index.title} items={([
+        ["/buscar", "explore", "compass"], ["/buscar?nivel=culto", "culto", "vinyl"], ["/oidos", "ears", "ear"], ["/apuestas", "bets", "ticket"],
+        ["/quiz", "quiz", "question"], ["/clubes", "clubs", "bubbles"], [user ? "/pasaporte" : "/entrar?next=/pasaporte", "passport", "stamp"],
+        [user ? "/gemelos" : "/entrar?next=/gemelos", "twins", "twins"], ["/pro", "pro", "star"],
+      ] as const).map(([href, k, doodle]): IndexItem => ({ href, title: t.index.items[k][0], line: t.index.items[k][1], doodle }))} />
 
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore} →</Link></div>
@@ -132,20 +136,7 @@ export default async function Home() {
 
       <Weekly week={week} challenge={challenge} t={t} />
 
-      {(() => {
-        // Más en Rela: dos invitaciones discretas que cambian cada día
-        const all = [
-          { href: "/clubes", b: t.clubs.teaser, s: t.clubs.teaserSub },
-          { href: "/apuestas", b: t.bets.title, s: t.bets.place },
-          { href: user ? "/gemelos" : "/entrar?next=/gemelos", b: t.twins.title, s: t.twins.teaserSub },
-          { href: user ? "/pasaporte" : "/entrar?next=/pasaporte", b: t.passport.teaser, s: t.passport.teaserSub },
-          { href: "/quiz", b: t.quiz.global, s: t.quiz.inviteSub },
-          { href: "/oidos", b: t.early.rankTitle, s: t.early.homeSub },
-        ];
-        const d = Math.floor(Date.now() / 864e5);
-        const two = [all[d % all.length], all[(d + 3) % all.length]];
-        return <nav className="teasers more" aria-label={t.clubs.more}>{two.map((x) => <Link key={x.href} href={x.href} className="teaser"><i aria-hidden="true" /><span><b>{x.b}</b><small>{x.s}</small></span><em>→</em></Link>)}</nav>;
-      })()}
+
 
       {rising.length > 0 && (
         <section className="section early-sec">

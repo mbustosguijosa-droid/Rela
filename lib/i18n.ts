@@ -134,6 +134,15 @@ const es = {
     album: "Disco de la semana", setAlbum: "Elegir disco", albumPh: "Busca un disco…", noAlbum: "El club aún no ha elegido disco esta semana.", clubAvg: (n: string, c: number) => `Media del club: ${n} (${c} ${c === 1 ? "nota" : "notas"})`, rateIt: "Puntuarlo",
     taken: "Ya existe un club con ese nombre.", badName: "El nombre debe tener entre 3 y 50 caracteres.", teaser: "Clubs de escucha", teaserSub: "Un disco a la semana, comentado en grupo", online: "En el club", more: "Más en Rela", seenLive: (a: string) => `¿Has visto a ${a} en directo?`, seenLiveSub: "Séllalo en tu pasaporte",
   },
+  index: {
+    kicker: "Índice", title: "Qué hay en Rela",
+    items: {
+      explore: ["Explorar", "Todo el catálogo, de lo más escuchado a lo que casi nadie conoce"], culto: ["Hoy en De culto", "Artistas pequeños, cerca de lo que escuchas"],
+      ears: ["Lo escuché primero", "Quién llega antes a lo que luego despega"], bets: ["Apuestas de oído", "¿Va a petar? Demuéstralo con tu experiencia"],
+      quiz: ["Quiz de artistas", "¿Cuánto sabes de los que escuchas?"], clubs: ["Clubs de escucha", "Un disco a la semana, comentado en grupo"],
+      passport: ["Pasaporte de conciertos", "Sella cada concierto al que vas"], twins: ["Gemelos de oído", "Gente que puntúa como tú"], pro: ["Rela Pro", "Apoya la web y desbloquea extras"],
+    } as Record<string, [string, string]>,
+  },
   footer: { beta: "Rela Music · for real music lovers · Versión beta · Catálogo de Deezer", privacy: "Privacidad", terms: "Términos", language: "Idioma" },
   kind: { album: "Álbum", single: "Single", ep: "EP", compile: "Recopilatorio", disc: "Disco" } as Record<string, string>,
   tier: { under: "Underground", culto: "De culto", conocido: "Conocido", main: "Mainstream" } as Record<string, string>,
@@ -441,6 +450,15 @@ const en: Dict = {
     write: (c) => `Write in #${c}…`, send: "Send", joinToWrite: "Join the club to write.", noMessages: "Nobody has written in this channel yet. Break the ice.",
     album: "Record of the week", setAlbum: "Pick record", albumPh: "Search a record…", noAlbum: "The club hasn't picked a record this week.", clubAvg: (n, c) => `Club average: ${n} (${c} ${c === 1 ? "score" : "scores"})`, rateIt: "Rate it",
     taken: "A club with that name already exists.", badName: "The name must be 3 to 50 characters.", teaser: "Listening clubs", teaserSub: "One record a week, discussed together", online: "In the club", more: "More on Rela", seenLive: (a) => `Have you seen ${a} live?`, seenLiveSub: "Stamp it in your passport",
+  },
+  index: {
+    kicker: "Index", title: "What's on Rela",
+    items: {
+      explore: ["Explore", "The whole catalogue, from the biggest hits to what almost nobody knows"], culto: ["Today in Cult", "Small artists close to what you listen to"],
+      ears: ["Heard it first", "Who gets there before it takes off"], bets: ["Ear bets", "Will they blow up? Prove it with your XP"],
+      quiz: ["Artist quiz", "How well do you know who you listen to?"], clubs: ["Listening clubs", "One record a week, discussed together"],
+      passport: ["Gig passport", "Stamp every gig you go to"], twins: ["Ear twins", "People who rate like you"], pro: ["Rela Pro", "Support the site and unlock extras"],
+    },
   },
   footer: { beta: "Rela Music · for real music lovers · Beta · Catalogue by Deezer", privacy: "Privacy", terms: "Terms", language: "Language" },
   kind: { album: "Album", single: "Single", ep: "EP", compile: "Compilation", disc: "Record" },
