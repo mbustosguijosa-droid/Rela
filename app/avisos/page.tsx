@@ -38,6 +38,7 @@ export default async function Avisos() {
       case "reply": return <>{t.grow.nReply} {rel}{n.detail && <q className="nt-quote">{n.detail}</q>}</>;
       case "follow": return <>{t.grow.nFollow}</>;
       case "fav_rated": return <>{t.grow.nFavRated(n.detail ?? "")} {rel}</>;
+      case "early": { const [a, id, x] = (n.detail ?? "||").split("|"); return <Link href={`/artista/${id}`}><b>{t.early.notif(a, x)}</b></Link>; }
       case "bet_won": case "bet_lost": { const [a, id] = (n.detail ?? "|").split("|"); return <Link href={`/apuesta/${id}`}><b>{n.kind === "bet_won" ? t.bets.notifWon(a) : t.bets.notifLost(a)}</b></Link>; }
     }
   };
@@ -62,7 +63,7 @@ export default async function Avisos() {
               {list.map((n) => (
                 <li key={n.id} className={`notif ${n.read ? "" : "new"}`}>
                   <Link href={n.actor ? `/u/${n.actor.handle}` : "#"} className="nt-av"><Avatar p={n.actor} size={40} /></Link>
-                  <p>{!n.kind.startsWith("bet_") && <><Link href={n.actor ? `/u/${n.actor.handle}` : "#"}><b>{n.actor?.name || n.actor?.handle}</b></Link> </>}{text(n)}<small>{timeAgoT(t, n.created_at)}</small></p>
+                  <p>{!n.kind.startsWith("bet_") && n.kind !== "early" && <><Link href={n.actor ? `/u/${n.actor.handle}` : "#"}><b>{n.actor?.name || n.actor?.handle}</b></Link> </>}{text(n)}<small>{timeAgoT(t, n.created_at)}</small></p>
                   {n.kind === "fav_rated" && n.detail && <span className={`score s-${cls(Number(n.detail))}`}>{Number(n.detail).toFixed(1)}</span>}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {n.rel?.cover_url && n.kind !== "fav_rated" && <Link href={`/album/${n.rel.id}`}><img className="nt-cover" src={n.rel.cover_url} alt="" loading="lazy" /></Link>}

@@ -60,6 +60,7 @@ const es = {
     secure: "Pago seguro con Stripe · Cancela cuando quieras · IVA incluido", badgePro: "Pro", badgeArtist: "Artist Pro", qPro: "Hazte Pro",
   },
   early: {
+    notif: (a: string, x: string) => `${a} ha multiplicado sus fans por ${x} desde que lo puntuaste. Lo escuchaste primero.`,
     title: "Lo escuché primero", sub: "Artistas que puntuaste cuando casi nadie los conocía, y cuánto han crecido desde entonces.",
     titleOf: (n: string) => `${n} lo escuchó primero`, homeTitle: "Lo escuchaste primero", homeSub: "Artistas que puntuaste pronto y que están creciendo",
     then: (a: string) => `${a} fans cuando lo puntuaste`, now: (b: string) => `${b} hoy`, growth: (x: string) => `×${x}`,
@@ -388,6 +389,7 @@ const en: Dict = {
     secure: "Secure payment with Stripe · Cancel any time · VAT included", badgePro: "Pro", badgeArtist: "Artist Pro", qPro: "Go Pro",
   },
   early: {
+    notif: (a, x) => `${a} has multiplied their fans by ${x} since you rated them. You heard it first.`,
     title: "Heard it first", sub: "Artists you rated when hardly anyone knew them, and how much they've grown since.",
     titleOf: (n) => `${n} heard it first`, homeTitle: "You heard it first", homeSub: "Artists you rated early that are growing",
     then: (a) => `${a} fans when you rated it`, now: (b) => `${b} today`, growth: (x) => `×${x}`,
