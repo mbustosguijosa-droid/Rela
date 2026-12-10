@@ -122,14 +122,6 @@ export default async function Home() {
         {fanItems.length > 0 && <Fan3D items={fanItems} legend={{ fav: t.home.fanFav, drop: t.home.fanDrop, new: t.home.fanNew }} />}
       </section>
 
-
-
-      <section className="section play-sec">
-        <div className="sec-head"><div><h2>{t.play.homeTitle}</h2><span>{t.play.homeSub}</span></div><Link href="/jugar">{t.play.nav} →</Link></div>
-        <ArtistSearch />
-        <GameCards t={t} only={["aux", "bets", "ears", "passport"]} />
-      </section>
-
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore} →</Link></div>
         {fresh.length ? (
@@ -137,9 +129,15 @@ export default async function Home() {
         ) : <p className="empty">{t.home.freshError}</p>}
       </section>
 
+      <section className="section play-sec">
+        <div className="sec-head"><div><h2>{t.play.homeTitle}</h2><span>{t.play.homeSub}</span></div><Link href="/jugar">{t.play.nav} →</Link></div>
+        <ArtistSearch />
+        <GameCards t={t} only={["aux", "bets", "ears", "passport"]} />
+      </section>
+
+      {user && <Suspense fallback={<ListenSkeleton title={t.music.recent} />}><ListenSection /></Suspense>}
+
       <Weekly week={week} challenge={challenge} t={t} />
-
-
 
       {rising.length > 0 && (
         <section className="section early-sec">
@@ -173,12 +171,7 @@ export default async function Home() {
         </section>
       )}
 
-      {user && (
-        <>
-          <Suspense fallback={<ListenSkeleton title={t.music.recent} />}><ListenSection /></Suspense>
-          <FriendsNow title={t.music.friendsNow} sub={t.music.friendsNowSub} />
-        </>
-      )}
+      {user && <FriendsNow title={t.music.friendsNow} sub={t.music.friendsNowSub} />}
 
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.trending}</h2><span>{t.home.trendingSub}</span></div></div>
