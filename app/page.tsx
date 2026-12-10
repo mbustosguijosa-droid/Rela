@@ -28,6 +28,7 @@ import { earScore, getEarlyFinds } from "@/lib/early";
 import { getXp } from "@/lib/xp";
 import { EarlyFinds } from "@/components/EarlyFinds";
 import { RankBadge } from "@/components/RankBadge";
+import { HowSteps } from "@/components/HowSteps";
 import { PaintStain } from "@/components/PaintStain";
 
 export const dynamic = "force-dynamic";
@@ -128,6 +129,7 @@ export default async function Home() {
         </div>
         {fanItems.length > 0 && <Fan3D items={fanItems} legend={{ fav: t.home.fanFav, drop: t.home.fanDrop, new: t.home.fanNew }} />}
       </section>
+      {!user && <HowSteps t={t} steps={t.how.home} />}
 
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore} →</Link></div>

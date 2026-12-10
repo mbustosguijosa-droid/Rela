@@ -137,7 +137,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             {r.overall != null && vals.length > 0 && <> · <button className="linkbtn" onClick={() => update((x) => ({ ...x, overall: null }))}>{t.rater.useAvg}</button></>}</p>
           <AlbumCurve scores={r.tracks} count={tracks.length} fav={r.fav} label={t.rater.curve} />
           <label className="lbl" htmlFor="overall">{t.rater.final}</label>
-          <input id="overall" type="range" min={1} max={10} step={0.1} value={score ?? 5.5} className={score == null ? "unset" : ""}
+          <input id="overall" type="range" min={1} max={10} step={0.1} value={score ?? 1} className={score == null ? "unset" : ""} aria-valuetext={score == null ? t.rater.rateToAvg : undefined}
             style={{ ["--p" as string]: score == null ? "0%" : pct(score) }}
             onChange={(e) => { const val = +e.target.value; update((x) => ({ ...x, listened: true, overall: val })); }} />
           <div className="actions">

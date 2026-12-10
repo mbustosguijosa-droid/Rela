@@ -142,6 +142,7 @@ const es = {
   },
   how: {
     title: "Cómo funciona",
+    home: [["Puntúa canción a canción", "Una barra de 10 por tema: la nota del disco sale sola y marcas tu favorita."], ["Compártelo en stories", "Tu nota, tu curva y tu canción favorita en una tarjeta lista para Instagram."], ["Juega con tu oído", "Adivina canciones en 5 segundos, apuesta XP por artistas pequeños y sube en la lista."]],
     twins: [["Puntúa discos", "Cuantos más puntúes, mejor te conocemos. Con 2 ya empezamos a buscar."], ["Comparamos notas", "No basta con escuchar lo mismo: si os flipan y os aburren los mismos discos, sube el %."], ["Síguelos", "Sus próximas notas son tus mejores recomendaciones."]],
     bets: [["Elige a alguien pequeño", "Un artista de 300 a 100.000 fans que creas que va a despegar."], ["Apuesta experiencia", "Elige objetivo ×2, ×3 o ×5 en 90 días. Nunca es dinero."], ["Cobra si acierta", "Hasta 9 veces lo apostado, y la prueba de que lo dijiste antes."]],
     ears: [["Puntúa artistas pequeños", "Rela apunta cuántos fans tenían el día que los puntuaste."], ["Espera a que despeguen", "Cada vez que duplican sus fans, sumas un punto (+120 XP)."], ["Sube en la lista", "Gana quien llega antes, no quien más puntúa."]],
@@ -526,6 +527,7 @@ const en: Dict = {
   },
   how: {
     title: "How it works",
+    home: [["Rate song by song", "A 10-step bar per track: the album score adds itself up and you pick your favourite."], ["Share it to stories", "Your score, your curve and your favourite song on a card ready for Instagram."], ["Play with your ears", "Guess songs in 5 seconds, bet XP on small artists and climb the list."]],
     twins: [["Rate albums", "The more you rate, the better we know you. We start looking after 2."], ["We compare scores", "Listening to the same isn't enough: loving and hating the same albums raises the %."], ["Follow them", "Their next scores are your best recommendations."]],
     bets: [["Pick someone small", "An artist with 300 to 100,000 fans you think will blow up."], ["Stake XP", "Choose a ×2, ×3 or ×5 target within 90 days. Never money."], ["Collect if right", "Up to 9× your stake, plus proof you called it first."]],
     ears: [["Rate small artists", "Rela notes their fan count on the day you rated them."], ["Wait for them to rise", "Each time they double their fans, you score a point (+120 XP)."], ["Climb the list", "Whoever gets there first wins, not whoever rates the most."]],

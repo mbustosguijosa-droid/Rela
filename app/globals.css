@@ -1165,7 +1165,7 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 /* Tarjetas y cajas: papel blanco con sombra dura */
 .paper .week-card, .paper .size-note, .paper .my, .paper .login-card, .paper .mod-item, .paper .pro-free, .paper .pro-trust, .paper .sheet, .paper .fnow-card, .paper .compat, .paper .how-box, .paper .ears li, .paper .accent-pop, .paper .report-pop, .paper .online-pop {
   background: var(--surface); border: var(--ink); border-radius: 8px; box-shadow: var(--shadow) }
-.paper .empty { border: 2px dashed var(--fg); background: transparent }
+.paper .empty:not(.strip) { border: 2px dashed var(--fg); background: transparent }
 .paper .wk-label { color: var(--fg) }
 .paper .chal-meter i { background: var(--surface-2); border: 1.5px solid var(--fg); box-shadow: none; height: 14px }
 .paper .chal-meter i.on { background: var(--accent); box-shadow: none }
@@ -2001,4 +2001,149 @@ main { overflow-x: clip }
   .game-hero .gh-txt { padding-top: 4px } .game-hero h1 { padding-right: 96px }
   .game-hero p { padding-right: 0 }
   .asearch.big .as-field input, .as-field input { font-size: 16px }
+}
+
+/* =====================================================================
+   MARCA: VIOLETA RELA
+   El acento lo elige cada persona; la marca no cambia. Una tinta violeta de risografía que se repite
+   siempre en los mismos sitios (números de sección, tramas, sombras de los juegos, cajas vacías)
+   para que el violeta se asocie con Rela igual que el amarillo con un post-it.
+   ===================================================================== */
+:root { --brand: #5b3cf0; --brand-ink: #ffffff; --brand-tint: #e9e3ff; --brand-deep: #1f1452; --brand-text: #4a2fd6;
+  --dots: radial-gradient(circle, var(--brand) 1.15px, transparent 1.7px) }
+.paper.noche { --brand: #9b86ff; --brand-ink: #150f2e; --brand-tint: #231b45; --brand-deep: #0e0a22; --brand-text: #bcaeff }
+
+/* Fondo de todas las páginas: una luz violeta muy suave arriba a la derecha, sobre el papel (en <html> para que llegue hasta abajo) */
+.paper body { background: transparent }
+html.paper { background:
+  radial-gradient(900px 420px at 100% -80px, color-mix(in srgb, var(--brand) 9%, transparent), transparent 70%),
+  radial-gradient(700px 360px at -10% 120px, color-mix(in srgb, var(--accent) 5%, transparent), transparent 70%),
+  var(--bg) }
+html.paper.noche { background:
+  radial-gradient(900px 420px at 100% -80px, color-mix(in srgb, var(--brand) 16%, transparent), transparent 70%),
+  radial-gradient(700px 360px at -10% 120px, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+  var(--bg) }
+.paper ::selection { background: var(--brand); color: var(--brand-ink) }
+.paper .logo small, .paper .logo em { color: var(--brand-text) }
+.paper .section > .sec-head h2::before, .paper .section > .sec-head > div > h2::before { background: var(--brand); color: var(--brand-ink) }
+.paper .toast { box-shadow: 4px 4px 0 var(--brand) }
+.paper .ears-nav a.on { box-shadow: 3px 3px 0 var(--brand) }
+.paper .zine-head .kicker, .paper .quiz-head .kicker { background: var(--brand); color: var(--brand-ink) }
+
+/* Trama de puntos (semitono) detrás de los títulos de sección: el "degradado" de un fanzine impreso */
+.zine-head, .play-hero { position: relative; isolation: isolate }
+.zine-head::after, .play-hero::after { content: ""; position: absolute; z-index: -1; top: -18px; right: 0; width: min(520px, 78%); height: calc(100% + 36px); pointer-events: none;
+  background: var(--dots) 0 0 / 9px 9px; opacity: .5;
+  -webkit-mask-image: radial-gradient(closest-side at 72% 46%, #000, rgba(0,0,0,.45) 50%, transparent); mask-image: radial-gradient(closest-side at 72% 46%, #000, rgba(0,0,0,.45) 50%, transparent);
+  animation: dots-drift 18s linear infinite }
+@keyframes dots-drift { to { background-position: 18px 9px } }
+
+/* ---------- Cajas vacías: invitan a hacer algo, no parecen un hueco ---------- */
+.paper .empty:not(.strip) { position: relative; overflow: hidden; display: block; padding: 16px 18px 16px 60px; border: 1.5px solid color-mix(in srgb, var(--brand) 45%, var(--fg)); border-radius: 12px; color: var(--fg); line-height: 1.5;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--brand-tint) 85%, var(--surface)), var(--surface) 75%); box-shadow: 3px 3px 0 color-mix(in srgb, var(--brand) 55%, transparent) }
+.paper .empty:not(.strip)::before { content: "♪"; position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--brand); color: var(--brand-ink); font: 700 16px/1 system-ui, sans-serif; box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); animation: empty-bob 3.2s ease-in-out infinite }
+.paper .empty:not(.strip)::after { content: ""; position: absolute; right: -10px; bottom: -10px; width: 140px; height: 90px; pointer-events: none; background: var(--dots) 0 0 / 8px 8px; opacity: .35;
+  -webkit-mask-image: radial-gradient(closest-side at 70% 70%, #000, transparent); mask-image: radial-gradient(closest-side at 70% 70%, #000, transparent) }
+@keyframes empty-bob { 50% { translate: 0 -3px; rotate: -8deg } }
+.paper .empty:not(.strip) .linkbtn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 11px; margin: 0 2px; border-radius: 99px; background: var(--brand); color: var(--brand-ink); text-decoration: none; font-weight: 700; border: 1.5px solid var(--fg); transition: scale .2s var(--ease-out), box-shadow .2s var(--ease-out) }
+.paper .empty:not(.strip) .linkbtn:hover { color: var(--brand-ink); scale: 1.05; box-shadow: 2px 2px 0 var(--fg) }
+.paper .empty:not(.strip) > :is(div, form) { position: relative }
+
+/* ---------- Cómo funciona: tres pasos que entran en cadena, unidos por flechas ---------- */
+.paper .how-steps { overflow: visible; border: 1.5px solid var(--fg); box-shadow: 4px 4px 0 var(--brand);
+  background: linear-gradient(115deg, var(--surface) 30%, color-mix(in srgb, var(--brand-tint) 75%, var(--surface))) }
+.paper .how-steps .hs-n { background: var(--brand); color: var(--brand-ink); width: 30px; height: 30px; font-size: 13px }
+.how-steps li { animation: hs-in .55s var(--ease-out) both }
+.how-steps li:nth-child(2) { animation-delay: .09s } .how-steps li:nth-child(3) { animation-delay: .18s }
+@keyframes hs-in { from { opacity: 0; translate: 0 10px } }
+.how-steps li + li::before { content: "→"; position: absolute; z-index: 1; left: -13px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1.5px solid var(--fg); font: 700 12px/1 var(--f-mono); color: var(--brand-text) }
+@media (max-width: 720px) { .how-steps li + li::before { content: "↓"; left: 22px; top: -13px; translate: 0 0 } }
+main > .how-steps { margin: 8px 0 26px }
+
+/* ---------- Invitaciones y accesos: tarjetas de papel con un piloto violeta, no líneas discontinuas ---------- */
+.paper .teaser, .paper .invite > summary { border: 1.5px solid var(--fg); background: linear-gradient(110deg, var(--surface) 55%, color-mix(in srgb, var(--brand-tint) 70%, var(--surface))); box-shadow: 3px 3px 0 var(--sh) }
+.paper .teaser i, .paper .invite > summary i { background: var(--brand); box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 50%, transparent); animation: pilot 2.4s ease-out infinite }
+@keyframes pilot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent) } 70%, 100% { box-shadow: 0 0 0 9px transparent } }
+.paper .teaser em, .paper .invite > summary em { color: var(--brand-text) }
+@media (hover: hover) { .paper .teaser:hover, .paper .invite > summary:hover { box-shadow: 5px 5px 0 var(--brand); border-color: var(--fg) } }
+
+/* ---------- Juegos (hub): color propio + brillo, trama y sombra de tinta; entran en cascada ---------- */
+.game { background:
+  radial-gradient(130% 100% at 100% 0%, color-mix(in srgb, white 38%, var(--gbg)), transparent 60%),
+  linear-gradient(160deg, var(--gbg) 40%, color-mix(in srgb, var(--gbg) 82%, var(--gink))) ; box-shadow: 4px 4px 0 var(--sh); isolation: isolate;
+  animation: game-in .6s var(--ease-out) both }
+.game::before { content: ""; position: absolute; z-index: -1; left: -12px; bottom: -12px; width: 60%; height: 70%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--gink) 30%, transparent) 1.1px, transparent 1.7px) 0 0 / 8px 8px;
+  -webkit-mask-image: radial-gradient(closest-side at 25% 75%, #000, transparent); mask-image: radial-gradient(closest-side at 25% 75%, #000, transparent) }
+.game::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%) -120% 0 / 220% 100% no-repeat; opacity: 0 }
+.games .game:nth-child(2) { animation-delay: .05s } .games .game:nth-child(3) { animation-delay: .1s } .games .game:nth-child(4) { animation-delay: .15s } .games .game:nth-child(5) { animation-delay: .2s } .games .game:nth-child(6) { animation-delay: .25s }
+@keyframes game-in { from { opacity: 0; translate: 0 14px; scale: .97 } }
+.g-aux.game { background: radial-gradient(120% 110% at 100% 0%, color-mix(in srgb, var(--brand) 55%, transparent), transparent 62%), linear-gradient(160deg, #1b1814 40%, #241a3f) }
+.game .game-art svg { filter: drop-shadow(3px 3px 0 color-mix(in srgb, var(--gink) 22%, transparent)) }
+@media (hover: hover) {
+  .game:hover { box-shadow: 7px 7px 0 var(--brand) }
+  .game:hover::after { opacity: 1; background-position: 120% 0; transition: background-position .7s var(--ease-out), opacity .1s }
+}
+.noche .game { box-shadow: 4px 4px 0 color-mix(in srgb, var(--gbg) 35%, black) }
+
+/* ---------- Entrada de cada juego: cartel con degradado, trama, anillo que gira y el dibujo flotando ---------- */
+.game-hero { isolation: isolate; box-shadow: 6px 6px 0 var(--brand); animation: gh-in .6s var(--ease-out) both;
+  background:
+    radial-gradient(90% 120% at 85% 10%, color-mix(in srgb, white 42%, var(--gbg)), transparent 62%),
+    linear-gradient(150deg, var(--gbg) 45%, color-mix(in srgb, var(--gbg) 78%, var(--gink))) }
+@keyframes gh-in { from { opacity: 0; translate: 0 12px } }
+.game-hero::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--gink) 26%, transparent) 1.2px, transparent 1.8px) 0 0 / 10px 10px;
+  -webkit-mask-image: radial-gradient(48% 75% at 82% 55%, #000, transparent); mask-image: radial-gradient(48% 75% at 82% 55%, #000, transparent);
+  animation: dots-drift 22s linear infinite }
+.game-hero::after { content: ""; position: absolute; z-index: -1; right: clamp(14px, 6%, 70px); top: 9%; height: 82%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  border: 2px dashed color-mix(in srgb, var(--gink) 35%, transparent); box-shadow: inset 0 0 0 14px color-mix(in srgb, white 16%, transparent);
+  animation: aux-spin 40s linear infinite }
+.game-hero .game-art { animation: gh-float 5s ease-in-out infinite }
+@keyframes gh-float { 50% { translate: 0 -8px; rotate: -2deg } }
+.game-hero h1 { animation: gh-stamp .5s cubic-bezier(.3,1.4,.5,1) .08s both }
+@keyframes gh-stamp { from { opacity: 0; scale: 1.08; rotate: -1.5deg } }
+.game-hero .kicker { background: color-mix(in srgb, white 55%, transparent); rotate: -2deg }
+.game-hero .asearch .as-field { box-shadow: 3px 3px 0 #1b1814 }
+.game-hero .asearch .as-field:focus-within { box-shadow: 3px 3px 0 #1b1814, 0 0 0 5px color-mix(in srgb, var(--brand) 35%, transparent) }
+.g-aux.game-hero { background: radial-gradient(80% 120% at 85% 0%, color-mix(in srgb, var(--brand) 60%, transparent), transparent 60%), linear-gradient(150deg, #1b1814 45%, #2a1d4d) }
+.g-aux.game-hero .kicker { background: rgba(255,255,255,.08) }
+.noche .game-hero { box-shadow: 6px 6px 0 var(--brand) }
+@media (max-width: 640px) { .game-hero::after { right: 8px; top: 8px; height: 112px } .game-hero { box-shadow: 4px 4px 0 var(--brand) } }
+
+/* ---------- AUX Battle: la pantalla antes de empezar es un escenario, no una caja ---------- */
+.aux-start { overflow: hidden; isolation: isolate; color: #f1e8d6; border-color: #1b1814; box-shadow: 6px 6px 0 var(--brand); padding-right: clamp(22px, 32%, 260px);
+  background: radial-gradient(70% 90% at 92% 8%, color-mix(in srgb, var(--brand) 62%, transparent), transparent 62%), linear-gradient(155deg, #1b1814 40%, #2a1d4d) }
+.aux-start::before { content: ""; position: absolute; z-index: -1; right: -60px; top: 50%; width: 260px; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 17%, #141210 17.5% 19%, transparent 19.5%), repeating-radial-gradient(circle, #141210 0 3px, #221d18 3px 5px);
+  box-shadow: 0 0 0 2px #000, 0 20px 50px -10px rgba(0,0,0,.7); animation: aux-spin 3.2s linear infinite }
+.aux-start::after { content: ""; position: absolute; z-index: -1; right: 70px; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: #f1e8d6; translate: 0 -50% }
+.aux-start .muted { color: #cfc5b2 } .aux-start .linkbtn { color: #f1e8d6 }
+.aux-start .aux-rules li { border-color: rgba(241,232,214,.5); background: rgba(255,255,255,.06) }
+.aux-start .aux-jack b { background: #f1e8d6; color: #1b1814 }
+.aux-start .aux-kicker { animation: gh-stamp .5s cubic-bezier(.3,1.4,.5,1) both }
+.aux-go { position: relative; animation: go-pulse 2.2s ease-out infinite }
+@keyframes go-pulse { 0% { box-shadow: 3px 3px 0 #f1e8d6, 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent) } 70%, 100% { box-shadow: 3px 3px 0 #f1e8d6, 0 0 0 14px transparent } }
+@media (max-width: 560px) { .aux-start { padding-right: 16px; padding-top: 120px } .aux-start::before { top: 16px; right: -40px; width: 170px; translate: 0 0 } .aux-start::after { display: none } }
+
+/* ---------- Puntuar: la tira vacía ya no grita "Toca para puntuar" doce veces ---------- */
+.paper .strip.empty { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 30%, transparent); background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1.5px), color-mix(in srgb, var(--fg) 14%, transparent) calc(10% - 1.5px) 10%) 0 100% / 100% 40% no-repeat }
+.paper .strip.empty:hover, .paper .strip.empty:focus-visible { box-shadow: inset 0 0 0 1.5px var(--fg); background-color: color-mix(in srgb, var(--brand-tint) 60%, transparent) }
+.strip.empty { border: 0; padding: 7px 0; border-radius: 8px }
+.strip-hint { transition: opacity .2s var(--ease-out) }
+.track:has(.strip.empty) ~ .track .strip.empty .strip-hint { opacity: 0 }
+.track:has(.strip.empty) ~ .track .strip.empty:is(:hover, :focus-visible) .strip-hint { opacity: .85 }
+/* La primera canción sin nota "respira" para decir por dónde empezar */
+.track:has(.strip.empty):not(.track:has(.strip.empty) ~ .track) .strip.empty { animation: strip-call 2.6s ease-in-out infinite }
+@keyframes strip-call { 50% { box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent) } }
+.paper .star { color: color-mix(in srgb, var(--fg) 40%, transparent) }
+/* Sin nota final, el tirador es un aro vacío a la izquierda (antes se quedaba en el 5 y parecía una nota) */
+input[type=range].unset::-webkit-slider-thumb { background: var(--surface); box-shadow: inset 0 0 0 2px var(--fg); animation: thumb-call 2.4s ease-in-out infinite }
+input[type=range].unset::-moz-range-thumb { background: var(--surface); box-shadow: inset 0 0 0 2px var(--fg) }
+@keyframes thumb-call { 50% { box-shadow: inset 0 0 0 2px var(--fg), 0 0 0 5px color-mix(in srgb, var(--brand) 30%, transparent) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .zine-head::after, .play-hero::after, .game-hero::before, .game-hero::after, .game-hero .game-art, .game-hero h1, .paper .empty:not(.strip)::before, .game, .how-steps li, .aux-start::before, .aux-go, .strip.empty, .paper .teaser i, .paper .invite > summary i, input[type=range].unset::-webkit-slider-thumb { animation: none !important }
 }
