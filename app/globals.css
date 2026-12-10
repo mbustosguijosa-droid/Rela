@@ -2147,3 +2147,8 @@ input[type=range].unset::-moz-range-thumb { background: var(--surface); box-shad
 @media (prefers-reduced-motion: reduce) {
   .zine-head::after, .play-hero::after, .game-hero::before, .game-hero::after, .game-hero .game-art, .game-hero h1, .paper .empty:not(.strip)::before, .game, .how-steps li, .aux-start::before, .aux-go, .strip.empty, .paper .teaser i, .paper .invite > summary i, input[type=range].unset::-webkit-slider-thumb { animation: none !important }
 }
+
+/* Disco: los enlaces de fuera (Spotify, Deezer, letras) son secundarios: una fila de enlaces, no tres botones más */
+.out-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--soft) }
+.out-links a { font: 500 12.5px var(--f-mono); text-transform: uppercase; letter-spacing: .03em; color: var(--fg); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color .15s }
+.out-links a:hover { color: var(--brand-text) }

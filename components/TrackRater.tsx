@@ -149,9 +149,11 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             </>}
             <button className="btn primary wide" onClick={() => { if (score == null) { flash(t.share.noScore); return; } setSharing(true); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>{t.share.button}</button>
-            <a className="btn" href={links.spotify} target="_blank" rel="noopener">Spotify ↗</a>
-            <a className="btn" href={links.deezer} target="_blank" rel="noopener">Deezer ↗</a>
-            <a className="btn wide" href={links.genius} target="_blank" rel="noopener">{t.rater.lyricsGenius}</a>
+          </div>
+          <div className="out-links">
+            <a href={links.spotify} target="_blank" rel="noopener">Spotify ↗</a>
+            <a href={links.deezer} target="_blank" rel="noopener">Deezer ↗</a>
+            <a href={links.genius} target="_blank" rel="noopener">{t.rater.lyricsGenius}</a>
           </div>
           {loggedIn
             ? <p className="notice" aria-live="polite">{status === "saving" ? t.rater.saving : status === "saved" ? t.rater.saved : status === "error" ? t.rater.saveError : t.rater.autosave}</p>
