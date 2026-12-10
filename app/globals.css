@@ -16,7 +16,7 @@
 
 * { box-sizing: border-box }
 html, body { margin: 0 }
-body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-variation-settings: "SOFT" 100; font-synthesis-weight: none; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased }
 a { color: inherit; text-decoration: none }
 button { font: inherit; color: inherit; cursor: pointer }
 img { max-width: 100% }
@@ -1002,7 +1002,7 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
   --t-under: #3b8a10; --t-culto: #1d6cb5; --t-conocido: #6a49cf; --t-main: #6a6158;
   --accent-text: color-mix(in srgb, var(--accent) 72%, black); --led-on: var(--accent); --led-off: #cfc5b2;
   --sh: var(--fg); --shadow: 4px 4px 0 var(--sh); --ink: 2px solid var(--fg);
-  --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; --f-mono: "Space Mono", ui-monospace, monospace;
+  --f-display: "Fraunces", Georgia, serif; --f-mono: "DM Mono", ui-monospace, monospace;
   color-scheme: light;
 }
 /* Noche: el mismo fanzine, impreso en cartulina negra con tinta clara.

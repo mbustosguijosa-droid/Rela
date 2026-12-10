@@ -22,12 +22,12 @@ export function ShareBet({ b, handle }: { b: B; handle: string }) {
   async function make() {
     setBusy(true);
     try {
-      await Promise.all(["800 90px 'Bricolage Grotesque'", "700 40px 'Space Mono'", "600 30px 'Figtree'"].map((f) => document.fonts?.load(f).catch(() => null)));
+      await Promise.all(["800 90px Fraunces", "500 40px 'DM Mono'", "600 30px 'Figtree'"].map((f) => document.fonts?.load(f).catch(() => null)));
       const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       const c = cv.getContext("2d")!;
       const css = getComputedStyle(document.documentElement);
       const accent = css.getPropertyValue("--accent").trim() || "#ff6a3d";
-      const ink = "#1b1814", paper = "#f2ecdf", disp = "'Bricolage Grotesque', 'Figtree', sans-serif", mono = "'Space Mono', monospace", body = "'Figtree', sans-serif";
+      const ink = "#1b1814", paper = "#f2ecdf", disp = "Fraunces, Georgia, serif", mono = "'DM Mono', monospace", body = "'Figtree', sans-serif";
       // Papel con trama
       c.fillStyle = paper; c.fillRect(0, 0, W, H);
       c.fillStyle = "rgba(27,24,20,.07)"; for (let y = 0; y < H; y += 12) for (let x = (y / 12) % 2 ? 6 : 0; x < W; x += 12) c.fillRect(x, y, 2, 2);

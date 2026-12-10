@@ -88,7 +88,7 @@ const dawTex = (W = 1024) => canvasTex(W, 576, (g) => {
   g.fillStyle = PAPER2; g.fillRect(0, 0, W, 576);
   g.fillStyle = PAPER; g.fillRect(0, 0, W, 40); g.fillRect(0, 40, 170, 536);
   g.fillStyle = INK; g.fillRect(0, 40, W, 2); g.fillRect(170, 40, 2, 536);
-  g.font = "700 18px 'Space Mono', monospace"; g.fillText("new_song_v7 · 92 BPM", 190, 27);
+  g.font = "500 18px 'DM Mono', monospace"; g.fillText("new_song_v7 · 92 BPM", 190, 27);
   g.fillStyle = ACC; g.fillText("REC ●", W - 94, 27);
   const cols = [RISO.lilac, RISO.pink, RISO.teal, RISO.yellow, ACC, "#8fb8ff", RISO.lilac];
   for (let tr = 0; tr < 7; tr++) {
@@ -223,7 +223,7 @@ const singerTex = (variant: number) => canvasTex(512, 768, (g) => {
 });
 /** Cartel "for real music lovers": letra pintada a tinta con la sombra dura coral de la web. */
 const neonCanvas = async (text: string, sub: string) => {
-  try { await Promise.all([document.fonts.load("italic 500 120px Fraunces"), document.fonts.load("700 40px 'Space Mono'")]); } catch { /* sin fuentes: serif por defecto */ }
+  try { await Promise.all([document.fonts.load("italic 500 120px Fraunces"), document.fonts.load("500 40px 'DM Mono'")]); } catch { /* sin fuentes: serif por defecto */ }
   const c = document.createElement("canvas"); c.width = 1400; c.height = 420;
   const g = c.getContext("2d")!;
   g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
@@ -235,7 +235,7 @@ const neonCanvas = async (text: string, sub: string) => {
   g.font = "italic 500 128px Fraunces, Georgia, serif";
   g.fillStyle = ACC; g.fillText(text, -6 + 8, -32 + 8);
   g.fillStyle = INK; g.fillText(text, -6, -32);
-  g.font = "700 34px 'Space Mono', monospace"; g.fillStyle = INK;
+  g.font = "500 34px 'DM Mono', monospace"; g.fillStyle = INK;
   g.fillText(sub.split("").join(String.fromCharCode(8202)), -6, 104);
   g.restore();
   return c;
@@ -280,7 +280,7 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
     g.strokeStyle = INK; g.lineWidth = 3.5; roundRect(g, x, y, w, h, r); g.stroke();
   };
   const greenDot = (x: number, y: number, r = 9) => { g.fillStyle = INK; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fill(); g.fillStyle = "#5fd39b"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-  const section = (y: number, text: string) => { g.fillStyle = "rgba(27,24,20,.6)"; g.font = "700 20px 'Space Mono', monospace"; g.fillText(text.toUpperCase(), 44, y); };
+  const section = (y: number, text: string) => { g.fillStyle = "rgba(27,24,20,.6)"; g.font = "500 20px 'DM Mono', monospace"; g.fillText(text.toUpperCase(), 44, y); };
   const onlinePill = (x: number, y: number) => {
     g.font = "700 22px Figtree, sans-serif"; const w = g.measureText(info.labels.online).width + 58;
     card(x - w, y, w, 44, 22, "#d8f3e4", 3);
@@ -292,8 +292,8 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
     avatar(44, 100, 92, meImg, me.name, me.accent);
     g.strokeStyle = me.accent ?? ACC; g.lineWidth = 5; g.beginPath(); g.arc(90, 146, 51, 0, 7); g.stroke();
     hits.push({ x: 40, y: 96, w: 300, h: 100, action: "profile" });
-    g.fillStyle = INK; g.font = "800 40px 'Bricolage Grotesque', Figtree, sans-serif"; g.fillText(fitText(g, info.labels.hi, W - 380), 156, 140);
-    g.fillStyle = "rgba(27,24,20,.6)"; g.font = "700 22px 'Space Mono', monospace"; g.fillText(`@${me.handle ?? ""}`, 158, 174);
+    g.fillStyle = INK; g.font = "800 40px Fraunces, Georgia, serif"; g.fillText(fitText(g, info.labels.hi, W - 380), 156, 140);
+    g.fillStyle = "rgba(27,24,20,.6)"; g.font = "500 22px 'DM Mono', monospace"; g.fillText(`@${me.handle ?? ""}`, 158, 174);
     onlinePill(W - 40, 210);
 
     let y = 290; section(y, info.labels.top4);
@@ -338,7 +338,7 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
       hits.push({ x, y, w: qw, h: 100, action: a });
     });
   } else {
-    g.fillStyle = INK; g.font = "800 60px 'Bricolage Grotesque', Figtree, sans-serif"; g.fillText("rela", 48, 150);
+    g.fillStyle = INK; g.font = "800 60px Fraunces, Georgia, serif"; g.fillText("rela", 48, 150);
     onlinePill(W - 40, 112);
     const s = 112, gap = (W - 78 - 4 * s) / 3;
     const tile = (i: number, draw: (x: number, y: number) => void, label: string, a: ScreenAction) => {
