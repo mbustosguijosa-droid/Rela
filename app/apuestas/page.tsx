@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GameArt } from "@/components/GameCards";
+import { ArtistSearch } from "@/components/ArtistSearch";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
@@ -20,10 +22,9 @@ export default async function Apuestas() {
   return (
     <div className="wrap oidos">
       <EarsNav t={t} on="apuestas" />
-      <section className="hello zine-head">
-        <span className="kicker">{t.early.nav}</span>
-        <h1>{t.bets.title}</h1>
-        <p>{t.bets.sub}</p>
+      <section className="game-hero g-bets">
+        <div className="gh-txt"><span className="kicker">{t.early.nav}</span><h1>{t.bets.title}</h1><p>{t.bets.sub}</p><ArtistSearch mode="bet" /></div>
+        <GameArt k="bets" />
       </section>
       <HowSteps t={t} steps={t.how.bets} />
       {board === null ? <p className="empty">{t.bets.setup}</p> : (
@@ -31,9 +32,9 @@ export default async function Apuestas() {
           <div>
             {user && (
               <section className="section">
-                <div className="sec-head"><h2>{t.bets.mine}</h2><Link href="/buscar?nivel=under">{t.bets.findArtists} →</Link></div>
+                <div className="sec-head"><h2>{t.bets.mine}</h2></div>
                 {mine?.length ? <div className="tickets">{mine.map((b) => <BetTicket key={b.id} b={b} t={t} locale={locale} />)}</div>
-                  : <p className="empty">{t.bets.mineEmpty} <Link className="linkbtn" href="/buscar?nivel=under">{t.bets.findArtists}</Link></p>}
+                  : <p className="empty">{t.bets.mineEmpty}</p>}
               </section>
             )}
             <section className="section">

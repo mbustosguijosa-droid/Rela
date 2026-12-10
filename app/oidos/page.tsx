@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GameArt } from "@/components/GameCards";
+import { ArtistSearch } from "@/components/ArtistSearch";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
@@ -21,10 +23,9 @@ export default async function Oidos() {
   return (
     <div className="wrap oidos">
       <EarsNav t={t} on="oidos" />
-      <section className="hello zine-head">
-        <span className="kicker">{t.early.nav}</span>
-        <h1>{t.early.rankTitle}</h1>
-        <p>{t.early.rankSub}</p>
+      <section className="game-hero g-ears">
+        <div className="gh-txt"><span className="kicker">{t.early.nav}</span><h1>{t.early.rankTitle}</h1><p>{t.early.rankSub}</p><ArtistSearch /></div>
+        <GameArt k="ears" />
       </section>
       <HowSteps t={t} steps={t.how.ears} />
 
@@ -42,7 +43,7 @@ export default async function Oidos() {
                   </li>
                 ); })}
               </ol>
-            ) : <p className="empty">{t.early.rankEmpty} <Link className="linkbtn" href="/buscar?nivel=under">{t.early.findMore}</Link></p>}
+            ) : <p className="empty">{t.early.rankEmpty}</p>}
           </section>
 
           <aside className="oidos-side">

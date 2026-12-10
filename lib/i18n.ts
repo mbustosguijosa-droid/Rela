@@ -126,6 +126,20 @@ const es = {
     shareText: (a: string, m: number) => `Apuesto a que ${a} multiplica sus fans por ${m}. Guarda esto.`, shareWonText: (a: string, m: number) => `Te lo dije: aposté por ${a} y ha multiplicado sus fans por ${m}.`,
     by: (h: string) => `Apuesta de @${h}`, cta: "Haz tu apuesta",
   },
+  play: {
+    nav: "Jugar", title: "Jugar", kicker: "Juegos de oído", sub: "Busca un artista y juega con él, o elige un juego.",
+    ph: "Busca un artista…", phAux: "¿De quién te sabes todas? Busca un artista…", phBet: "Busca un artista pequeño que vaya a petar…",
+    fans: (n: string) => `${n} fans`, under: "se puede apostar", profile: "Perfil", bet: "Apostar", none: (q: string) => `No encontramos a «${q}». Prueba con otro nombre.`,
+    homeTitle: "Juega", homeSub: "Busca un artista y demuestra que tienes oído",
+    games: {
+      aux: ["AUX Battle", "5 segundos, 3 opciones. ¿Cuál es?", "Jugar"],
+      bets: ["Apuestas de oído", "Apuesta XP a que un artista pequeño peta", "Apostar"],
+      ears: ["Oídos", "Quién llega antes a lo que despega", "Ver ranking"],
+      passport: ["Pasaporte", "Sella los conciertos a los que vas", "Sellar"],
+      twins: ["Gemelos de oído", "Gente que puntúa como tú", "Buscar"],
+      freq: ["Frecuencias", "12 personas con tu oído, cada día", "Abrir"],
+    } as Record<string, [string, string, string]>,
+  },
   how: {
     title: "Cómo funciona",
     twins: [["Puntúa discos", "Cuantos más puntúes, mejor te conocemos. Con 2 ya empezamos a buscar."], ["Comparamos notas", "No basta con escuchar lo mismo: si os flipan y os aburren los mismos discos, sube el %."], ["Síguelos", "Sus próximas notas son tus mejores recomendaciones."]],
@@ -495,6 +509,20 @@ const en: Dict = {
     card: { kicker: "EAR BET", bet: (f) => `I bet at ${f} fans`, goal: (m, f, d) => `Target ×${m}: ${f} fans before ${d}`, now: (f) => `Today: ${f} fans`, won: "CALLED IT", lost: "MISSED", open: "LIVE", cta: "Dare to bet? Rela Music" },
     shareText: (a, m) => `I'm betting ${a} multiplies their fans by ${m}. Save this.`, shareWonText: (a, m) => `Told you: I bet on ${a} and their fans multiplied by ${m}.`,
     by: (h) => `@${h}'s bet`, cta: "Place your bet",
+  },
+  play: {
+    nav: "Play", title: "Play", kicker: "Ear games", sub: "Search an artist and play with them, or pick a game.",
+    ph: "Search an artist…", phAux: "Whose songs do you know by heart? Search…", phBet: "Search a small artist about to blow up…",
+    fans: (n) => `${n} fans`, under: "bettable", profile: "Profile", bet: "Bet", none: (q) => `We couldn't find “${q}”. Try another name.`,
+    homeTitle: "Play", homeSub: "Search an artist and prove you've got an ear",
+    games: {
+      aux: ["AUX Battle", "5 seconds, 3 options. Which one?", "Play"],
+      bets: ["Ear bets", "Bet XP a small artist blows up", "Bet"],
+      ears: ["Ears", "Who gets there before it takes off", "See ranking"],
+      passport: ["Passport", "Stamp the gigs you go to", "Stamp"],
+      twins: ["Ear twins", "People who rate like you", "Find"],
+      freq: ["Frequencies", "12 people with your ear, every day", "Open"],
+    },
   },
   how: {
     title: "How it works",

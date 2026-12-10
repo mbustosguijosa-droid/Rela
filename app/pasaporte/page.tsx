@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GameArt } from "@/components/GameCards";
+import { EarsNav } from "@/components/EarsNav";
 import { HowSteps } from "@/components/HowSteps";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
@@ -11,14 +13,15 @@ export async function generateMetadata(): Promise<Metadata> { const { t } = awai
 
 export default async function Pasaporte() {
   const [{ sb, user }, { t, locale }] = await Promise.all([getViewer(), getT()]);
-  if (!sb || !user) return <div className="wrap"><section className="hello zine-head"><h1>{t.passport.title}</h1><p>{t.passport.sub}</p></section><p className="empty"><Link className="linkbtn" href="/entrar?next=/pasaporte">{t.nav.enter}</Link></p></div>;
+  if (!sb || !user) return <div className="wrap"><EarsNav t={t} on="pasaporte" /><section className="game-hero g-passport"><div className="gh-txt"><h1>{t.passport.title}</h1><p>{t.passport.sub}</p></div><GameArt k="passport" /></section><p className="empty"><Link className="linkbtn" href="/entrar?next=/pasaporte">{t.nav.enter} →</Link></p></div>;
   const list = await getConcerts(sb, user.id);
   const cities = new Set((list ?? []).map((c) => c.city.trim().toLowerCase()).filter(Boolean)).size;
   return (
     <div className="wrap passport">
-      <section className="hello zine-head">
-        <span className="kicker">{t.passport.stamps(list?.length ?? 0)}{cities ? ` · ${t.passport.cities(cities)}` : ""}{list?.some(smallRoom) ? ` · ${t.passport.smallN(list.filter(smallRoom).length)}` : ""}</span>
-        <h1>{t.passport.title}</h1><p>{t.passport.sub}</p>
+      <EarsNav t={t} on="pasaporte" />
+      <section className="game-hero g-passport">
+        <div className="gh-txt"><span className="kicker">{t.passport.stamps(list?.length ?? 0)}{cities ? ` · ${t.passport.cities(cities)}` : ""}{list?.some(smallRoom) ? ` · ${t.passport.smallN(list.filter(smallRoom).length)}` : ""}</span><h1>{t.passport.title}</h1><p>{t.passport.sub}</p></div>
+        <GameArt k="passport" />
       </section>
       <HowSteps t={t} steps={t.how.passport} />
       {list === null ? <p className="empty">{t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")}</p> : (

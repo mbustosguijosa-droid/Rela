@@ -18,6 +18,7 @@ const I = {
   search: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" strokeLinecap="round" /></svg>,
   friends: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5" /><circle cx="17" cy="9" r="2.8" /><path d="M16 14.6c2.8-.3 4.8 1.4 5.6 4.4" /></svg>,
   dm: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v11H9l-5 4z" strokeLinejoin="round" /></svg>,
+  play: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 8h10a4 4 0 0 1 4 4v1.5a3.5 3.5 0 0 1-6.3 2.1L14 14.5h-4l-.7 1.1A3.5 3.5 0 0 1 3 13.5V12a4 4 0 0 1 4-4z" strokeLinejoin="round" /><path d="M8 10.5v3M6.5 12h3" strokeLinecap="round" /><circle cx="16" cy="11.2" r=".9" fill="currentColor" stroke="none" /><circle cx="17.6" cy="13" r=".9" fill="currentColor" stroke="none" /></svg>,
   me: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>,
 };
 
@@ -29,7 +30,7 @@ export async function Header() {
     { href: "/buscar", label: t.nav.explore },
     { href: "/amigos", label: t.nav.friends },
     ...(user ? [{ href: "/mensajes", label: t.dm.nav, badge: unread }] : []),
-    { href: "/oidos", label: t.early.nav },
+    { href: "/jugar", label: t.play.nav },
     { href: "/pro", label: t.pro.nav },
   ];
   return (
@@ -68,6 +69,7 @@ export async function TabBar() {
   const items = [
     { href: "/", label: t.nav.home, icon: I.home },
     { href: "/buscar", label: t.nav.search, icon: I.search },
+    { href: "/jugar", label: t.play.nav, icon: I.play },
     { href: "/amigos", label: t.nav.friends, icon: I.friends },
     ...(user ? [{ href: "/mensajes", label: t.dm.nav, icon: I.dm, badge: unread }] : []),
     { href: user ? "/perfil" : "/entrar", label: user ? t.nav.profile : t.nav.enter, icon: I.me },

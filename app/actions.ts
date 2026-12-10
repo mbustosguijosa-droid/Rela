@@ -357,10 +357,10 @@ export async function placeBet(artistId: number, multiplier: number, stake: numb
 }
 
 /* ---------- Buscar artistas (para formularios) ---------- */
-export async function findArtists(q: string): Promise<{ id: number; name: string; picture: string | null; fans: number }[]> {
+export async function findArtists(q: string, limit = 6): Promise<{ id: number; name: string; picture: string | null; fans: number }[]> {
   const query = q.trim(); if (query.length < 2) return [];
   const { searchArtists } = await import("@/lib/deezer");
-  return (await searchArtists(query, 6)).map((a) => ({ id: a.id, name: a.name, picture: a.picture_medium ?? null, fans: a.nb_fan ?? 0 }));
+  return (await searchArtists(query, Math.min(10, Math.max(1, limit)))).map((a) => ({ id: a.id, name: a.name, picture: a.picture_medium ?? null, fans: a.nb_fan ?? 0 }));
 }
 
 /* ---------- Pasaporte de conciertos ---------- */

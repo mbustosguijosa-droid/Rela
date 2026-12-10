@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GameArt } from "@/components/GameCards";
+import { ArtistSearch } from "@/components/ArtistSearch";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
@@ -25,7 +27,10 @@ export default async function QuizBoard() {
   return (
     <div className="wrap oidos">
       <EarsNav t={t} on="quiz" />
-      <section className="hello zine-head"><span className="kicker">{t.quiz.nav}</span><h1>{t.quiz.global}</h1><p>{t.quiz.globalSub}</p><Link className="btn primary" href="/buscar">{t.how.quizPick} →</Link></section>
+      <section className="game-hero g-aux">
+        <div className="gh-txt"><span className="kicker">{t.quiz.kicker}</span><h1>{t.quiz.global}</h1><p>{t.quiz.globalSub}</p><ArtistSearch mode="aux" /></div>
+        <GameArt k="aux" />
+      </section>
       <HowSteps t={t} steps={t.how.quiz} />
       {error ? <p className="empty">{t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")}</p> : (
         <div className="oidos-cols">

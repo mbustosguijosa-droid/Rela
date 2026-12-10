@@ -1812,3 +1812,107 @@ main { overflow-x: clip }
 @keyframes aux-flip { from { transform: rotateY(90deg) } }
 @media (prefers-reduced-motion: reduce) { .aux-vinyl, .aux-cover, .aux-pts, .aux-streak, .aux-stamp { animation: none } }
 .noche .aux-opts button.right { color: #10130e }
+
+/* ===================== Jugar: buscador, juegos y cabeceras con color ===================== */
+.asearch { position: relative; max-width: 640px; margin-top: 18px; z-index: 30 }
+.as-field { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; background: var(--surface); border: 1.5px solid var(--fg); border-radius: 999px; transition: box-shadow .2s var(--ease-out), scale .2s var(--ease-out) }
+.as-field:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent); scale: 1.01 }
+.as-logo { flex: none; display: grid; place-items: center; color: var(--fg) }
+.as-logo .note-mark { transition: rotate .4s var(--ease-out) }
+.as-field:focus-within .as-logo .note-mark { rotate: -12deg }
+.as-field input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: var(--fg); font: 500 16px var(--f-body) }
+.as-field input::-webkit-search-cancel-button { display: none }
+.asearch.big .as-field { padding: 8px 18px 8px 12px } .asearch.big .as-field input { height: 54px; font-size: 18px }
+.as-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--surface-2); border-top-color: var(--accent); animation: aux-spin .7s linear infinite }
+.as-list { position: absolute; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1.5px solid var(--fg); border-radius: 14px; box-shadow: 0 24px 40px -20px rgba(0,0,0,.45); animation: as-in .18s var(--ease-out); max-height: min(70vh, 520px); overflow: auto }
+@keyframes as-in { from { opacity: 0; translate: 0 -6px } }
+.as-list li { display: flex; align-items: center; gap: 6px; border-radius: 9px; padding: 2px }
+.as-list li.on { background: color-mix(in srgb, var(--accent) 14%, transparent) }
+.as-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px; background: none; border: 0; color: var(--fg); text-align: left; cursor: pointer; font: inherit }
+.as-main img, .as-ph { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--fg); display: grid; place-items: center; background: var(--surface-2); font: 700 18px var(--f-display); transition: scale .2s var(--ease-out) }
+.as-list li.on .as-main img { scale: 1.08 }
+.as-txt { min-width: 0 } .as-txt b { display: block; font: 700 16px var(--f-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.as-txt small { color: var(--muted); font-size: 13px } .as-txt em { font-style: normal; margin-left: 8px; color: var(--hi); font-weight: 600 }
+.as-acts { flex: none; display: flex; gap: 4px; padding-right: 4px }
+.as-acts a { font: 500 12px var(--f-mono); text-transform: uppercase; letter-spacing: .04em; padding: 6px 9px; border-radius: 99px; border: 1px solid var(--fg); color: var(--fg); transition: background-color .15s, color .15s, scale .15s var(--ease-out) }
+.as-acts a:hover { background: var(--fg); color: var(--bg); scale: 1.06 }
+.as-empty { padding: 14px; color: var(--muted); font-size: 14px }
+@media (max-width: 560px) { .as-acts a:first-child { display: none } .as-main img, .as-ph { width: 38px; height: 38px } }
+
+.play-hero { padding-block: 28px 10px }
+.play-hero h1 { font-size: clamp(40px, 7vw, 72px); font-weight: 800; line-height: 1 }
+.play-hero p { margin: 8px 0 0; color: var(--muted); max-width: 52ch; font-size: 17px }
+.play-sec .asearch { margin: 4px 0 16px }
+
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 22px 0 10px }
+.game { --gbg: var(--surface); --gink: var(--fg); position: relative; display: grid; grid-template-rows: 130px auto auto; gap: 4px; padding: 14px 16px 16px; border-radius: 18px; background: var(--gbg); color: var(--gink); border: 1.5px solid #1b1814; overflow: hidden; transition: translate .3s var(--ease-out), scale .3s var(--ease-out), box-shadow .3s var(--ease-out), rotate .3s var(--ease-out) }
+.game-art svg { width: 100%; height: 130px; display: block; overflow: visible }
+.game-txt b { display: block; font: 800 24px/1.1 var(--f-display); letter-spacing: -.02em }
+.game-txt small { display: block; font-size: 14px; opacity: .78; margin-top: 2px }
+.game-cta { justify-self: start; margin-top: 8px; font: 500 13px var(--f-mono); text-transform: uppercase; letter-spacing: .05em; padding: 6px 12px; border-radius: 99px; border: 1.5px solid currentColor; transition: background-color .2s, color .2s }
+@media (hover: hover) {
+  .game:hover { translate: 0 -5px; scale: 1.025; rotate: -.6deg; box-shadow: 0 22px 34px -22px rgba(0,0,0,.6) }
+  .game:nth-child(even):hover { rotate: .6deg }
+  .game:hover .game-cta { background: var(--gink); color: var(--gbg) }
+}
+.g-aux { --gbg: #1b1814; --gink: #f1e8d6 } .g-aux.game { border-color: #1b1814 }
+.g-bets { --gbg: #ffd84a; --gink: #1b1814 }
+.g-ears { --gbg: #bfe5c9; --gink: #10341f }
+.g-passport { --gbg: #f3cfc4; --gink: #3d0f09 }
+.g-twins { --gbg: #cfe0ff; --gink: #13254d }
+.g-freq { --gbg: #ded5ff; --gink: #24185a }
+.noche .game { border-color: color-mix(in srgb, var(--gbg) 60%, black) }
+.noche .g-aux.game { border-color: var(--line) }
+
+/* animaciones de los dibujos al pasar el cursor */
+.game-art [class^="ga-"] { transform-box: fill-box; transform-origin: center }
+.ga-spin { animation: aux-spin 6s linear infinite; animation-play-state: paused }
+.game:hover .ga-spin, .game-hero .ga-spin { animation-play-state: running }
+.ga-plug { transition: translate .4s var(--ease-out) } .game:hover .ga-plug { translate: -10px 0 }
+.ga-tilt { transition: rotate .4s var(--ease-out) } .game:hover .ga-tilt { rotate: -5deg }
+.ga-draw { stroke-dasharray: 80; stroke-dashoffset: 0 } .game:hover .ga-draw { animation: ga-draw .8s var(--ease-out) }
+@keyframes ga-draw { from { stroke-dashoffset: 80 } }
+.ga-bar { transform-origin: bottom; transition: scale .5s var(--ease-out) var(--d) } .game:hover .ga-bar { scale: 1 1.25 }
+.ga-stamp { transition: translate .25s cubic-bezier(.5,0,.3,1.4), scale .25s } .game:hover .ga-stamp { animation: ga-stamp .6s cubic-bezier(.5,0,.3,1.4) }
+@keyframes ga-stamp { 0% { translate: 0 -18px; scale: 1.15 } 60% { translate: 0 2px; scale: .95 } }
+.ga-l, .ga-r { transition: translate .5s var(--ease-out) } .game:hover .ga-l { translate: 8px 0 } .game:hover .ga-r { translate: -8px 0 }
+.ga-wave { opacity: .9 } .game:hover .ga-wave { animation: ga-wave 1.2s var(--d) ease-out infinite }
+@keyframes ga-wave { 0% { opacity: 0; scale: .7 } 40% { opacity: 1 } 100% { opacity: 0; scale: 1.15 } }
+
+.game-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: center; gap: 16px; margin: 18px 0 4px; padding: clamp(20px, 3.4vw, 36px); border-radius: 22px; background: var(--gbg, var(--surface)); color: var(--gink, var(--fg)); border: 1.5px solid #1b1814 }
+.game-hero h1 { font-size: clamp(32px, 5.4vw, 56px); font-weight: 800; line-height: 1.02 }
+.game-hero p { margin: 8px 0 0; max-width: 50ch; opacity: .82 }
+.game-hero .kicker { display: inline-block; font: 500 12px var(--f-mono); text-transform: uppercase; letter-spacing: .08em; padding: 3px 9px; border-radius: 99px; border: 1.5px solid currentColor; margin-bottom: 10px }
+.game-hero .game-art svg { width: 100%; height: auto; max-height: 220px }
+.game-hero .asearch .as-field { background: #fffaf0; border-color: #1b1814; color: #1b1814 } .game-hero .as-field input { color: #1b1814 } .game-hero .as-logo { color: #1b1814 }
+.game-hero .as-list { color: var(--fg) }
+.noche .game-hero { border-color: color-mix(in srgb, var(--gbg) 60%, black) }
+@media (max-width: 720px) { .game-hero { grid-template-columns: 1fr } .game-hero .game-art { order: -1; max-width: 190px; margin: -6px 0 -10px } }
+
+/* Al pasar el cursor, las cajas y los botones responden (un poco más grandes y se levantan) */
+@media (hover: hover) {
+  .btn, .teaser, .invite summary, .club-card, .twin, .ticket, .early-card, .stamp-card, .how-steps li, .ears li, .risers a, .rv, .aux-opts button, .quiz-opts button, .chip, .nav-link, .ears-nav a, .artist-card, .pcard, .weekly, .linkbtn {
+    transition: translate .25s var(--ease-out), scale .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .2s, border-color .2s, color .2s }
+  .btn:hover, .chip:hover, .ears-nav a:hover { scale: 1.045 }
+  .teaser:hover, .invite summary:hover, .club-card:hover, .twin:hover, .ticket:hover, .early-card:hover, .stamp-card:hover, .artist-card:hover, .pcard:hover { translate: 0 -3px; scale: 1.015 }
+  .how-steps li:hover, .ears li:hover, .risers a:hover, .rv:hover { scale: 1.012; background-color: color-mix(in srgb, var(--accent) 7%, transparent) }
+  .aux-opts button:hover:not(:disabled) { translate: 4px 0 }
+  .nav-link:hover { translate: 0 -1px }
+  .linkbtn:hover { color: var(--accent-text) }
+}
+@media (prefers-reduced-motion: reduce) { .game, .game-art *, .as-list { animation: none !important; transition: none !important } }
+@media (max-width: 640px) {
+  .ears-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px }
+  .ears-nav::-webkit-scrollbar { display: none }
+  .ears-nav a { flex: none; padding: 7px 11px }
+  .games { gap: 10px }
+  .game { grid-template-columns: 84px 1fr; grid-template-rows: auto auto; column-gap: 14px; padding: 12px 14px; align-items: center }
+  .game .game-art { grid-row: 1 / span 2 } .game-art svg { height: 84px }
+  .game-txt b { font-size: 20px } .game-txt small { font-size: 13px }
+  .game-cta { margin-top: 4px; padding: 4px 10px; font-size: 12px }
+  .game-hero { padding: 20px 18px 22px; margin-top: 12px }
+  .game-hero .game-art { position: absolute; top: 14px; right: 14px; width: 92px; margin: 0; order: 0 }
+  .game-hero .gh-txt { padding-top: 4px } .game-hero h1 { padding-right: 96px }
+  .game-hero p { padding-right: 0 }
+  .asearch.big .as-field input, .as-field input { font-size: 16px }
+}

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArtistSearch } from "@/components/ArtistSearch";
+import { GameCards } from "@/components/GameCards";
 import { Icon } from "@/components/Icon";
 import { Suspense } from "react";
 import { ListenSection, ListenSkeleton } from "@/components/ListenSection";
@@ -121,6 +123,12 @@ export default async function Home() {
       </section>
 
 
+
+      <section className="section play-sec">
+        <div className="sec-head"><div><h2>{t.play.homeTitle}</h2><span>{t.play.homeSub}</span></div><Link href="/jugar">{t.play.nav} →</Link></div>
+        <ArtistSearch />
+        <GameCards t={t} only={["aux", "bets", "ears", "passport"]} />
+      </section>
 
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore} →</Link></div>

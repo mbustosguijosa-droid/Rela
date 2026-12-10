@@ -15,7 +15,7 @@ import { BetTicket } from "@/components/BetTicket";
 import { getXp } from "@/lib/xp";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ apostar?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: ar?.name ?? t.artist.label };
 }
 
-export default async function ArtistPage({ params }: Props) {
+export default async function ArtistPage({ params, searchParams }: Props) {
+  const betOpen = !!(await searchParams)?.apostar;
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
   const [ar, releases, related, viewer] = await Promise.all([getArtist(id), getArtistReleases(id), getRelated(id, 12), getViewer()]);
@@ -70,7 +71,7 @@ export default async function ArtistPage({ params }: Props) {
           <Link href={`/quiz/${ar.id}`} className="teaser"><i aria-hidden="true" /><span><b>{t.quiz.invite(ar.name)}</b><small>{t.quiz.inviteSub}</small></span><em>→</em></Link>
           <Link href={viewer.user ? "/pasaporte" : "/entrar?next=/pasaporte"} className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.seenLive(ar.name)}</b><small>{t.clubs.seenLiveSub}</small></span><em>→</em></Link>
           {eligible && !myBet && (
-            <details className="invite"><summary><i aria-hidden="true" /><span className="inv-txt"><b>{t.bets.place}</b><small>{t.bets.inviteLine(ar.name)}</small></span><em>→</em></summary>
+            <details className="invite" id="apostar" open={betOpen}><summary><i aria-hidden="true" /><span className="inv-txt"><b>{t.bets.place}</b><small>{t.bets.inviteLine(ar.name)}</small></span><em>→</em></summary>
               <BetPanel artist={{ id: ar.id, name: ar.name, fans }} loggedIn={!!viewer.user} maxStake={maxStake(xp?.xp ?? 0)} days={BET.days} eligible={eligible} enabled={!!supabaseAdmin()} /></details>
           )}
         </div>

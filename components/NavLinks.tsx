@@ -8,7 +8,8 @@ type Item = { href: string; label: string; badge?: number; icon?: React.ReactNod
 /** Enlaces de navegación que marcan la sección en la que estás. */
 export function NavLinks({ items, className }: { items: Item[]; className: string }) {
   const path = usePathname();
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/perfil" && path.startsWith("/u/")));
+  const games = ["/jugar", "/quiz", "/apuestas", "/apuesta/", "/oidos", "/pasaporte"];
+  const active = (href: string) => (href === "/" ? path === "/" : href === "/jugar" ? games.some((g) => path.startsWith(g)) : path.startsWith(href) || (href === "/perfil" && path.startsWith("/u/")));
   return (
     <>
       {items.map((it) => (
