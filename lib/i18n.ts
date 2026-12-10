@@ -118,13 +118,13 @@ const es = {
     teaser: "Pasaporte de conciertos", teaserSub: "Sella los conciertos a los que vas", cities: (n: number) => `${n} ${n === 1 ? "ciudad" : "ciudades"}`, smallN: (n: number) => `${n} en sala pequeña`,
   },
   quiz: {
-    nav: "Quiz", title: (a: string) => `¿Cuánto sabes de ${a}?`, sub: "8 preguntas sobre sus discos y canciones. Cuanto más rápido aciertes, más puntos.",
+    nav: "Quiz", title: (a: string) => `¿Cuánto sabes de ${a}?`, sub: "8 preguntas sobre sus discos y canciones, algunas escuchando. Sube el volumen: cuanto más rápido aciertes, más puntos.",
     start: "Empezar", again: "Otra partida", next: "Siguiente", q: (i: number, n: number) => `Pregunta ${i} de ${n}`,
     year: (t: string) => `¿En qué año salió «${t}»?`, fromAlbum: (t: string) => `¿De qué disco es «${t}»?`, first: "¿Cuál de estos discos salió antes?", whose: (a: string) => `¿Cuál de estas canciones es de ${a}?`, popular: (a: string) => `¿Cuál es la canción más escuchada de ${a}?`,
     result: (c: number, n: number) => `${c} de ${n} aciertos`, points: (n: string) => `${n} puntos`, best: "Tu mejor partida", saved: "Guardado en la clasificación.", notSaved: "Partida no guardada: falta la clave del servidor.",
     board: "Quién sabe más", boardEmpty: "Nadie ha jugado todavía. Estrena la clasificación.", global: "Los que más saben", globalSub: "Suma de las mejores partidas en cada artista",
     invite: (a: string) => `¿Cuánto sabes de ${a}?`, inviteSub: "Quiz de 8 preguntas", notEnough: "Este artista aún no tiene suficientes discos para un quiz.", login: "Entra para jugar y salir en la clasificación.",
-    correct: "¡Bien!", wrong: "Era otra", share: "Retar a alguien",
+    correct: "¡Bien!", wrong: "Era otra", share: "Retar a alguien", listen: "¿Qué canción está sonando?", replay: "Volver a escuchar",
   },
   clubs: {
     nav: "Clubs", title: "Clubs de escucha", sub: "Grupos pequeños que escuchan un disco a la semana y lo comentan en directo, canal a canal.",
@@ -197,7 +197,7 @@ const es = {
     friendsRated: (a: number, b: number) => `${a} de ${b} lo han puntuado`, noFriendRated: "Ninguna persona que sigues lo ha puntuado todavía.",
   },
   rater: {
-    rateTracks: "Puntúa canción a canción", rateTracksSub: "Toca o arrastra en la barra para poner nota del 1 al 10. Marca tu favorita con la estrella.", tapToRate: "Toca para puntuar", clearScore: "Quitar la nota", curve: "La curva del disco",
+    listen: (t: string) => `Escuchar 30 s de ${t}`, rateTracks: "Puntúa canción a canción", rateTracksSub: "Toca o arrastra en la barra para poner nota del 1 al 10. Marca tu favorita con la estrella.", tapToRate: "Toca para puntuar", clearScore: "Quitar la nota", curve: "La curva del disco",
     rateTrack: "Puntúa la canción", rateTrackSub: "Desliza para poner nota del 1 al 10.",
     lyricsOf: (t: string) => `Letra de ${t} en Genius`, lyrics: "Letra en Genius", favOf: (t: string) => `Marcar ${t} como favorita`, scoreOf: (t: string) => `Nota de ${t}`,
     yourScore: "Tu nota", avgOf: (a: number, b: number) => `Media de ${a} de ${b} canciones:`, rateToAvg: "Puntúa las canciones y calculamos la media.",
@@ -447,13 +447,13 @@ const en: Dict = {
     teaser: "Gig passport", teaserSub: "Stamp the gigs you go to", cities: (n) => `${n} ${n === 1 ? "city" : "cities"}`, smallN: (n) => `${n} in small rooms`,
   },
   quiz: {
-    nav: "Quiz", title: (a) => `How well do you know ${a}?`, sub: "8 questions about their records and songs. The faster you answer right, the more points.",
+    nav: "Quiz", title: (a) => `How well do you know ${a}?`, sub: "8 questions about their records and songs, some by ear. Turn it up: the faster you answer right, the more points.",
     start: "Start", again: "Play again", next: "Next", q: (i, n) => `Question ${i} of ${n}`,
     year: (t) => `What year did “${t}” come out?`, fromAlbum: (t) => `Which record is “${t}” from?`, first: "Which of these records came out first?", whose: (a) => `Which of these songs is by ${a}?`, popular: (a) => `What is ${a}'s most played song?`,
     result: (c, n) => `${c} of ${n} right`, points: (n) => `${n} points`, best: "Your best game", saved: "Saved to the leaderboard.", notSaved: "Game not saved: the server key is missing.",
     board: "Who knows most", boardEmpty: "Nobody has played yet. Open the leaderboard.", global: "Top know-it-alls", globalSub: "Sum of best games for each artist",
     invite: (a) => `How well do you know ${a}?`, inviteSub: "8-question quiz", notEnough: "This artist doesn't have enough records for a quiz yet.", login: "Sign in to play and get on the leaderboard.",
-    correct: "Nice!", wrong: "Not that one", share: "Challenge someone",
+    correct: "Nice!", wrong: "Not that one", share: "Challenge someone", listen: "What song is playing?", replay: "Play again",
   },
   clubs: {
     nav: "Clubs", title: "Listening clubs", sub: "Small groups that listen to one record a week and talk about it live, channel by channel.",
@@ -526,7 +526,7 @@ const en: Dict = {
     friendsRated: (a, b) => `${a} of ${b} have rated it`, noFriendRated: "Nobody you follow has rated it yet.",
   },
   rater: {
-    rateTracks: "Rate it track by track", rateTracksSub: "Tap or drag on the bar to score from 1 to 10. Star your favourite.", tapToRate: "Tap to rate", clearScore: "Remove score", curve: "The album curve",
+    listen: (t) => `Play 30 s of ${t}`, rateTracks: "Rate it track by track", rateTracksSub: "Tap or drag on the bar to score from 1 to 10. Star your favourite.", tapToRate: "Tap to rate", clearScore: "Remove score", curve: "The album curve",
     rateTrack: "Rate the song", rateTrackSub: "Slide to score from 1 to 10.",
     lyricsOf: (t) => `Lyrics of ${t} on Genius`, lyrics: "Lyrics on Genius", favOf: (t) => `Mark ${t} as favourite`, scoreOf: (t) => `Score for ${t}`,
     yourScore: "Your score", avgOf: (a, b) => `Average of ${a} of ${b} songs:`, rateToAvg: "Rate the songs and we'll work out the average.",

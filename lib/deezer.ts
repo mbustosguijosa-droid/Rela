@@ -24,7 +24,7 @@ export type AlbumSummary = {
   artist?: Artist;
 };
 
-export type Track = { id: number; title: string; duration: number; track_position?: number };
+export type Track = { id: number; title: string; duration: number; track_position?: number; preview?: string };
 
 export type Album = AlbumSummary & {
   release_date: string;
@@ -113,7 +113,7 @@ export async function getArtistReleases(id: string | number) {
   return r?.data ?? [];
 }
 
-export type TopTrack = { id: number; title: string; artist: Artist; album: { id: number; title: string; cover_medium: string; cover_big: string } };
+export type TopTrack = { id: number; title: string; preview?: string; artist: Artist; album: { id: number; title: string; cover_medium: string; cover_big: string } };
 
 export async function getRelated(id: string | number, limit = 6) {
   const r = await get<{ data: Artist[] }>(`/artist/${id}/related?limit=${limit}`, 86400);

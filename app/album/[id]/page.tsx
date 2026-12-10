@@ -120,7 +120,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
         <TrackRater
           focus={pista}
           albumId={releaseId}
-          tracks={a.tracks.data.map((x) => ({ id: x.id, title: x.title }))}
+          tracks={a.tracks.data.map((x) => ({ id: x.id, title: x.title, preview: x.preview || null }))}
           links={{ spotify: spotifyUrl(a.artist.name, a.title), deezer: a.link, genius: geniusUrl(a.artist.name, a.title), trackGenius: a.tracks.data.map((x) => geniusUrl(a.artist.name, x.title)) }}
           initial={initial}
           loggedIn={!!user}

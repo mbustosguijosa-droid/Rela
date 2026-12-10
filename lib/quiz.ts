@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { getArtist, getArtistReleases, getRelated, getTopTracks, pool } from "./deezer";
 
-export type QKind = "year" | "fromAlbum" | "first" | "whose" | "popular";
+export type QKind = "year" | "fromAlbum" | "first" | "whose" | "popular" | "listen";
 export type Question = { kind: QKind; arg: string; options: string[]; cover: string | null };
 export const QUIZ_LEN = 8;
 
@@ -20,7 +20,15 @@ export async function buildQuiz(artistId: number) {
   if (albums.length < 3 || tracks.length < 4) return { artist: ar, questions: [], answers: [] };
   const others = (await pool(related.slice(0, 5), 3, (r) => getTopTracks(r.id, 2))).flat().filter((t) => !tracks.some((x) => x.title.toLowerCase() === t.title.toLowerCase()));
 
+  const audible = tracks.filter((t) => t.preview);
   const make: Record<QKind, () => { q: Question; a: number } | null> = {
+    // Suenan 8 segundos: ¿qué canción es?
+    listen: () => {
+      if (audible.length < 4) return null;
+      const tr = pick(audible); const wrong = shuffle(tracks.filter((x) => base(x.title) !== base(tr.title))).slice(0, 3).map((x) => x.title);
+      if (wrong.length < 3) return null;
+      const opts = shuffle([tr.title, ...wrong]); return { q: { kind: "listen", arg: tr.preview!, options: opts, cover: null }, a: opts.indexOf(tr.title) };
+    },
     year: () => {
       const al = pick(albums); const y = Number(al.release_date!.slice(0, 4)); const now = new Date().getFullYear();
       const set = new Set([y]); for (const d of shuffle([-4, -3, -2, -1, 1, 2, 3])) { if (set.size === 4) break; if (y + d <= now && y + d > 1950) set.add(y + d); }
@@ -48,13 +56,13 @@ export async function buildQuiz(artistId: number) {
       const opts = shuffle([right, ...wrong]); return { q: { kind: "popular", arg: ar.name, options: opts, cover: null }, a: opts.indexOf(right) };
     },
   };
-  const plan: QKind[] = shuffle(["year", "year", "fromAlbum", "fromAlbum", "fromAlbum", "first", "whose", "popular", "year", "fromAlbum"]);
+  const plan: QKind[] = shuffle(["listen", "listen", "listen", "year", "year", "fromAlbum", "fromAlbum", "first", "whose", "popular", "year", "fromAlbum"]);
   const questions: Question[] = []; const answers: number[] = []; const seen = new Set<string>();
   for (const k of plan) {
     if (questions.length >= QUIZ_LEN) break;
     for (let tries = 0; tries < 4; tries++) {
       const r = make[k](); if (!r) break;
-      const key = r.q.kind === "first" ? r.q.options.slice().sort().join() : r.q.kind + base(r.q.arg);
+      const key = r.q.kind === "first" ? r.q.options.slice().sort().join() : r.q.kind === "listen" ? "listen" + r.q.options[r.a] : r.q.kind + base(r.q.arg);
       if (seen.has(key) || new Set(r.q.options.map(base)).size < 4) continue;
       seen.add(key); questions.push(r.q); answers.push(r.a); break;
     }

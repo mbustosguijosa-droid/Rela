@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { startQuiz, submitQuiz } from "@/app/actions";
 import type { Question } from "@/lib/quiz";
 import { useT } from "./I18n";
+import { playPreview, stopPreview } from "./Preview";
 
 type Result = { correct: number; total: number; score: number; seconds: number; answers: number[]; saved: boolean; best: number };
 
@@ -30,12 +31,15 @@ export function Quiz({ artist, loggedIn }: { artist: { id: number; name: string 
     if (!r.ok) { setErr(true); return; }
     setQs(r.questions); setToken(r.token); setT0(Date.now()); setNow(Date.now());
   });
+  // En las preguntas de audio, la canción suena sola al aparecer (8 segundos)
+  useEffect(() => { const q = qs?.[i]; if (q?.kind === "listen" && !res) playPreview(q.arg, 8); else stopPreview(); }, [qs, i, res]);
+  useEffect(() => () => stopPreview(), []);
   const choose = (k: number) => {
     const next = [...picks, k]; setPicks(next);
     if (next.length < (qs?.length ?? 0)) { setI(i + 1); return; }
     start(async () => { const r = await submitQuiz(token, next); if (r.ok) { setRes(r); router.refresh(); } else setErr(true); });
   };
-  const text = (q: Question) => q.kind === "year" ? t.quiz.year(q.arg) : q.kind === "fromAlbum" ? t.quiz.fromAlbum(q.arg) : q.kind === "first" ? t.quiz.first : q.kind === "whose" ? t.quiz.whose(q.arg) : t.quiz.popular(q.arg);
+  const text = (q: Question) => q.kind === "listen" ? t.quiz.listen : q.kind === "year" ? t.quiz.year(q.arg) : q.kind === "fromAlbum" ? t.quiz.fromAlbum(q.arg) : q.kind === "first" ? t.quiz.first : q.kind === "whose" ? t.quiz.whose(q.arg) : t.quiz.popular(q.arg);
   const secs = Math.floor((now - t0) / 1000);
 
   if (err) return <div className="quiz-box"><p className="empty">{t.quiz.notEnough}</p></div>;
@@ -63,6 +67,7 @@ export function Quiz({ artist, loggedIn }: { artist: { id: number; name: string 
       <div className="quiz-dots" aria-hidden="true">{qs.map((_, k) => <i key={k} className={k < i ? "done" : k === i ? "on" : ""} />)}</div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {q.cover && <img className="quiz-cover" src={q.cover} alt="" />}
+      {q.kind === "listen" && <button type="button" className="quiz-listen" onClick={() => playPreview(q.arg, 8)} aria-label={t.quiz.replay}><span className="eq-big" aria-hidden="true"><i /><i /><i /><i /><i /></span>{t.quiz.replay}</button>}
       <h2 className="quiz-q">{text(q)}</h2>
       <div className="quiz-opts">{q.options.map((o, k) => <button key={k} type="button" disabled={pending} onClick={() => choose(k)}><span>{"ABCD"[k]}</span>{o}</button>)}</div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PreviewButton } from "./Preview";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { saveRating, setLoop, toggleTop4 } from "@/app/actions";
@@ -14,7 +15,7 @@ const pct = (v: number) => `${((v - 1) / 9) * 100}%`;
 
 type Props = {
   albumId: number;
-  tracks: { id: number; title: string }[];
+  tracks: { id: number; title: string; preview?: string | null }[];
   links: { spotify: string; deezer: string; genius: string; trackGenius: string[] };
   initial: RatingState | null;
   loggedIn: boolean;
@@ -85,7 +86,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
               const v = r.tracks[i];
               return (
                 <li className={`track ${i === focusIdx ? "focus" : ""}`} key={tr.id} id={`pista-${i}`}>
-                  <span className="n">{i + 1}</span>
+                  <PreviewButton src={tr.preview} n={i + 1} label={t.rater.listen(tr.title)} />
                   <span className="tt" title={tr.title}>{tr.title}</span>
                   <a className="icon-btn" href={links.trackGenius[i]} target="_blank" rel="noopener" aria-label={t.rater.lyricsOf(tr.title)} title={t.rater.lyrics}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 11h12M4 16h9" /><path d="M18 14v6m0 0a2 2 0 1 1-2-2" /></svg>

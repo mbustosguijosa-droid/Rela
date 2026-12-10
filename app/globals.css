@@ -1478,3 +1478,19 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .mn { z-index: 200 }
 @media (max-width: 760px) { .top .search { display: none } }
 @media (max-width: 760px) { .logo span.wordmark { display: inline-flex; font-size: 24px } .logo .wordmark .logo-sub { display: none } .top .bar { gap: 8px } .top .bar .accent-pick { margin-left: auto } }
+
+/* ===================== Escuchar 30 s ===================== */
+.pv { position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; border-radius: 50% }
+.pv-n { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; transition: opacity .15s }
+.pv svg { position: absolute; inset: 0; width: 28px; height: 28px; opacity: 0; transition: opacity .15s }
+.pv-track { fill: none; stroke: color-mix(in srgb, var(--fg) 20%, transparent); stroke-width: 2 }
+.pv-ring { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 63; transform: rotate(-90deg); transform-origin: 12px 12px; transition: stroke-dashoffset .25s linear }
+.pv-ic { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round } .pv-ic.fill { fill: currentColor; stroke-width: 1.2 }
+.track:hover .pv svg, .pv.on svg, .pv:focus-visible svg { opacity: 1 }
+.track:hover .pv-n, .pv.on .pv-n, .pv:focus-visible .pv-n { opacity: 0 }
+.pv.on { color: var(--accent-text) }
+@media (hover: none) { .pv svg { opacity: 1 } .pv-n { opacity: 0 } }
+.quiz-listen { display: inline-flex; align-items: center; gap: 12px; align-self: flex-start; padding: 10px 16px; border-radius: 99px; border: 2px solid var(--fg); background: var(--accent); color: var(--accent-ink); font: 700 14px var(--f-body); cursor: pointer; box-shadow: 3px 3px 0 var(--fg) }
+.eq-big { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px }
+.eq-big i { width: 4px; height: 100%; background: currentColor; border-radius: 2px; animation: eq .7s ease-in-out infinite alternate; transform-origin: bottom }
+.eq-big i:nth-child(2) { animation-delay: -.3s } .eq-big i:nth-child(3) { animation-delay: -.5s } .eq-big i:nth-child(4) { animation-delay: -.15s } .eq-big i:nth-child(5) { animation-delay: -.6s }
