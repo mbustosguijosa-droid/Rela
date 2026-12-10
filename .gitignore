@@ -12,3 +12,6 @@ next-env.d.ts
 .impeccable/live/
 .impeccable/config.local.json
 .impeccable/hook.cache.json
+
+# Python (scripts de skills)
+__pycache__/
