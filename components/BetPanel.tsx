@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "./Analytics";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,7 +25,7 @@ export function BetPanel({ artist, loggedIn, maxStake, days, eligible, enabled }
   const go = () => start(async () => {
     setErr(null);
     const r = await placeBet(artist.id, mult, stake);
-    if (r.ok) router.push(`/apuesta/${r.id}?nueva=1`); else setErr(r.error);
+    if (r.ok) { track("bet_placed", { mult, stake }); router.push(`/apuesta/${r.id}?nueva=1`); } else setErr(r.error);
   });
 
   if (!eligible) return <div className="bet-panel off"><b>{t.bets.place}</b><p className="muted">{t.bets.notEligible}</p></div>;

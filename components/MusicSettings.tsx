@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "./Analytics";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "./I18n";
@@ -51,7 +52,7 @@ export function ImportLastfm() {
       <button type="button" className="btn sm" disabled={pending} onClick={() => { setMsg(null); start(async () => {
         const r = await importLastfm();
         setMsg(r.ok ? { ok: true, text: t.music.importDone(r.added, r.found) } : { ok: false, text: r.error });
-        if (r.ok) router.refresh();
+        if (r.ok) { track("lastfm_import", { added: r.added }); router.refresh(); }
       }); }}>{pending ? t.music.importing : t.music.importBtn}</button>
       {msg && <p className={msg.ok ? "notice ok" : "form-error"} role="status">{msg.text}</p>}
     </div>

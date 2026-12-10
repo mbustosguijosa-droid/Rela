@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "./Analytics";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,7 +38,7 @@ export function Quiz({ artist, loggedIn }: { artist: { id: number; name: string 
   const choose = (k: number) => {
     const next = [...picks, k]; setPicks(next);
     if (next.length < (qs?.length ?? 0)) { setI(i + 1); return; }
-    start(async () => { const r = await submitQuiz(token, next); if (r.ok) { setRes(r); router.refresh(); } else setErr(true); });
+    start(async () => { const r = await submitQuiz(token, next); if (r.ok) { track("quiz_done"); setRes(r); router.refresh(); } else setErr(true); });
   };
   const text = (q: Question) => q.kind === "listen" ? t.quiz.listen : q.kind === "year" ? t.quiz.year(q.arg) : q.kind === "fromAlbum" ? t.quiz.fromAlbum(q.arg) : q.kind === "first" ? t.quiz.first : q.kind === "whose" ? t.quiz.whose(q.arg) : t.quiz.popular(q.arg);
   const secs = Math.floor((now - t0) / 1000);
