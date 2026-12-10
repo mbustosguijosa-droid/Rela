@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Puntúa tus discos canción a canción, descubre música de tu nicho y compártela con tu gente.",
     start_url: "/",
     display: "standalone",
-    background_color: "#09070c",
-    theme_color: "#ff6a3d",
+    background_color: "#f2ecdf",
+    theme_color: "#f2ecdf",
     lang: "es",
     icons: [
       { src: "/icon.svg", type: "image/svg+xml", sizes: "any" },

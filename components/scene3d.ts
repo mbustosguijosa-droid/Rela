@@ -389,8 +389,11 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
 
   const scene = new THREE.Scene();
   // El fondo es el papel de la web: lo lejano se funde con la página, como una ilustración sin marco
-  scene.background = new THREE.Color(PAPER);
-  scene.fog = new THREE.FogExp2(PAPER, 0.042);
+  // De noche (estilo «Noche» de la web) el estudio es el mismo, pero con la luz apagada: lo lejano se funde con el negro
+  const night = document.documentElement.classList.contains("noche");
+  const BG = night ? "#15120f" : PAPER;
+  scene.background = new THREE.Color(BG);
+  scene.fog = new THREE.FogExp2(BG, night ? 0.06 : 0.042);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
 
   /* Medidas: la mesa está en y=0, el suelo en y=-1.15, el techo en y=4.6 */
@@ -398,9 +401,11 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
 
   /* Luces (pocas: cuesta poco en móviles) */
   // Cel shading: una luz principal marca las bandas (luz / sombra) y el cielo de papel rellena
-  scene.add(new THREE.HemisphereLight("#fffaf0", "#d8c9ad", 1.55));
-  const key = new THREE.DirectionalLight("#fff8ec", 2.5); key.position.set(-3.5, 6, 4); scene.add(key);
-  const fill = new THREE.DirectionalLight("#fff3e6", 0.55); fill.position.set(4, 2.5, 5); scene.add(fill);
+  scene.add(night ? new THREE.HemisphereLight("#8f8fb8", "#2a2119", 0.9) : new THREE.HemisphereLight("#fffaf0", "#d8c9ad", 1.55));
+  const key = new THREE.DirectionalLight(night ? "#ffd6a6" : "#fff8ec", night ? 1.2 : 2.5); key.position.set(-3.5, 6, 4); scene.add(key);
+  const fill = new THREE.DirectionalLight(night ? "#9fb0ff" : "#fff3e6", night ? 0.35 : 0.55); fill.position.set(4, 2.5, 5); scene.add(fill);
+  // De noche, un flexo cálido encima de la mesa: el foco de luz cae justo donde está el móvil
+  if (night) { const lamp = new THREE.PointLight("#ffc98f", 9, 7, 1.6); lamp.position.set(-0.6, 2.4, 1.2); scene.add(lamp); }
   const spot = { target: new THREE.Object3D() }; // (antes un foco; se mantiene el punto al que miraba)
 
   const glowTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });

@@ -1,3 +1,19 @@
+# Modo noche (después de la segunda noche)
+
+«Noche» ya no es el estudio oscuro antiguo, sino el mismo fanzine de papel en negro: cartulina negra (#15120f) con tinta clara (#f1e8d6). Hay tres opciones: **Auto**, que va por defecto y sigue el modo del móvil u ordenador, **Papel** y **Noche**.
+
+Lo que he aplicado, según las guías de modo oscuro:
+- Ni negro puro ni blanco puro, para que no deslumbre.
+- Los colores de las notas, algo más suaves.
+- Las sombras duras van en tinta clara, porque una sombra negra desaparece sobre fondo negro.
+- Un grano de papel muy suave en el fondo.
+- Las portadas brillan un 7 % menos.
+- El menú lateral ya no es un panel crema a pantalla completa.
+
+La intro 3D también tiene versión de noche: el estudio con la luz apagada y un flexo cálido sobre la mesa. Solo brillan las pantallas y la cabina.
+
+---
+
 # Lo que hice esta noche (segunda noche)
 
 Tres encargos, todos subidos a `main`. Vercel los publica solo.

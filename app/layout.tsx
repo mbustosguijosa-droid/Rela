@@ -20,17 +20,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ color: "#f2ecdf" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f2ecdf" }, { media: "(prefers-color-scheme: dark)", color: "#15120f" }],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [{ lang, t }, jar] = await Promise.all([getT(), cookies()]);
   const raw = decodeURIComponent(jar.get(ACCENT_COOKIE)?.value ?? "");
   const accent = isHex(raw) ? raw : null;
+  const saved = jar.get("theme")?.value;
+  const theme = saved === "noche" || saved === "paper" ? saved : null;
   const accentStyle = accent ? ({ ["--accent" as string]: accent, ["--accent-ink" as string]: inkFor(accent) } as React.CSSProperties) : undefined;
   return (
-    <html lang={lang} suppressHydrationWarning style={accentStyle} className={jar.get("theme")?.value === "noche" ? "noche" : "paper"}>
+    <html lang={lang} suppressHydrationWarning style={accentStyle} className={theme === "noche" ? "paper noche" : "paper"}>
       <head>
+        {/* Sin elección guardada, el estilo sigue al sistema. Va antes de pintar para que no haya destello claro. */}
+        {theme == null && <script dangerouslySetInnerHTML={{ __html: `try{if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("noche")}catch(e){}` }} />}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
