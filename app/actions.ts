@@ -386,34 +386,39 @@ export async function deleteConcert(id: string): Promise<Result> {
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
-/* ---------- Quiz de artistas ---------- */
+/* ---------- AUX Battle (quiz de artistas) ---------- */
 export async function startQuiz(artistId: number) {
   const v = await viewerOrNull();
-  const { buildQuiz, sealAnswers } = await import("@/lib/quiz");
-  const quiz = await buildQuiz(artistId);
-  if (!quiz || quiz.questions.length < 5) return { ok: false as const };
-  const token = sealAnswers({ u: v?.user.id ?? "", a: quiz.answers, ar: quiz.artist.id, name: quiz.artist.name, t: Date.now() });
-  return { ok: true as const, questions: quiz.questions, token };
+  const { startAux } = await import("@/lib/quiz");
+  const r = await startAux(artistId, v?.user.id ?? "");
+  if (!r || !r.ok) return { ok: false as const };
+  return { ok: true as const, total: r.total, round: r.round, token: r.token };
 }
 
-export async function submitQuiz(token: string, picks: number[]) {
-  const { openAnswers, quizScore } = await import("@/lib/quiz");
+export async function answerQuiz(token: string, pick: number) {
+  const { answerAux, better } = await import("@/lib/quiz");
   const { supabaseAdmin } = await import("@/lib/supabase/admin");
-  const d = openAnswers(token);
-  if (!d) return { ok: false as const };
-  const seconds = Math.round((Date.now() - d.t) / 1000);
-  const correct = d.a.reduce((n, a, i) => n + (picks[i] === a ? 1 : 0), 0);
-  const score = quizScore(correct, d.a.length, seconds);
-  let saved = false, best = score;
+  const r = answerAux(token, pick);
+  if (!r) return { ok: false as const };
+  const s = r.state;
   const v = await viewerOrNull(); const admin = supabaseAdmin();
-  // Solo cuenta si quien juega es quien empezó la partida, y en menos de 15 minutos
-  if (v && admin && d.u === v.user.id && seconds < 900) {
-    const { data: prev } = await admin.from("quiz_scores").select("score").eq("user_id", v.user.id).eq("artist_id", d.ar).maybeSingle();
-    if (!prev || prev.score < score) await admin.from("quiz_scores").upsert({ user_id: v.user.id, artist_id: d.ar, artist_name: d.name, score, correct, total: d.a.length, seconds, played_at: new Date().toISOString() });
-    best = Math.max(score, prev?.score ?? 0); saved = true;
-    revalidatePath(`/quiz/${d.ar}`);
+  const mine = !!(v && admin && s.u && s.u === v.user.id);
+  // Cada ronda solo se puede responder una vez (evita repetir la misma ronda con otra opción)
+  if (mine) {
+    const { error } = await admin!.from("aux_answers").insert({ game: s.g, round: r.round });
+    if (error?.code === "23505") return { ok: false as const };
   }
-  return { ok: true as const, correct, total: d.a.length, score, seconds, answers: d.a, saved, best };
+  let saved = false, best: { correct: number; seconds: number; score: number } | null = null;
+  if (r.summary && mine) {
+    const sum = r.summary;
+    const { data: prev } = await admin!.from("quiz_scores").select("score, correct, seconds").eq("user_id", s.u).eq("artist_id", s.ar).maybeSingle();
+    if (better(sum, prev)) {
+      const { error } = await admin!.from("quiz_scores").upsert({ user_id: s.u, artist_id: s.ar, artist_name: s.name, score: sum.score, correct: sum.correct, total: sum.total, seconds: sum.seconds, played_at: new Date().toISOString() });
+      saved = !error; best = { correct: sum.correct, seconds: sum.seconds, score: sum.score };
+    } else { saved = true; best = prev; }
+    revalidatePath(`/quiz/${s.ar}`); revalidatePath("/quiz");
+  }
+  return { ok: true as const, correct: r.ok, answer: r.answer, pts: r.pts, score: r.score, streak: r.streak, cover: r.cover, title: r.title, next: r.next, token: r.token, summary: r.summary, saved, best };
 }
 
 /* ---------- Clubs de escucha ---------- */

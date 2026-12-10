@@ -18,7 +18,7 @@ export default async function QuizPage({ params }: Props) {
   const { id } = await params; if (!/^\d+$/.test(id)) notFound();
   const [ar, { sb, user }, { t, locale }] = await Promise.all([getArtist(id), getViewer(), getT()]);
   if (!ar) notFound();
-  const { data: rows } = sb ? await sb.from("quiz_scores").select("user_id, score, correct, total, seconds").eq("artist_id", ar.id).order("score", { ascending: false }).limit(10) : { data: [] };
+  const { data: rows } = sb ? await sb.from("quiz_scores").select("user_id, score, correct, total, seconds").eq("artist_id", ar.id).order("correct", { ascending: false }).order("seconds", { ascending: true }).order("score", { ascending: false }).limit(10) : { data: [] };
   const { data: people } = sb && rows?.length ? await sb.from("profiles").select("id, handle, name, avatar_url, accent").in("id", rows.map((r) => r.user_id)) : { data: [] };
   const P = new Map((people ?? []).map((p) => [p.id, p]));
   return (
@@ -27,7 +27,7 @@ export default async function QuizPage({ params }: Props) {
       <section className="quiz-head">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={ar.picture_big ?? ar.picture_medium} alt="" />
-        <div><span className="kicker">{t.quiz.nav}</span><h1>{t.quiz.title(ar.name)}</h1></div>
+        <div><span className="kicker">{t.quiz.nav}</span><h1>{ar.name}</h1></div>
       </section>
       <div className="oidos-cols">
         <Quiz artist={{ id: ar.id, name: ar.name }} loggedIn={!!user} />
@@ -38,7 +38,7 @@ export default async function QuizPage({ params }: Props) {
               <ol className="ears">{rows.map((r, i) => { const p = P.get(r.user_id); if (!p) return null; return (
                 <li key={r.user_id} className={i < 3 ? `podium p${i + 1}` : ""}>
                   <span className="ear-pos">{i + 1}</span>
-                  <Link href={`/u/${p.handle}`} className="ear-who"><Avatar p={p} size={34} /><span><b>{p.name || p.handle}</b><small>{t.quiz.result(r.correct, r.total)} · {r.seconds}s</small></span></Link>
+                  <Link href={`/u/${p.handle}`} className="ear-who"><Avatar p={p} size={34} /><span><b>{p.name || p.handle}</b><small>{t.quiz.boardRow(r.correct, r.total, r.seconds)}</small></span></Link>
                   <span className="ear-score"><b>{r.score.toLocaleString(locale)}</b></span>
                 </li>
               ); })}</ol>

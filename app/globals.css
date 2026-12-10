@@ -1744,3 +1744,71 @@ main { overflow-x: clip }
 @keyframes rd-note { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(calc(-1 * var(--a))) scale(.6) } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-54px) rotate(calc(-1 * var(--a))) scale(1.1) } }
 @media (max-width: 560px) { .rate-done { grid-template-columns: 48px minmax(0, 1fr) } .rd-stamp { width: 48px; height: 48px } .rate-done .btn { grid-column: 1 / -1 } }
 @media (prefers-reduced-motion: reduce) { .track output.score.pop, .rate-done, .rd-stamp { animation: none } .rd-notes { display: none } }
+
+/* ===================== AUX Battle ===================== */
+.aux { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 6px; background: var(--surface); border: 1.5px solid var(--fg); align-self: start; position: relative }
+.aux-start { align-items: flex-start; gap: 10px }
+.aux-jack { display: flex; align-items: center; gap: 0; margin-bottom: 4px }
+.aux-jack i { width: 46px; height: 10px; background: linear-gradient(90deg, #b9b2a5, #e9e3d6 40%, #9d968a); border: 1.5px solid var(--fg); border-right: 0; border-radius: 5px 0 0 5px; position: relative }
+.aux-jack i::before { content: ""; position: absolute; left: 14px; top: -1.5px; bottom: -1.5px; width: 2px; background: var(--fg) }
+.aux-jack b { font: 500 13px var(--f-mono); letter-spacing: .12em; padding: 7px 12px; background: var(--fg); color: var(--bg); border-radius: 3px }
+.aux-kicker { margin: 0; font: 800 clamp(24px, 3.4vw, 34px)/1.05 var(--f-display); letter-spacing: -.02em }
+.aux-start .muted { margin: 0; max-width: 46ch }
+.aux-rules { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0 6px }
+.aux-rules li { font: 500 12px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; padding: 4px 9px; border: 1px solid var(--fg); border-radius: 99px }
+.aux-go { height: 52px; padding: 0 30px; font-size: 17px }
+
+.aux-top { display: flex; align-items: baseline; gap: 10px; font: 500 12px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.aux-streak { color: var(--accent-text); animation: aux-pop .35s var(--ease-out, ease) }
+.aux-score { margin-left: auto; font: 800 26px var(--f-display); color: var(--fg); letter-spacing: -.02em; font-variant-numeric: tabular-nums }
+.aux-dots { display: flex; gap: 4px } .aux-dots i { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-2) }
+.aux-dots i.done { background: var(--fg) } .aux-dots i.on { background: var(--accent) }
+
+.aux-disc { position: relative; align-self: center; width: min(230px, 62vw); aspect-ratio: 1; margin: 6px 0 0; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center }
+.aux-disc svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg }
+.aux-ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 3 }
+.aux-ring { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; transition: stroke-dashoffset .1s linear }
+.aux-vinyl { width: 84%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--accent-ink);
+  background: radial-gradient(circle, var(--accent) 0 21%, #141210 21.5% 23%, transparent 23.5%), repeating-radial-gradient(circle, #1a1714 0 2px, #26221d 2px 3px);
+  box-shadow: inset 0 0 0 2px #0d0c0a; animation: aux-spin 2.4s linear infinite }
+.aux-vinyl .eq-big { height: 16px; animation: none }
+.aux-disc.stop .aux-vinyl { animation-play-state: paused }
+.aux-cover { width: 84%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--fg); animation: aux-flip .35s var(--ease-out, ease) }
+.aux-pts { position: absolute; right: 2%; top: 6%; font: 800 28px var(--f-display); color: var(--hi); background: var(--surface); padding: 0 8px; border-radius: 4px; border: 1.5px solid currentColor; rotate: 8deg; animation: aux-pop .4s var(--ease-out, ease) }
+.aux-pts.zero { color: var(--lo) }
+.aux-q { margin: 0; text-align: center; font: 700 clamp(19px, 2.4vw, 24px) var(--f-display); display: flex; flex-direction: column; align-items: center; gap: 4px }
+.is-ok .aux-q { color: var(--hi) } .is-ko .aux-q { color: var(--lo) }
+.aux-replay { font: 500 12px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 4px }
+.aux-replay:hover { color: var(--fg) }
+
+.aux-opts { display: grid; gap: 8px }
+.aux-opts button { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 10px 14px; border-radius: 4px; border: 1.5px solid var(--fg); background: var(--bg); color: var(--fg); font: 600 16px var(--f-body); text-align: left; cursor: pointer; transition: background-color .15s, transform .1s, opacity .2s }
+.aux-opts button span { flex: none; font: 500 13px var(--f-mono); color: var(--muted) }
+.aux-opts button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, var(--bg)) }
+.aux-opts button:active:not(:disabled) { transform: scale(.985) }
+.aux-opts button.right { background: var(--hi); border-color: var(--hi); color: #fff } .aux-opts button.right span { color: inherit }
+.aux-opts button.wrong { background: color-mix(in srgb, var(--lo) 14%, var(--bg)); border-color: var(--lo); text-decoration: line-through; text-decoration-color: var(--lo) }
+.aux-opts button.dim { opacity: .45 }
+.aux-opts button:disabled { cursor: default }
+
+.aux-grade { display: flex; align-items: center; gap: 16px }
+.aux-stamp { flex: none; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; font: 800 52px/1 var(--f-display); color: var(--accent); border: 3px double currentColor; rotate: -10deg; animation: rd-stamp .5s var(--ease-out, ease) both }
+.aux-stamp.g-S { color: #c79a1d } .aux-stamp.g-D { color: var(--muted) }
+.aux-grade b { display: block; font: 800 26px/1.1 var(--f-display) } .aux-grade small { color: var(--muted) }
+.aux-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--fg) }
+.aux-stats div { padding: 10px 0; text-align: center } .aux-stats div + div { border-left: 1px dashed var(--line) }
+.aux-stats dt { font: 800 24px var(--f-display); font-variant-numeric: tabular-nums } .aux-stats dd { margin: 0; font: 500 11px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.aux-recap { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
+.aux-recap li { position: relative; font-size: 11px; line-height: 1.25 }
+.aux-recap img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; display: block }
+.aux-recap li.ko img { filter: grayscale(1); opacity: .5 }
+.aux-recap span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px }
+.aux-recap i { position: absolute; top: 4px; right: 4px; font: 500 10px var(--f-mono); font-style: normal; padding: 1px 4px; border-radius: 3px; background: var(--hi); color: #fff }
+.aux-recap li.ko i { background: var(--lo) }
+.aux-actions { display: flex; gap: 8px; flex-wrap: wrap }
+@media (max-width: 560px) { .aux { padding: 16px } .aux-recap { grid-template-columns: repeat(5, 1fr); gap: 5px } .aux-recap span { display: none } }
+@keyframes aux-spin { to { rotate: 360deg } }
+@keyframes aux-pop { from { scale: .6; opacity: 0 } }
+@keyframes aux-flip { from { transform: rotateY(90deg) } }
+@media (prefers-reduced-motion: reduce) { .aux-vinyl, .aux-cover, .aux-pts, .aux-streak, .aux-stamp { animation: none } }
+.noche .aux-opts button.right { color: #10130e }

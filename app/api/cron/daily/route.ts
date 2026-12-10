@@ -51,5 +51,7 @@ export async function GET(req: NextRequest) {
   }
   // 4) Resumen semanal por correo
   if (new Date().getUTCDay() === 1) out.emails = await weeklyDigest(admin);
+  // 5) Limpieza de rondas de AUX Battle de hace más de un día
+  await admin.from("aux_answers").delete().lt("created_at", new Date(Date.now() - 86400_000).toISOString());
   return NextResponse.json({ ok: true, ...out });
 }
