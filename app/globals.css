@@ -291,9 +291,9 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 /* Grano de papel por encima de la escena: el 3D se lee como impreso, no como pantalla */
 .intro::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: .38; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .09  0 0 0 0 .07  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") }
-.intro-copy, .intro-cta { z-index: 3 }
+.intro-copy, .intro-cta, .intro-ctl { z-index: 3 }
 .intro-3d { position: absolute; inset: 0; animation: desk-in .6s ease-out backwards }
-.intro-3d canvas { display: block; width: 100% !important; height: 100% !important; touch-action: manipulation }
+.intro-3d canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none }
 .intro.nogl .intro-3d { background: radial-gradient(circle at 70% 30%, rgba(255,106,61,.35) 0 22%, transparent 23%), #f2ecdf }
 .intro-online { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--f-body); color: #e8d9ca; padding: 6px 12px; border-radius: 99px; background: rgba(18,12,26,.55); backdrop-filter: blur(8px) }
 .intro-online i { width: 8px; height: 8px; border-radius: 50%; background: #5fd39b; box-shadow: 0 0 0 0 rgba(95,211,155,.6); animation: pulse-g 1.6s ease-out infinite }
@@ -318,31 +318,103 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 .il { display: block; max-width: 100%; font-family: var(--f-display); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; font-size: clamp(28px, 4.6vw, 54px); color: var(--ii);
   opacity: 0; transform: scale(1.3) rotate(-4deg); animation: il-stamp .42s steps(5, end) forwards }
 @keyframes il-stamp { 0% { opacity: 0; transform: scale(1.3) rotate(-4deg) } 1% { opacity: 1 } 60% { transform: scale(.96) rotate(1deg) } 100% { opacity: 1; transform: none } }
-.il1 { animation-delay: .25s }
-.il2 { animation-delay: .6s }
+.il1 { animation-delay: .15s }
+.il2 { animation-delay: .35s }
 .il2 > span { padding: 0 .1em; background: linear-gradient(transparent 58%, rgba(255,106,61,.62) 58% 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone }
-.il3 { animation-delay: .95s; font-family: var(--f-mono); font-weight: 700; font-size: clamp(12px, 1.2vw, 14px); letter-spacing: .06em; text-transform: uppercase; color: #6b6255; margin-top: 14px }
-.intro-cta { position: absolute; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 12px; transition: opacity .35s ease; opacity: 0; animation: fade-in .6s ease 1.3s forwards }
+.il3 { animation-delay: .55s; font-family: var(--f-mono); font-weight: 700; font-size: clamp(12px, 1.2vw, 14px); letter-spacing: .06em; text-transform: uppercase; color: #6b6255; margin-top: 14px }
+.intro-cta { position: absolute; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; padding: 0 16px; pointer-events: none;
+  opacity: 0; animation: fade-in .45s ease .9s forwards; transition: opacity .3s ease }
 .intro.go .intro-copy { opacity: 0; transform: translateY(-24px) }
-.intro.go .intro-cta { opacity: 0 !important; animation: none }
-.intro-enter { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 24px 0 18px; border-radius: 99px; border: 2px solid var(--ii); background: #fbf7ee; color: var(--ii); font: 700 16px var(--f-body); cursor: pointer;
-  box-shadow: 4px 4px 0 var(--ii); transition: transform .12s cubic-bezier(.2,.8,.2,1), box-shadow .12s cubic-bezier(.2,.8,.2,1), background-color .2s }
-.intro-enter:hover { background: var(--ic); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ii) }
-.intro-enter:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ii) }
-.intro-enter .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--ic); border: 2px solid var(--ii); box-shadow: 0 0 0 0 rgba(255,106,61,.6); animation: pulse 1.6s ease-out infinite }
-.intro-enter:hover .pulse { background: var(--ii) }
-.intro-skip { border: 0; background: none; color: #6b6255; font: 700 12px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.intro.go .intro-cta, .intro.go .intro-ctl { opacity: 0 !important; animation: none; pointer-events: none }
+.intro.leaving { animation: fade-out .32s ease forwards; pointer-events: none }
+.intro:focus { outline: none }
+/* Mesa de mezclas: un fader de verdad (se arrastra desde donde está) y un vúmetro */
+.intro-mixer { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 10px 20px 10px 10px; border: 2px solid var(--ii); border-radius: 18px;
+  background: #fbf7ee; box-shadow: 4px 4px 0 var(--ii); transition: background-color .2s ease }
+.intro-mixer.hot { background: var(--ic) }
+.fader { position: relative; flex: none; width: 42px; height: 108px; border: 2px solid var(--ii); border-radius: 11px; background-color: #efe6d4; cursor: grab; touch-action: none; outline: none;
+  background-image: repeating-linear-gradient(to top, rgba(27,24,20,.3) 0 1px, transparent 1px 10px), repeating-linear-gradient(to top, rgba(27,24,20,.3) 0 1px, transparent 1px 10px);
+  background-size: 7px calc(100% - 20px); background-position: 4px 10px, calc(100% - 4px) 10px; background-repeat: no-repeat }
+.fader:active { cursor: grabbing }
+.fader:focus-visible { box-shadow: 0 0 0 3px var(--ic) }
+.fader-slot { position: absolute; left: 50%; top: 10px; bottom: 10px; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--ii); overflow: hidden }
+.fader-fill { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--lv, 0) * 100%); background: var(--ic) }
+.fader-cap { position: absolute; left: 5px; right: 5px; height: 20px; bottom: calc(1px + var(--lv, 0) * (100% - 22px)); border: 2px solid var(--ii); border-radius: 5px; background: var(--ic); box-shadow: 0 2px 0 var(--ii) }
+.fader-cap::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--ii) }
+.intro-mixer.hot .fader-cap { background: #fbf7ee }
+/* Mientras no se toca, el fader "pide" que lo subas (igual que los de la mesa) */
+.fader.nudge .fader-cap { animation: cap-nudge 2.6s cubic-bezier(.3,.7,.3,1) 1.3s infinite }
+@keyframes cap-nudge { 0%, 52%, 100% { transform: none } 62% { transform: translateY(-16px) } 76% { transform: translateY(-3px) } }
+.mixer-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; text-align: left }
+.mixer-vu { display: inline-flex; align-items: center; gap: 3px; font: 700 10px var(--f-mono); letter-spacing: .1em; color: #6b6255 }
+.mixer-vu i { width: 7px; height: 10px; border-radius: 2px; background: rgba(27,24,20,.13) }
+.mixer-vu i:first-of-type { margin-left: 5px }
+.mixer-vu i.on { background: #2f9e6b }
+.mixer-vu i.on:nth-of-type(n+7) { background: #e9b63b }
+.mixer-vu i.on:nth-of-type(n+9) { background: #1b1814 }
+.mixer-copy b { font: 800 clamp(21px, 2.3vw, 27px)/1.02 var(--f-display); letter-spacing: -.025em; color: var(--ii) }
+.mixer-copy small { font: 600 12.5px/1.35 var(--f-body); color: #6b6255; max-width: 31ch }
+.intro-mixer.hot .mixer-copy small, .intro-mixer.hot .mixer-vu { color: var(--ii) }
+/* Saltar y sonido: visibles desde el primer momento */
+.intro-ctl { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; display: flex; gap: 8px; transition: opacity .25s ease }
+.intro-ctl button { height: 36px; border: 2px solid var(--ii); border-radius: 99px; background: #fbf7ee; color: var(--ii); cursor: pointer; box-shadow: 2px 2px 0 var(--ii);
+  transition: transform .12s cubic-bezier(.2,.8,.2,1), box-shadow .12s cubic-bezier(.2,.8,.2,1), background-color .2s }
+.intro-ctl button:hover { background: var(--ic) }
+.intro-ctl button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ii) }
+.intro-ctl button:focus-visible { outline: 3px solid var(--ic); outline-offset: 2px }
+.intro-mute { width: 36px; padding: 0; display: grid; place-items: center }
+.intro-mute[aria-pressed="true"] { color: #6b6255 }
+.intro-skip { padding: 0 15px; font: 700 11px var(--f-mono); text-transform: uppercase; letter-spacing: .08em }
+@media (max-width: 899px), (max-aspect-ratio: 5/4) {
+  .intro-copy { padding-top: max(60px, calc(env(safe-area-inset-top, 0px) + 48px)) }
+  /* En el móvil, la tarjeta más compacta para no tapar el teléfono */
+  .intro-mixer { gap: 12px; padding: 8px 16px 8px 8px; border-radius: 16px }
+  .fader { width: 38px; height: 82px }
+  .mixer-copy { gap: 3px }
+  .mixer-copy b { font-size: 20px }
+  .mixer-copy small { font-size: 12px }
+}
+@media (max-width: 380px) {
+  .intro-mixer { gap: 10px; padding-right: 12px }
+}
+/* Versión de un segundo (visitas siguientes): un sello y la hoja se despega desde la esquina */
+.intro-short .intro { background: transparent !important }
+.intro-short .intro::after { display: none }
+.intro-sting { position: absolute; inset: 0 }
+.sting-sheet { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ip); animation: sting-peel .56s linear .42s both }
+.sting-mark { display: inline-flex; align-items: center; gap: 12px; color: var(--ii); animation: il-stamp .36s steps(5, end) .02s both }
+.sting-mark b { font: 800 66px/1 var(--f-display); letter-spacing: -.05em }
+.sting-flap { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(-8px -8px 12px rgba(27,24,20,.25)) }
+.sting-flap span { position: absolute; inset: 0; background: linear-gradient(135deg, #ddd2bd, #fbf7ee 55%, #efe6d4); clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%);
+  animation: sting-flap .56s linear .42s both }
+/* La línea del pliegue barre en diagonal; dos tramos con la misma velocidad en el centro (sin tirones) */
+@keyframes sting-peel {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 100% 100%, 0 100%); animation-timing-function: cubic-bezier(.4, 0, .8, .6) }
+  50% { clip-path: polygon(0 0, 100% 0, 100% 0, 0 100%, 0 100%); animation-timing-function: cubic-bezier(.2, .4, .6, 1) }
+  100% { clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0) }
+}
+@keyframes sting-flap {
+  0% { clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%); animation-timing-function: cubic-bezier(.4, 0, .8, .6) }
+  50% { clip-path: polygon(100% 0, 100% 0, 0 0, 0 100%, 0 100%); animation-timing-function: cubic-bezier(.2, .4, .6, 1) }
+  100% { clip-path: polygon(0 0, 0 -100%, -100% -100%, -100% 0, 0 0) }
+}
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
   .intro-copy { left: auto; width: min(560px, 46vw); align-items: flex-end; text-align: right; padding: 40px 48px 90px 20px; background: radial-gradient(120% 100% at 100% 0%, rgba(242,236,223,.92), rgba(242,236,223,.5) 60%, transparent 80%) }
-  .intro-cta { left: auto; right: 48px; bottom: auto; top: 270px; align-items: flex-end }
+  .intro-cta { left: auto; right: 48px; bottom: auto; top: 262px; padding: 0; justify-content: flex-end }
+  .intro-ctl { top: auto; bottom: 24px; right: 24px }
 }
 /* Intro de noche: el mismo estudio de papel con la luz apagada; solo brillan las pantallas */
 .noche.show-intro .intro { background: #15120f; color: #f1e8d6; color-scheme: dark; --ip: #15120f; --ii: #f1e8d6 }
 .noche .intro::after { filter: invert(1); mix-blend-mode: screen; opacity: .16 }
 .noche .intro-copy { background: linear-gradient(to bottom, rgba(21,18,15,.94), rgba(21,18,15,.6) 65%, transparent) }
-.noche .il3, .noche .intro-skip { color: #a99e8e }
-.noche .intro-enter { background: #1e1a16 }
-.noche .intro-enter:hover { color: #15120f; --ii: #15120f; border-color: #f1e8d6; box-shadow: 5px 5px 0 #f1e8d6 }
+.noche .il3, .noche .mixer-copy small, .noche .mixer-vu, .noche .intro-mute[aria-pressed="true"] { color: #a99e8e }
+.noche .intro-mixer, .noche .intro-ctl button { background: #1e1a16 }
+.noche .intro-mixer.hot, .noche .intro-ctl button:hover { background: var(--ic); color: #15120f; --ii: #15120f }
+.noche .intro-mixer.hot { border-color: #15120f; box-shadow: 4px 4px 0 #f1e8d6 }
+.noche .fader { background-color: #2a241e; background-image: repeating-linear-gradient(to top, rgba(241,232,214,.3) 0 1px, transparent 1px 10px), repeating-linear-gradient(to top, rgba(241,232,214,.3) 0 1px, transparent 1px 10px) }
+.noche .mixer-vu i { background: rgba(241,232,214,.14) }
+.noche .mixer-vu i.on:nth-of-type(n+9) { background: var(--ic) }
+.noche .sting-flap span { background: linear-gradient(135deg, #0d0b09, #2a241e 55%, #1e1a16) }
 .noche .intro.nogl .intro-3d { background: radial-gradient(circle at 70% 30%, rgba(255,106,61,.3) 0 22%, transparent 23%), #15120f }
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
   .noche .intro-copy { background: radial-gradient(120% 100% at 100% 0%, rgba(21,18,15,.92), rgba(21,18,15,.5) 60%, transparent 80%) }
@@ -356,7 +428,9 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 @keyframes pulse { to { box-shadow: 0 0 0 12px transparent } }
 @keyframes intro-fade { to { opacity: 0; visibility: hidden } }
 @media (prefers-reduced-motion: reduce) {
-  .intro-desk, .il, .intro-cta, .intro .tapring, .intro .eqb rect, .intro-enter .pulse { animation: none !important; opacity: 1; filter: none; transform: none }
+  .intro-desk, .il, .intro-cta, .intro .tapring, .intro .eqb rect, .fader-cap, .sting-mark { animation: none !important; opacity: 1; filter: none; transform: none }
+  .sting-sheet, .sting-flap span { animation: none }
+  .intro-sting { animation: fade-out .3s ease .1s both }
   .intro-desk { transition: none } .intro.go .intro-desk { transform: none }
 }
 

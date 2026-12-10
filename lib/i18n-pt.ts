@@ -155,7 +155,7 @@ export const pt: DeepPartial<Dict> = {
     text: (title, artist, score) => `Minha nota para ${title} de ${artist}: ${score}/10. Concorda?`,
     noScore: "Avalie o disco antes de compartilhar.",
   },
-  intro: { l1: "Descubra música.", l2: "Avalie faixa por faixa.", l3: "Conheça gente com o mesmo ouvido.", skip: "Pular intro", hint: "Toque no celular para entrar", hintMouse: "Clique no celular para entrar", enter: "Entrar", you: "Você", explore: "Explorar", nobody: "Ninguém mais online agora", top4: "Seu top 4", noFriends: "Você não segue ninguém · Buscar amigos", profile: "Perfil" },
+  intro: { l1: "Descubra música.", l2: "Avalie faixa por faixa.", l3: "Conheça gente com o mesmo ouvido.", skip: "Pular intro", hint: "Toque no celular para entrar", hintMouse: "Clique no celular para entrar", enter: "Entrar", you: "Você", explore: "Explorar", nobody: "Ninguém mais online agora", top4: "Seu top 4", noFriends: "Você não segue ninguém · Buscar amigos", profile: "Perfil", fader: "Aumente o volume", faderMore: "Mais um pouco…", faderGo: "Solte para entrar!", faderHint: "Deslize para cima · ou toque no celular", faderHintMouse: "Arraste para cima ou use a roda do mouse · ou clique no celular", volume: "Volume", soundOn: "Ativar o som", soundOff: "Silenciar", wallMine: "Suas últimas notas", wallTrend: "Em alta hoje", nowPlaying: "Tocando" },
   music: {
     title: "Sua música", settings: "Conectar música", connectSpotify: "Conectar Spotify", disconnect: "Desconectar",
     nowPlaying: "Tocando agora", lastPlayed: "Última que tocou", recent: "Suas últimas escutas", recentSub: "Toque em uma e avalie na hora",

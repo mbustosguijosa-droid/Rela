@@ -63,7 +63,7 @@ export default async function Home() {
   // Semillas para "Hoy en De culto": lo que sigues y escuchas; si no hay, la escena de Rela
   const cultSeeds = recSources.length >= 3 ? recSources.map((r) => r.artist_id) : [...recSources.map((r) => r.artist_id), ...SEED_ARTISTS];
   // Abanico del inicio: tus favoritos + lo nuevo de tu nicho (o lo recién salido si no has entrado)
-  const [favRows, drops, feedParts, { data: friendRows }] = await Promise.all([
+  const [favRows, drops, feedParts, { data: friendRows }, myLast] = await Promise.all([
     sb && profile?.favorites?.length ? releasesByIds(sb, profile.favorites.map(Number)) : Promise.resolve(new Map()),
     recSources.length ? getNicheDrops(recSources, 4) : Promise.resolve([]),
     sb && activity.length ? Promise.all([
@@ -72,6 +72,8 @@ export default async function Home() {
     ]) : Promise.resolve(null),
     // Para la pantalla del móvil de la entrada: tus amigos
     sb && following.length ? sb.from("profiles").select("id, handle, name, avatar_url, accent").in("id", following.slice(0, 8)) : Promise.resolve({ data: null }),
+    // Para los pósters del estudio de la entrada: lo último que has puntuado
+    sb && user ? sb.from("ratings").select("releases(id, title, cover_url)").eq("user_id", user.id).not("overall", "is", null).order("updated_at", { ascending: false }).limit(6).then((r) => r.data ?? []) : Promise.resolve([]),
   ]);
   let feed: { key: string; rel: { id: number; title: string; cover_url: string | null }; who: { handle: string; name: string; avatar_url: string | null; accent: string }; overall: number | null; liked: boolean }[] = [];
   if (feedParts) {
@@ -86,12 +88,17 @@ export default async function Home() {
   fanItems = fanItems.slice(0, 7);
   const introFriends = (friendRows ?? []).map((f: { id: string; handle: string; name: string; avatar_url: string | null; accent: string }) => ({ id: f.id, handle: f.handle, name: f.name || f.handle, avatar_url: f.avatar_url, accent: f.accent }));
   const introTop4 = favItems.map((f) => ({ id: f.id, cover: f.cover, title: f.title }));
+  // Pósters de la entrada: tus últimas notas; sin cuenta (o sin notas), lo que más suena hoy
+  type WallRel = { id: number; title: string; cover_url: string | null };
+  const mine = (myLast as { releases: WallRel | WallRel[] | null }[]).map((r) => (Array.isArray(r.releases) ? r.releases[0] : r.releases))
+    .filter((r): r is WallRel => !!r?.cover_url).slice(0, 3).map((r) => ({ id: r.id, cover: r.cover_url!, title: r.title }));
+  const introWall = mine.length ? mine : chart.slice(0, 3).map((a) => ({ id: a.id, cover: a.cover_big ?? a.cover_medium, title: a.title }));
   const meLite = user && profile ? { id: user.id, name: profile.name, handle: profile.handle, avatar_url: profile.avatar_url, accent: profile.accent } : null;
   const viewer = user && profile ? { id: user.id, name: profile.name, handle: profile.handle, avatar_url: profile.avatar_url, accent: profile.accent } : null;
 
   return (
     <div className="wrap">
-      <Intro me={meLite} friends={introFriends} top4={introTop4} />
+      <Intro me={meLite} friends={introFriends} top4={introTop4} wall={introWall} wallMine={mine.length > 0} />
       <section className="hero">
         <PaintStain seed={new Date().getDate()} />
         <div className="hero-copy">

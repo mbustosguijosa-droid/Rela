@@ -155,7 +155,7 @@ export const it: DeepPartial<Dict> = {
     text: (title, artist, score) => `Il mio voto per ${title} di ${artist}: ${score}/10. Sei d'accordo?`,
     noScore: "Vota il disco prima di condividerlo.",
   },
-  intro: { l1: "Scopri musica.", l2: "Votala brano per brano.", l3: "Conosci chi ha il tuo stesso orecchio.", skip: "Salta intro", hint: "Tocca il telefono per entrare", hintMouse: "Clicca sul telefono per entrare", enter: "Entra", you: "Tu", explore: "Esplora", nobody: "Nessun altro online ora", top4: "La tua top 4", noFriends: "Non segui nessuno · Trova amici", profile: "Profilo" },
+  intro: { l1: "Scopri musica.", l2: "Votala brano per brano.", l3: "Conosci chi ha il tuo stesso orecchio.", skip: "Salta intro", hint: "Tocca il telefono per entrare", hintMouse: "Clicca sul telefono per entrare", enter: "Entra", you: "Tu", explore: "Esplora", nobody: "Nessun altro online ora", top4: "La tua top 4", noFriends: "Non segui nessuno · Trova amici", profile: "Profilo", fader: "Alza il volume", faderMore: "Ancora un po'…", faderGo: "Lascia per entrare!", faderHint: "Scorri verso l'alto · o tocca il telefono", faderHintMouse: "Trascina verso l'alto o usa la rotellina · o clicca sul telefono", volume: "Volume", soundOn: "Attiva l'audio", soundOff: "Disattiva l'audio", wallMine: "I tuoi ultimi voti", wallTrend: "Di tendenza oggi", nowPlaying: "In riproduzione" },
   music: {
     title: "La tua musica", settings: "Collega musica", connectSpotify: "Collega Spotify", disconnect: "Scollega",
     nowPlaying: "In riproduzione", lastPlayed: "Ultimo ascolto", recent: "I tuoi ultimi ascolti", recentSub: "Toccane uno e votalo subito",

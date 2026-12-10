@@ -24,11 +24,24 @@ export type ScreenInfo = {
   top4: Album[];
   online: Person[]; // otras personas conectadas (sin ti)
   onlineCount: number;
+  /** Portadas pegadas en el estudio: lo último que has puntuado o, sin cuenta, lo más escuchado hoy. */
+  wall: Album[];
   labels: {
     online: string; onlineNow: string; you: string; google: string; email: string; enter: string;
     messages: string; friends: string; explore: string; nobody: string; top4: string; noFriends: string; profile: string; hi: string;
+    wall: string; nowPlaying: string;
   };
   bg: string;
+};
+export type SceneOptions = {
+  /** Versión ligera para equipos modestos: sin modelos pesados, menos resolución, sin paralaje. */
+  lite: boolean;
+  /** El fader (0 a 1) cambió con un gesto sobre la escena; `final` al soltar. */
+  onLevel: (level: number, final: boolean) => void;
+  /** Momentos que suenan: cada objeto que se despliega, el flexo y la hoja al despegarse. */
+  cue: (kind: "pop" | "lamp" | "peel") => void;
+  /** La escena va lenta incluso en ligero: mejor pasar a la versión corta. */
+  tooSlow?: () => void;
 };
 
 const ACC = "#ff6a3d"; // coral de Rela
@@ -376,12 +389,49 @@ async function drawScreen(g: CanvasRenderingContext2D, info: ScreenInfo): Promis
 }
 
 
+/* ---------- Lo personal: carteles pegados y lo que suena en el ordenador ---------- */
+/** Cartel pegado con cinta: la portada sobre papel, con borde de tinta, sombra dura y el título debajo. */
+async function posterCanvas(a: Album) {
+  const img = await loadImg(a.cover); if (!img) return null;
+  const c = document.createElement("canvas"); c.width = 320; c.height = 384;
+  const g = c.getContext("2d")!;
+  g.fillStyle = INK; g.fillRect(12, 14, 304, 366);
+  g.fillStyle = PAPER2; g.fillRect(2, 2, 304, 366);
+  g.strokeStyle = INK; g.lineWidth = 5; g.strokeRect(2, 2, 304, 366);
+  g.drawImage(img, 20, 22, 268, 268); g.lineWidth = 3; g.strokeRect(20, 22, 268, 268);
+  g.fillStyle = INK; g.font = "700 25px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(fitText(g, a.title, 268), 154, 334);
+  g.save(); g.translate(154, 10); g.rotate(-0.07); g.fillStyle = "rgba(255,210,63,.82)"; g.fillRect(-58, -12, 116, 28); g.restore();
+  return c;
+}
+/** Tira de papel con el rótulo de la pared ("Tus últimas notas" / "Hoy en tendencia"). */
+const labelCanvas = (text: string) => {
+  const c = document.createElement("canvas"); c.width = 900; c.height = 120;
+  const g = c.getContext("2d")!;
+  g.fillStyle = INK; g.fillRect(14, 16, 880, 100);
+  g.fillStyle = PAPER2; g.fillRect(4, 4, 880, 100); g.strokeStyle = INK; g.lineWidth = 6; g.strokeRect(4, 4, 880, 100);
+  g.fillStyle = INK; g.font = "500 48px 'DM Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(fitText(g, text.toUpperCase(), 820).split("").join(String.fromCharCode(8202)), 444, 58);
+  return c;
+};
+/** En el programa de música del ordenador: la portada que "suena" ahora, en la columna de la izquierda. */
+async function paintNowPlaying(tex: THREE.CanvasTexture, a: Album | undefined, label: string) {
+  if (!a) return;
+  const img = await loadImg(a.cover); if (!img) return;
+  const c = tex.image as HTMLCanvasElement, g = c.getContext("2d")!;
+  g.fillStyle = PAPER; g.fillRect(0, 42, 170, 250);
+  g.drawImage(img, 14, 56, 142, 142); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(14, 56, 142, 142);
+  g.fillStyle = ACC; g.font = "500 15px 'DM Mono', monospace"; g.textAlign = "left"; g.fillText(`● ${label.toUpperCase()}`, 14, 224);
+  g.fillStyle = INK; g.font = "700 18px Figtree, sans-serif"; g.fillText(fitText(g, a.title, 146), 14, 250);
+  tex.needsUpdate = true;
+}
+
 /* ---------- Escena ---------- */
-export function createScene(container: HTMLElement, initial: ScreenInfo, onAction: (a: ScreenAction) => void) {
+export function createScene(container: HTMLElement, initial: ScreenInfo, onAction: (a: ScreenAction) => void, opts: SceneOptions) {
   let info = initial;
-  const maxDpr = Math.min(window.devicePixelRatio || 1, 2);
-  let dpr = Math.min(maxDpr, 1.5);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  let lite = opts.lite;
+  const maxDpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2);
+  let dpr = Math.min(maxDpr, lite ? 1 : 1.5);
+  const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping; // colores de tinta exactos, como en la web
@@ -404,8 +454,10 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   scene.add(night ? new THREE.HemisphereLight("#8f8fb8", "#2a2119", 0.9) : new THREE.HemisphereLight("#fffaf0", "#d8c9ad", 1.55));
   const key = new THREE.DirectionalLight(night ? "#ffd6a6" : "#fff8ec", night ? 1.2 : 2.5); key.position.set(-3.5, 6, 4); scene.add(key);
   const fill = new THREE.DirectionalLight(night ? "#9fb0ff" : "#fff3e6", night ? 0.35 : 0.55); fill.position.set(4, 2.5, 5); scene.add(fill);
-  // De noche, un flexo cálido encima de la mesa: el foco de luz cae justo donde está el móvil
-  if (night) { const lamp = new THREE.PointLight("#ffc98f", 9, 7, 1.6); lamp.position.set(-0.6, 2.4, 1.2); scene.add(lamp); }
+  // Flexo sobre la mesa (a la izquierda del móvil): de noche es la luz que da calor a la escena
+  const SHADE = new THREE.Vector3(-0.92, 1.92, 0.3), LIT = new THREE.Vector3(-0.45, 0, 1.15);
+  const lampLight = night ? new THREE.PointLight("#ffc98f", 0, 7, 1.6) : null;
+  if (lampLight) { lampLight.position.copy(SHADE).lerp(LIT, 0.15); scene.add(lampLight); }
   const spot = { target: new THREE.Object3D() }; // (antes un foco; se mantiene el punto al que miraba)
 
   const glowTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
@@ -518,13 +570,33 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     for (let k = 0; k < 14; k++) { const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.38), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.72 + rnd() * 0.25, 0.4, 0.12 + rnd() * 0.18), roughness: 0.7 })); sleeve.position.set(-1.1 + k * 0.16 + rnd() * 0.03, r * 0.55 + 0.23, 0); sleeve.rotation.z = (rnd() - 0.5) * 0.12; shelf.add(sleeve); }
   }
   shelf.position.set(-0.6, FLOOR + 0.6, BACK + 0.25); scene.add(shelf);
+  // Versión ligera: lo del fondo (que casi no se ve con la niebla) no se dibuja
+  if (lite) [sofa, guitar, shelf, lampPole, shade].forEach((o) => { o.visible = false; o.userData.gone = true; });
 
-  /* Polvo flotando en la luz */
-  const dustN = 260, dustPos = new Float32Array(dustN * 3);
-  for (let i = 0; i < dustN; i++) { dustPos[i * 3] = (rnd() - 0.5) * 12; dustPos[i * 3 + 1] = FLOOR + rnd() * 5.5; dustPos[i * 3 + 2] = -1 - rnd() * 11; }
-  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: glowTex, color: "#d8c2ff", size: 0.05, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  dust.visible = false; scene.add(dust);
+  /* Pared de carteles en la tarima de la cabina: tus últimas notas o, sin cuenta, lo más escuchado hoy */
+  const wallGroup = new THREE.Group(); wallGroup.position.set(BX - 0.75, -0.5, BZ + 0.32); wallGroup.scale.setScalar(0.0001); scene.add(wallGroup);
+  let wallKey = "", wallAt = 0;
+  const clearWall = () => wallGroup.children.slice().forEach((o) => { wallGroup.remove(o); const m = o as THREE.Mesh; m.geometry.dispose(); const mat = m.material as THREE.MeshBasicMaterial; mat.map?.dispose(); mat.dispose(); });
+  const buildWall = async (list: Album[], label: string) => {
+    const key = list.slice(0, 3).map((a) => a.id).join(",") + "|" + label;
+    if (key === wallKey) return; wallKey = key;
+    const canv = (await Promise.all(list.slice(0, 3).map(posterCanvas))).filter(Boolean) as HTMLCanvasElement[];
+    if (key !== wallKey || !alive) return;
+    clearWall();
+    if (!canv.length) return;
+    const W = 0.72, H = W * 384 / 320, aniso = renderer.capabilities.getMaxAnisotropy();
+    canv.forEach((c, i) => {
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, toneMapped: false }));
+      m.position.set(-0.95 + i * 0.95, -0.05 + (i % 2) * 0.04, i * 0.003); m.rotation.z = [0.05, -0.035, 0.03][i];
+      m.userData.outlineParameters = { visible: false }; wallGroup.add(m);
+    });
+    const lt = new THREE.CanvasTexture(labelCanvas(label)); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = aniso;
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3 * 120 / 900), new THREE.MeshBasicMaterial({ map: lt, transparent: true, alphaTest: 0.02, toneMapped: false }));
+    lab.position.set(0, 0.58, 0.01); lab.rotation.z = -0.012; lab.userData.outlineParameters = { visible: false }; wallGroup.add(lab);
+    // Se "estampa" en la pared cuando termina de desplegarse el estudio (o en cuanto llega, si ya terminó)
+    wallAt = Math.max(performance.now(), t0 + 1100);
+  };
 
   /* ===== Mesa de producción ===== */
   const desk = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 3.6), new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.42, metalness: 0.08 }));
@@ -538,7 +610,8 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   mixBody.position.y = 0.06; mixer.add(mixBody);
   const ch = 16, knobGeo = new THREE.CylinderGeometry(0.03, 0.035, 0.045, 12), faderGeo = new THREE.BoxGeometry(0.06, 0.035, 0.1);
   const knobs = new THREE.InstancedMesh(knobGeo, new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.2 }), ch * 3);
-  const faders = new THREE.InstancedMesh(faderGeo, new THREE.MeshStandardMaterial({ color: "#d9d6dd", roughness: 0.3, metalness: 0.6 }), ch);
+  // Los faders van en coral: son lo que se toca para entrar (el mismo color que el fader de la interfaz)
+  const faders = new THREE.InstancedMesh(faderGeo, new THREE.MeshStandardMaterial({ color: ACC, roughness: 0.4, metalness: 0.1 }), ch);
   const meters = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 1, 0.012), new THREE.MeshBasicMaterial({ toneMapped: false }), ch);
   const m4 = new THREE.Matrix4(), colorsK = [RISO.lilac, RISO.pink, RISO.teal].map((c) => new THREE.Color(c));
   const chX = (i: number) => -1.35 + i * (2.7 / (ch - 1));
@@ -554,6 +627,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   // Pantalla del ordenador con la canción produciéndose
   const daw = new THREE.Group();
   const dawScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.07), new THREE.MeshBasicMaterial({ map: dawTex(), toneMapped: false }));
+  const dawTexes: THREE.CanvasTexture[] = [(dawScreen.material as THREE.MeshBasicMaterial).map as THREE.CanvasTexture];
   daw.add(dawScreen);
   const bezel = new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.17, 0.06, 2, 0.02), frameMat); bezel.position.z = -0.035; daw.add(bezel);
   const dstand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.55, 0.06), frameMat); dstand.position.set(0, -0.78, -0.07); daw.add(dstand);
@@ -650,6 +724,57 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   };
   const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 16), rubber); plug.rotation.x = Math.PI / 2 - 0.35; plug.position.set(0, 0.07, bottomZ + 0.12); scene.add(plug);
 
+  /* ===== Flexo: se enciende al terminar de desplegarse y el polvo flota en su luz ===== */
+  const flexo = new THREE.Group(); scene.add(flexo);
+  const lampMat = new THREE.MeshStandardMaterial({ color: ACC, roughness: 0.5 }), lampBase = new THREE.MeshStandardMaterial({ color: "#26232b", roughness: 0.5 });
+  const UPV = new THREE.Vector3(0, 1, 0), lampDir = LIT.clone().sub(SHADE).normalize();
+  const BASE = new THREE.Vector3(-1.72, 0.06, -0.4), ELBOW = new THREE.Vector3(-1.5, 1.14, -0.52), SHADE_TOP = SHADE.clone().addScaledVector(lampDir, -0.17);
+  const rod = (a: THREE.Vector3, b: THREE.Vector3, r: number) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 10), lampMat); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UPV, b.clone().sub(a).normalize()); flexo.add(m); };
+  const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.06, 28), lampBase); lb.position.set(BASE.x, 0.03, BASE.z); flexo.add(lb);
+  rod(BASE, ELBOW, 0.026); rod(ELBOW, SHADE_TOP, 0.026);
+  [BASE, ELBOW].forEach((v) => { const j = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), lampBase); j.position.copy(v); flexo.add(j); });
+  const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.25, 0.34, 28, 1, true), new THREE.MeshStandardMaterial({ color: RISO.yellow, roughness: 0.6, side: THREE.DoubleSide }));
+  lampShade.position.copy(SHADE); lampShade.quaternion.setFromUnitVectors(UPV, lampDir.clone().negate()); flexo.add(lampShade);
+  const bulbMat = new THREE.MeshBasicMaterial({ color: "#8a8172", toneMapped: false });
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), bulbMat); bulb.position.copy(SHADE).addScaledVector(lampDir, 0.08); flexo.add(bulb);
+  { const fb = new THREE.Vector3(BASE.x, 0, BASE.z); flexo.children.forEach((c) => c.position.sub(fb)); flexo.position.copy(fb); }
+  blob(0.6, 0.6, BASE.x, BASE.z, 0.004, 0, 0.55);
+  // Cono de luz (de día, tinta amarilla translúcida; de noche, luz cálida que suma)
+  const MOUTH = SHADE.clone().addScaledVector(lampDir, 0.17), coneLen = MOUTH.distanceTo(LIT), R0 = 0.24, R1 = 0.78;
+  const beamMat = new THREE.MeshBasicMaterial({ map: beamTex, color: night ? "#ffcf8a" : RISO.yellow, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, blending: night ? THREE.AdditiveBlending : THREE.NormalBlending });
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(R0, R1, coneLen, 40, 1, true), beamMat);
+  cone.position.copy(MOUTH).add(LIT).multiplyScalar(0.5); cone.quaternion.setFromUnitVectors(UPV, lampDir.clone().negate()); scene.add(cone);
+  const lampPoolTex = canvasTex(256, 256, (g) => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, night ? "rgba(255,200,130,.55)" : "rgba(255,210,63,.5)"); r.addColorStop(0.7, night ? "rgba(255,200,130,.18)" : "rgba(255,210,63,.16)"); r.addColorStop(1, "rgba(255,210,63,0)"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); });
+  const lampPool = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshBasicMaterial({ map: lampPoolTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: night ? THREE.AdditiveBlending : THREE.NormalBlending }));
+  lampPool.rotation.x = -Math.PI / 2; lampPool.scale.y = 0.8; lampPool.position.set(LIT.x, 0.006, LIT.z); scene.add(lampPool);
+  // Motas de polvo dentro del cono: suben despacio y giran, a doses como lo demás
+  const dotTex = canvasTex(32, 32, (g) => { g.fillStyle = "#fff"; g.beginPath(); g.arc(16, 16, 13, 0, 7); g.fill(); });
+  const DUST = lite ? 45 : 140, dustPos = new Float32Array(DUST * 3), motes = Array.from({ length: DUST }, () => ({ t: rnd(), a: rnd() * 7, r: Math.sqrt(rnd()) * 0.85, v: 0.012 + rnd() * 0.03, w: (rnd() - 0.5) * 0.6 }));
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({ map: night ? glowTex : dotTex, color: night ? "#ffd9a8" : "#fffaf0", size: night ? 0.045 : 0.022, transparent: true, opacity: 0, alphaTest: night ? 0 : 0.3, depthWrite: false, toneMapped: false, fog: false, blending: night ? THREE.AdditiveBlending : THREE.NormalBlending });
+  const dust = new THREE.Points(dustGeo, dustMat); dust.frustumCulled = false; scene.add(dust);
+  const side1 = new THREE.Vector3().crossVectors(lampDir, new THREE.Vector3(1, 0, 0)).normalize(), side2 = new THREE.Vector3().crossVectors(lampDir, side1).normalize();
+  const moveDust = (dt: number) => {
+    for (let i = 0; i < DUST; i++) {
+      const m = motes[i];
+      m.t -= m.v * dt; if (m.t < 0.04) { m.t = 0.96; m.a = rnd() * 7; }
+      m.a += m.w * dt;
+      const along = 0.05 + m.t * 0.9, rad = (R0 + (R1 - R0) * along) * m.r * 0.8;
+      const x = MOUTH.x + lampDir.x * along * coneLen + (side1.x * Math.cos(m.a) + side2.x * Math.sin(m.a)) * rad;
+      const y = MOUTH.y + lampDir.y * along * coneLen + (side1.y * Math.cos(m.a) + side2.y * Math.sin(m.a)) * rad;
+      const z = MOUTH.z + lampDir.z * along * coneLen + (side1.z * Math.cos(m.a) + side2.z * Math.sin(m.a)) * rad;
+      dustPos[i * 3] = x; dustPos[i * 3 + 1] = Math.max(0.02, y); dustPos[i * 3 + 2] = z;
+    }
+    dustGeo.getAttribute("position").needsUpdate = true;
+  };
+  moveDust(0);
+  let lampAt = 0; // cuándo se encendió (en el reloj de la escena)
+  const FLICKER = [1, 0.12, 0.85, 0.3, 1]; // se enciende parpadeando, como un flexo de verdad
+  const setLamp = (k: number) => {
+    beamMat.opacity = (night ? 0.32 : 0.5) * k; (lampPool.material as THREE.MeshBasicMaterial).opacity = k; dustMat.opacity = (night ? 0.9 : 0.95) * k;
+    bulbMat.color.set(k > 0.5 ? "#fff6d8" : "#8a8172"); if (lampLight) lampLight.intensity = 9 * k;
+  };
+
   /* Un vaso de lean (double cup) a la derecha */
   const foam = new THREE.MeshStandardMaterial({ color: "#f6f4f0", roughness: 0.92 }); foam.userData.noInk = true;
   const cupG = new THREE.Group();
@@ -671,6 +796,8 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   /* ===== Modelos 3D reales: si cargan, sustituyen a las versiones hechas con formas ===== */
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const loadGLB = (url: string) => new Promise<THREE.Group | null>((res) => loader.load(url, (g) => res(g.scene), undefined, () => res(null)));
+  // En la versión ligera no se descargan los modelos grandes (casi 2 MB): se quedan las versiones hechas con formas
+  const heavy = (url: string) => (lite ? Promise.resolve(null) : loadGLB(url));
   const meshesOf = (o: THREE.Object3D) => { const out: THREE.Mesh[] = []; o.traverse((m) => { if ((m as THREE.Mesh).isMesh) out.push(m as THREE.Mesh); }); return out; };
   /** Se queda con los triángulos de un lado (x<0 o x>0) para separar la pareja de altavoces. */
   const half = (geo: THREE.BufferGeometry, left: boolean) => {
@@ -682,10 +809,10 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   };
   const paperMaps = new Set<THREE.Texture | null>(); // texturas que se conservan bajo el sombreado plano
   /* Lo que se levanta al abrirse (cerca, en medio y al fondo); los modelos reales se añaden al cargar */
-  const propsNear: THREE.Object3D[] = [phones, cupG], propsMid: THREE.Object3D[] = [...speakerGroups, daw], propsFar: THREE.Object3D[] = [sofa, guitar, shelf];
+  const propsNear: THREE.Object3D[] = [phones, cupG, flexo], propsMid: THREE.Object3D[] = [...speakerGroups, daw], propsFar: THREE.Object3D[] = [sofa, guitar, shelf];
   const models = Promise.all([
     // Altavoces: la pareja se separa y cada uno va a un lado de la mesa
-    loadGLB("/models/speakers.glb").then((m) => {
+    heavy("/models/speakers.glb").then((m) => {
       if (!m) return; m.updateMatrixWorld(true);
       const parts = meshesOf(m);
       speakerGroups.forEach((sp, i) => {
@@ -723,7 +850,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       phone.add(holder); body.visible = false; glassTop.visible = false;
     }),
     // Cascos reales tumbados en plano sobre la mesa: los auriculares giran por su articulación (como al dejarlos de verdad)
-    loadGLB("/models/headphones2.glb").then((m) => {
+    heavy("/models/headphones2.glb").then((m) => {
       if (!m) return;
       const bone = (n: string) => m.getObjectByName(n) ?? m.getObjectByName(n.replace(".", ""));
       const L = bone("Shell.L"), R = bone("Shell.R");
@@ -749,7 +876,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       buildCable(start);
     }),
     // Monitor ultrapanorámico con la canción produciéndose en pantalla
-    loadGLB("/models/monitor.glb").then((m) => {
+    heavy("/models/monitor.glb").then((m) => {
       if (!m) return;
       const holder = new THREE.Group(); const inner = new THREE.Group(); inner.add(m); inner.rotation.y = -Math.PI / 2; holder.add(inner);
       holder.updateMatrixWorld(true);
@@ -757,7 +884,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       inner.position.set(-(box.min.x + sz.x / 2), -box.min.y, -(box.min.z + sz.z / 2));
       const scr = meshesOf(m).find((p) => (p.material as THREE.Material).name === "Screen");
       if (scr) {
-        const tex = dawTex(1280); tex.flipY = false;
+        const tex = dawTex(1280); tex.flipY = false; dawTexes.push(tex); paintNowPlaying(tex, info.wall[0], info.labels.nowPlaying);
         scr.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
         holder.updateMatrixWorld(true);
         const sb = new THREE.Box3().setFromObject(scr);
@@ -772,12 +899,12 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       holder.updateMatrixWorld(true); contactShadow(holder, 0.6);
     }),
     // Sofá Chesterfield al fondo
-    loadGLB("/models/sofa.glb").then((m) => {
+    heavy("/models/sofa.glb").then((m) => {
       if (!m) return;
       const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), k = 3.2 / sz.x;
       m.position.set(-(box.min.x + sz.x / 2), -box.min.y, -(box.min.z + sz.z / 2));
       const holder = new THREE.Group(); holder.add(m); holder.scale.setScalar(k);
-      holder.position.copy(sofa.position); scene.add(holder); sofa.visible = false; sofa.userData.gone = true; propsFar.unshift(holder);
+      holder.position.copy(sofa.position); scene.add(holder); sofa.visible = false; sofa.userData.gone = true; propsFar.unshift(holder); if (lite) { holder.visible = false; holder.userData.gone = true; }
       holder.updateMatrixWorld(true); contactShadow(holder, 0.7, FLOOR);
     }),
   ]);
@@ -828,10 +955,19 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   /* Cámara: empieza mirando la mesa desde arriba (como una página) y se abre a la vista de 3/4 */
   const target = new THREE.Vector3(), startPos = new THREE.Vector3(), look = new THREE.Vector3();
   const topPos = new THREE.Vector3(), topLook = new THREE.Vector3(0, 0, 0.35), topUp = new THREE.Vector3(0, 0, -1), UP = new THREE.Vector3(0, 1, 0);
-  let going: { p: number; ms: number; done: () => void } | null = null;
+  const camRight = new THREE.Vector3(), camUp = new THREE.Vector3();
+  let going: { p: number; ms: number; done: () => void; calm?: boolean } | null = null;
   let opening: { at: number } | null = null;
-  // Con "reducir movimiento" se omite la apertura (cámara y objetos que saltan); lo demás se queda
+  // Con "reducir movimiento" se omite la apertura (cámara y objetos que saltan) y el final es un fundido
   const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Paralaje: la cámara sigue un poco al ratón, al dedo o a la inclinación del móvil. Al subir el fader se acerca.
+  const par = { x: 0, y: 0, tx: 0, ty: 0 };
+  let level = 0, energy = 0, touched = false, dirty = false, hint = 0;
+  function idleCamera() {
+    camera.position.copy(startPos).lerp(target, 0.1 * energy);
+    camera.position.addScaledVector(camRight, par.x * 0.32).addScaledVector(camUp, par.y * 0.16);
+    camera.up.copy(UP); look.copy(target); camera.lookAt(look);
+  }
   function fit() {
     const w = container.clientWidth, h = container.clientHeight;
     renderer.setSize(w, h, false); effect.setSize(w, h); camera.aspect = w / h;
@@ -840,19 +976,29 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     else { camera.fov = 40; startPos.set(-0.25, 2.55, 4.85); target.set(-0.7, 0.55, -3.0); }
     topPos.set(0, camera.aspect < 0.8 ? 8.6 : 6.4, 0.55);
     camera.updateProjectionMatrix();
-    if (!going && !opening) { camera.position.copy(startPos); camera.up.copy(UP); look.copy(target); camera.lookAt(look); }
+    const fwd = target.clone().sub(startPos).normalize(); camRight.crossVectors(fwd, UP).normalize(); camUp.crossVectors(camRight, fwd).normalize();
+    if (!going && !opening) idleCamera();
   }
 
+  /* Faders de la mesa: suben con tu gesto. Si aún no has tocado nada, se insinúan cada poco. */
+  const placeFaders = () => {
+    const L = Math.min(1, level + hint);
+    for (let i = 0; i < ch; i++) { m4.makeTranslation(chX(i), 0.135, 0.42 - L * 0.32 + ((i * 7) % 5) * 0.012 * (1 - L)); faders.setMatrixAt(i, m4); }
+    faders.instanceMatrix.needsUpdate = true;
+  };
+  placeFaders();
+  const setLevelInternal = (x: number) => { level = Math.max(0, Math.min(1, x)); if (level > 0) touched = true; placeFaders(); dirty = true; };
+
   /* Libro desplegable: cada objeto se levanta de la mesa con estirar y encoger (squash & stretch) */
-  type Pop = { o: THREE.Object3D; s: THREE.Vector3; at: number };
+  type Pop = { o: THREE.Object3D; s: THREE.Vector3; at: number; cued?: boolean };
   let pops: Pop[] = [];
-  const POP_MS = 560, STEP = 1000 / 12; // "a doses": 12 imágenes por segundo
+  const OPEN_MS = 1150, POP_MS = 430, STEP = 1000 / 12; // "a doses": 12 imágenes por segundo
   const backOut = (x: number) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
   const collectPops = () => {
     const visibleOnes = (list: THREE.Object3D[]) => list.filter((o) => o.visible && o.parent);
     // de delante a atrás y de la mano al fondo: primero lo que vas a tocar
     const order = visibleOnes([phone, dockBase, dockBack, cable, plug, ...propsNear, mixer, ...propsMid, ...propsFar]);
-    pops = order.map((o, i) => ({ o, s: o.scale.clone(), at: 200 + i * 75 }));
+    pops = order.map((o, i) => ({ o, s: o.scale.clone(), at: 120 + i * 48 }));
     pops.forEach((q) => { q.o.visible = false; });
     shadows.forEach((m) => { m.userData.base = m.userData.base ?? (m.material as THREE.MeshBasicMaterial).opacity; (m.material as THREE.MeshBasicMaterial).opacity = 0; });
   };
@@ -861,45 +1007,105 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     for (const q of pops) {
       const p = Math.min(1, Math.max(0, (el - q.at) / POP_MS));
       if (p < 1) busy = true;
+      if (p > 0 && !q.cued) { q.cued = true; opts.cue("pop"); }
       q.o.visible = p > 0 && !q.o.userData.gone;
       // crece con rebote y se estira al subir / se ensancha al caer (estirar y encoger)
       const k = Math.max(0.0001, backOut(p)), w = Math.sin(p * Math.PI) * (1 - p);
       q.o.scale.set(q.s.x * k * (1 - w * 0.25), q.s.y * k * (1 + w * 0.5), q.s.z * k * (1 - w * 0.25));
     }
     // las sombras de trama aparecen cuando ya está todo en su sitio
-    const sp = Math.min(1, Math.max(0, (el - 900) / 600));
+    const sp = Math.min(1, Math.max(0, (el - 650) / 450));
     shadows.forEach((m) => { (m.material as THREE.MeshBasicMaterial).opacity = m.userData.base * sp; });
     return busy || sp < 1;
   };
   const finishPops = () => { pops.forEach((q) => { q.o.scale.copy(q.s); q.o.visible = !q.o.userData.gone; }); pops = []; shadows.forEach((m) => { if (m.userData.base !== undefined) (m.material as THREE.MeshBasicMaterial).opacity = m.userData.base; }); };
 
   /* Bucle: lo ambiental va a doses (12 fps) y el trazo tiembla en cada imagen; la cámara va fluida */
-  let ready = false, hits: Hit[] = [], raf = 0, alive = true, last = 0, t0 = performance.now(), frames = 0, slow = 0, fast = 0;
-  let started = false, lastStep = -1, signAt = 0;
+  let ready = false, hits: Hit[] = [], raf = 0, alive = true, last = 0, t0 = performance.now(), frames = 0, slow = 0, fast = 0, slowAcc = 0, slowN = 0;
+  let started = false, lastStep = -1, signAt = 0, phT = 0, lastAmb = 0;
   const render = () => { if (ready) effect.render(scene, camera); };
-  const fromPos = new THREE.Vector3(), fromUp = new THREE.Vector3(), fromLook = new THREE.Vector3(), endLook = new THREE.Vector3(), endPos = new THREE.Vector3(), endUp = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const fromPos = new THREE.Vector3(), fromUp = new THREE.Vector3(), fromLook = new THREE.Vector3(), endLook = new THREE.Vector3(), endPos = new THREE.Vector3(), tmp = new THREE.Vector3();
   const BPM = 92, beatMs = 60000 / BPM;
+  const switchLamp = () => { if (lampAt) return; lampAt = performance.now(); opts.cue("lamp"); };
 
   function ambient(now: number) {
-    const ms = Math.floor((now - t0) / STEP) * STEP, t = ms / 1000;
-    const beat = Math.pow(1 - (ms % beatMs) / beatMs, 3);
+    const ms = Math.floor((now - t0) / STEP) * STEP, t = ms / 1000, dts = lastAmb ? Math.min(0.25, (ms - lastAmb) / 1000) : 0; lastAmb = ms;
+    // El estudio está "dormido" hasta que subes el volumen: el ritmo, el cantante y los medidores siguen al fader
+    const beat = Math.pow(1 - (ms % beatMs) / beatMs, 3) * energy;
     // Cartel: se "estampa" (aparece grande y torcido y cae en su sitio), como un sello
     if (neonTex.image && (neonTex.image as HTMLCanvasElement).width > 0) {
-      if (!signAt) signAt = ms + (calm ? 0 : 900);
+      if (!signAt) signAt = ms + (calm ? 0 : 700);
       const p = Math.min(1, Math.max(0, (ms - signAt) / 330));
       neonMat.opacity = p > 0 ? 1 : 0;
       const k = 1 + (1 - backOut(p)) * 0.35; neon.scale.set(k, k, 1); neon.rotation.z = (1 - p) * 0.12;
     }
-    singerPivot.rotation.z = Math.sin(t * (Math.PI * 2) * (BPM / 60) / 2) * 0.05; singer.position.y = 1.29 + beat * 0.02;
+    // Tus carteles se estampan en la pared igual
+    if (wallAt && now >= wallAt) { const p = Math.min(1, (now - wallAt) / 330), k = Math.max(0.0001, calm ? 1 : backOut(p)); wallGroup.scale.set(k, k, 1); wallGroup.rotation.z = calm ? 0 : (1 - p) * 0.08; }
+    singerPivot.rotation.z = Math.sin(t * (Math.PI * 2) * (BPM / 60) / 2) * 0.05 * (0.2 + 0.8 * energy); singer.position.y = 1.29 + beat * 0.02;
     for (let i = 0; i < ch; i++) {
-      const lv = 0.15 + Math.abs(Math.sin(t * (2.1 + i * 0.37) + i)) * 0.5 * (0.6 + beat * 0.6);
+      const lv = 0.05 + Math.abs(Math.sin(t * (2.1 + i * 0.37) + i)) * 0.5 * (0.6 + beat * 0.6) * (0.15 + 0.85 * energy);
       m4.makeScale(1, lv * 0.32, 1).setPosition(chX(i), 0.12 + lv * 0.16, -0.46); meters.setMatrixAt(i, m4);
     }
     meters.instanceMatrix.needsUpdate = true;
     woofers.forEach((w) => { w.scale.y = 1 + beat * 0.6; });
-    playhead.position.x = phX0 + ((t * 0.08) % 1) * (phX1 - phX0);
+    phT += dts * 0.08 * (0.08 + energy); playhead.position.x = phX0 + (phT % 1) * (phX1 - phX0);
+    // Pista para quien no sabe qué hacer: los faders hacen un amago de subir cada 2,6 s
+    const ph = (ms % 2600) / 2600, h = !touched && !opening && !going && ready ? (ph < 0.3 ? Math.sin((ph / 0.3) * Math.PI) * 0.22 : 0) : 0;
+    if (h !== hint) { hint = h; placeFaders(); }
+    // El flexo: parpadea al encenderse y el polvo flota en su luz
+    if (lampAt) { const k = Math.floor((now - lampAt) / STEP); setLamp(k < FLICKER.length ? FLICKER[k] : 1); if (k >= 1) moveDust(dts || STEP / 1000); }
     // Line boil: el grosor del trazo cambia un poco en cada imagen, como redibujado a mano
     for (const m of inks) m.userData.outlineParameters.thickness = OUT * (0.82 + Math.random() * 0.36);
+  }
+
+  /** Si se despliega a tirones, pasa a la versión ligera sobre la marcha (menos resolución y sin lo del fondo). */
+  function degrade() {
+    if (lite) return; lite = true;
+    dpr = Math.min(dpr, 0.85); renderer.setPixelRatio(dpr); fit();
+    [...propsFar, lampPole, shade].forEach((o) => { o.visible = false; o.userData.gone = true; });
+    dustGeo.setDrawRange(0, 45); par.tx = par.ty = 0;
+  }
+
+  /* ===== Final: la pantalla se despega como una hoja de papel y se convierte en la página ===== */
+  const SW = PW - 0.06, SH = PL - 0.08, DIAG = Math.hypot(SW, SH);
+  const sheetGeo = new THREE.PlaneGeometry(SW, SH, 20, 40);
+  const sheetPos = sheetGeo.getAttribute("position") as THREE.BufferAttribute, sheetArr = sheetPos.array as Float32Array, sheetBase = Float32Array.from(sheetArr);
+  const roundTex = canvasTex(256, Math.round(256 * SH / SW), (g) => { g.fillStyle = "#000"; g.fillRect(0, 0, 256, g.canvas.height); g.fillStyle = "#fff"; roundRect(g, 0, 0, 256, g.canvas.height, 256 * 78 / 600); g.fill(); });
+  const sheetMats = [
+    new THREE.MeshBasicMaterial({ map: screenTex, transparent: true }), // la pantalla
+    new THREE.MeshBasicMaterial({ color: night ? "#2a241e" : PAPER2, alphaMap: roundTex, transparent: true, side: THREE.BackSide }), // el dorso: papel
+    new THREE.MeshBasicMaterial({ color: info.bg, alphaMap: roundTex, transparent: true, opacity: 0 }), // se vuelve del color de la página
+    new THREE.MeshBasicMaterial({ color: info.bg, transparent: true, opacity: 0 }), // y al final llena hasta las esquinas
+  ];
+  const sheet = new THREE.Group();
+  sheetMats.forEach((m, i) => { m.depthTest = false; m.depthWrite = false; m.toneMapped = false; m.fog = false; m.userData.outlineParameters = { visible: false }; const mesh = new THREE.Mesh(sheetGeo, m); mesh.renderOrder = 50 + i; mesh.frustumCulled = false; sheet.add(mesh); });
+  sheet.visible = false; scene.add(sheet);
+  const [, , coverMat, fullMat] = sheetMats;
+  // Se levanta la esquina de abajo a la derecha: la hoja se enrolla sobre sí misma alrededor de una línea que avanza
+  const NX = -0.55, NY = 0.835, CX = SW / 2, CY = -SH / 2, CURL_R = 0.09;
+  function bendSheet(f: number) {
+    const line = f * DIAG;
+    for (let i = 0; i < sheetArr.length; i += 3) {
+      const x = sheetBase[i], y = sheetBase[i + 1], d = (x - CX) * NX + (y - CY) * NY, a = line - d;
+      if (f <= 0 || a <= 0) { sheetArr[i] = x; sheetArr[i + 1] = y; sheetArr[i + 2] = 0; continue; }
+      let along: number, z: number;
+      if (a < Math.PI * CURL_R) { along = line - CURL_R * Math.sin(a / CURL_R); z = CURL_R * (1 - Math.cos(a / CURL_R)); }
+      else { along = line + (a - Math.PI * CURL_R); z = 2 * CURL_R; }
+      sheetArr[i] = x + NX * (along - d); sheetArr[i + 1] = y + NY * (along - d); sheetArr[i + 2] = z;
+    }
+    sheetPos.needsUpdate = true;
+  }
+  const p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), s0 = new THREE.Vector3(), p1 = new THREE.Vector3(), q1 = new THREE.Quaternion(), s1 = new THREE.Vector3();
+  const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+  function peelFrame(p: number) {
+    const curl = THREE.MathUtils.smoothstep(p, 0, 0.32), fly = ease(clamp01((p - 0.2) / 0.8));
+    bendSheet(curl * (1 - fly) * 0.6);
+    // Destino: un plano justo delante de la cámara que llena la vista (un poco más, para que no asomen bordes)
+    camera.updateMatrixWorld();
+    const D = 0.6, hh = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * D * 1.04, hw = hh * camera.aspect;
+    p1.set(0, 0, -D).applyMatrix4(camera.matrixWorld); q1.copy(camera.quaternion); s1.set((hw * 2) / SW, (hh * 2) / SH, 1);
+    sheet.position.lerpVectors(p0, p1, fly); sheet.quaternion.slerpQuaternions(q0, q1, fly); sheet.scale.lerpVectors(s0, s1, fly);
+    coverMat.opacity = clamp01((p - 0.42) / 0.33); fullMat.opacity = clamp01((p - 0.74) / 0.16);
   }
 
   function loop(now: number) {
@@ -909,37 +1115,48 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     const dt = now - last;
     if (dt < 15) return; // máximo ~60 fps
     last = now;
+    const fdt = Math.min(dt, 100);
+    if (ready && opening && !lite && frames > 2) { slowAcc += dt; slowN++; if (slowN === 24 && slowAcc / slowN > 55) degrade(); }
     if (ready && frames++ > 20 && !going && !opening) {
       if (dt > 28) { slow++; fast = 0; } else if (dt < 18) { fast++; slow = 0; }
       if (slow > 25 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); fit(); slow = 0; }
       else if (fast > 120 && dpr < maxDpr) { dpr = Math.min(maxDpr, dpr + 0.25); renderer.setPixelRatio(dpr); fit(); fast = 0; }
     }
     (window as unknown as { __relaFrame?: number }).__relaFrame = Math.round(dt);
+    // La energía sigue al fader con suavidad: las luces y el ritmo no saltan de golpe
+    energy += (level - energy) * (1 - Math.exp(-fdt / 140));
     const step = Math.floor((now - t0) / STEP), newStep = step !== lastStep;
     if (newStep) { lastStep = step; ambient(now); }
     if (going) {
       // El avance se suma por fotograma con un tope: si el equipo da un tirón, se ralentiza en vez de saltarse
       going.p = Math.min(1, going.p + Math.min(dt, 120) / going.ms);
-      const p = going.p, e = ease(p);
-      camera.position.lerpVectors(fromPos, endPos, e);
-      camera.up.lerpVectors(fromUp, endUp, e).normalize();
-      camera.lookAt(tmp.lerpVectors(fromLook, endLook, e));
-      fadeMat.opacity = Math.max(0, (p - 0.6) / 0.4);
-      render();
-      if (p >= 1) { const d = going.done; going = null; d(); }
+      const p = going.p;
+      if (going.calm) renderer.domElement.style.opacity = String(1 - p);
+      else {
+        const e = ease(p);
+        camera.position.lerpVectors(fromPos, endPos, e); camera.up.copy(fromUp); camera.lookAt(tmp.lerpVectors(fromLook, endLook, e));
+        peelFrame(p);
+        render();
+      }
+      // Al terminar se para el bucle: la última imagen (la página) se queda mientras la entrada se funde
+      if (p >= 1) { const d = going.done; going = null; alive = false; d(); }
       return;
     }
     if (opening) {
-      const el = now - opening.at, p = Math.min(1, el / 1700), e = ease(p);
+      const el = now - opening.at, p = Math.min(1, el / OPEN_MS), e = ease(p);
       camera.position.lerpVectors(topPos, startPos, e);
       camera.up.lerpVectors(topUp, UP, e).normalize();
       look.lerpVectors(topLook, target, e); camera.lookAt(look);
       const busy = popAt(Math.floor(el / STEP) * STEP);
       render();
-      if (p >= 1 && !busy) { opening = null; finishPops(); }
+      if (p >= 1 && !busy) { opening = null; finishPops(); switchLamp(); idleCamera(); }
       return;
     }
-    if (newStep) render(); // quieta: solo se pinta cuando cambia la imagen (gasta mucho menos)
+    // Quieta: la cámara solo se mueve con el paralaje o al subir el fader; si no, se pinta a doses (gasta mucho menos)
+    const k = 1 - Math.exp(-fdt / 260);
+    par.x += (par.tx - par.x) * k; par.y += (par.ty - par.y) * k;
+    const moving = dirty || Math.abs(par.tx - par.x) + Math.abs(par.ty - par.y) > 0.002 || Math.abs(level - energy) > 0.002;
+    if (moving) { dirty = false; idleCamera(); render(); } else if (newStep) render();
   }
 
   fit();
@@ -956,11 +1173,12 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       });
     });
   });
-  Promise.race([models, new Promise((r) => setTimeout(r, 5000))]).then(() => { sharpen(); toonify(scene); return renderer.compileAsync(scene, camera); }).catch(() => null).then(() => {
+  Promise.race([models, new Promise((r) => setTimeout(r, lite ? 2500 : 5000))]).then(() => { sharpen(); toonify(scene); return renderer.compileAsync(scene, camera); }).catch(() => null).then(() => {
     if (started) return; // ya arrancó al tocar el móvil antes de terminar de cargar
     started = true; ready = true; t0 = performance.now();
     toonify(scene);
     if (!calm) { collectPops(); opening = { at: performance.now() }; camera.position.copy(topPos); camera.up.copy(topUp); camera.lookAt(topLook); }
+    else switchLamp();
     renderer.domElement.style.opacity = "1";
     raf = requestAnimationFrame(loop);
   });
@@ -969,6 +1187,8 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   let drawId = 0;
   const redraw = async () => { const id = ++drawId; const h = await drawScreen(sg, info); if (id !== drawId) return; hits = h; screenTex.needsUpdate = true; render(); };
   redraw();
+  buildWall(info.wall, info.labels.wall);
+  dawTexes.forEach((t) => paintNowPlaying(t, info.wall[0], info.labels.nowPlaying));
 
   const onResize = () => { fit(); render(); };
   window.addEventListener("resize", onResize);
@@ -983,35 +1203,82 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     }
     return raycaster.intersectObject(phone, true).length ? "enter" : null;
   };
-  const onMove = (e: PointerEvent) => { renderer.domElement.style.cursor = actionAt(e.clientX, e.clientY) ? "pointer" : "default"; };
-  const onClick = (e: MouseEvent) => { const a = actionAt(e.clientX, e.clientY); if (a) onAction(a); };
-  renderer.domElement.addEventListener("pointermove", onMove);
-  renderer.domElement.addEventListener("click", onClick);
+
+  /* Gestos: arrastrar hacia arriba en cualquier parte sube el fader; un toque sin arrastrar es un clic normal */
+  const el = renderer.domElement;
+  let drag: { id: number; x0: number; y0: number; l0: number; on: boolean } | null = null, swallow = false, tilt = false;
+  let wheelT: ReturnType<typeof setTimeout> | undefined;
+  const onDown = (e: PointerEvent) => { swallow = false; if (going) return; drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, l0: level, on: false }; };
+  const onMove = (e: PointerEvent) => {
+    if (!lite && !tilt) { const r = el.getBoundingClientRect(); par.tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)); par.ty = Math.max(-1, Math.min(1, -(((e.clientY - r.top) / r.height) * 2 - 1))); }
+    if (drag && e.pointerId === drag.id && !going) {
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.on && Math.hypot(dx, dy) > 10) { drag.on = true; try { el.setPointerCapture(e.pointerId); } catch { /* nada */ } }
+      if (drag.on) { setLevelInternal(drag.l0 - dy / (container.clientHeight * 0.42)); opts.onLevel(level, false); el.style.cursor = "grabbing"; }
+      return;
+    }
+    el.style.cursor = actionAt(e.clientX, e.clientY) ? "pointer" : "grab";
+  };
+  const onUp = (e: PointerEvent) => { if (drag && e.pointerId === drag.id) { if (drag.on) { swallow = true; opts.onLevel(level, true); el.style.cursor = "grab"; } drag = null; } };
+  const onClick = (e: MouseEvent) => { if (swallow) { swallow = false; return; } const a = actionAt(e.clientX, e.clientY); if (a) onAction(a); };
+  // La rueda (o el trackpad) también sube el volumen, en cualquier dirección
+  const onWheel = (e: WheelEvent) => {
+    if (going) return; e.preventDefault();
+    setLevelInternal(level + Math.abs(e.deltaY || e.deltaX) / (e.deltaMode ? 14 : 650)); opts.onLevel(level, false);
+    clearTimeout(wheelT); wheelT = setTimeout(() => opts.onLevel(level, true), 220);
+  };
+  // Inclinación del móvil (Android y otros que no piden permiso; en iPhone no se pide para no sacar un aviso)
+  let tiltBase: { b: number; g: number } | null = null;
+  const onTilt = (e: DeviceOrientationEvent) => {
+    if (lite || e.beta == null || e.gamma == null) return;
+    tilt = true; tiltBase ??= { b: e.beta, g: e.gamma };
+    par.tx = Math.max(-1, Math.min(1, (e.gamma - tiltBase.g) / 18)); par.ty = Math.max(-1, Math.min(1, -(e.beta - tiltBase.b) / 18));
+  };
+  const canTilt = typeof DeviceOrientationEvent !== "undefined" && typeof (DeviceOrientationEvent as unknown as { requestPermission?: unknown }).requestPermission !== "function" && matchMedia("(pointer: coarse)").matches;
+  el.addEventListener("pointerdown", onDown);
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerup", onUp);
+  el.addEventListener("pointercancel", onUp);
+  el.addEventListener("click", onClick);
+  el.addEventListener("wheel", onWheel, { passive: false });
+  if (canTilt) window.addEventListener("deviceorientation", onTilt);
 
   return {
-    update(next: ScreenInfo) { info = next; fadeMat.color.set(next.bg); redraw(); },
-    /** Se acerca al móvil hasta que la pantalla llena la vista. */
+    update(next: ScreenInfo) {
+      const wallChanged = next.wall[0]?.id !== info.wall[0]?.id || next.labels.nowPlaying !== info.labels.nowPlaying;
+      info = next; fadeMat.color.set(next.bg); coverMat.color.set(next.bg); fullMat.color.set(next.bg); redraw();
+      buildWall(next.wall, next.labels.wall);
+      if (wallChanged) dawTexes.forEach((t) => paintNowPlaying(t, next.wall[0], next.labels.nowPlaying));
+    },
+    /** El fader movido desde fuera (el de la interfaz o el teclado). */
+    setLevel(x: number) { setLevelInternal(x); },
+    /** La pantalla se despega como una hoja y vuela hasta llenar la vista con el color de la página. */
     enter(done: () => void) {
       if (going) return;
-      phone.updateMatrixWorld();
-      const center = new THREE.Vector3(0, PT, 0).applyMatrix4(phone.matrixWorld);
-      const normal = new THREE.Vector3(0, 1, 0).applyQuaternion(phone.quaternion).normalize();
-      const top = new THREE.Vector3(0, 0, -1).applyQuaternion(phone.quaternion).normalize();
-      const fovH = THREE.MathUtils.degToRad(camera.fov) / 2;
-      const dist = Math.min((PL - 0.08) / 2 / Math.tan(fovH), (PW - 0.06) / 2 / (Math.tan(fovH) * camera.aspect)) * 0.92;
-      if (opening) { opening = null; finishPops(); }
-      fromPos.copy(camera.position); fromUp.copy(camera.up); fromLook.copy(look);
-      endLook.copy(center); endPos.copy(center).addScaledVector(normal, dist); endUp.copy(top);
-      // Con "reducir movimiento" activado (muy habitual en Windows) se hace igual, pero más corta
-      going = { p: 0, ms: calm ? 900 : 1500, done };
+      if (opening) { opening = null; finishPops(); switchLamp(); }
       // Si aún estaba cargando, se arranca ya: mejor entrar con la escena a medias que no responder
       if (!started) { started = true; ready = true; renderer.domElement.style.opacity = "1"; }
-      // Arranca siempre el bucle: con "reducir animaciones" (Windows) la escena está quieta y no había bucle que moviera la cámara
+      if (calm) going = { p: 0, ms: 380, done, calm: true };
+      else {
+        phone.updateMatrixWorld(true); screen.updateMatrixWorld(true); screen.matrixWorld.decompose(p0, q0, s0);
+        const center = new THREE.Vector3(0, PT, 0).applyMatrix4(phone.matrixWorld);
+        fromPos.copy(camera.position); fromUp.copy(camera.up); fromLook.copy(look);
+        endPos.copy(fromPos).lerp(center, 0.2); endLook.copy(fromLook).lerp(center, 0.35);
+        sheet.position.copy(p0); sheet.quaternion.copy(q0); sheet.scale.copy(s0); bendSheet(0); sheet.visible = true;
+        coverMat.color.set(info.bg); fullMat.color.set(info.bg); coverMat.opacity = 0; fullMat.opacity = 0;
+        fadeMat.opacity = 1; // debajo de la hoja, la pantalla se queda en blanco
+        going = { p: 0, ms: 1050, done };
+        opts.cue("peel");
+      }
+      // Arranca siempre el bucle: con "reducir animaciones" la escena está quieta y no había bucle que la moviera
       alive = true; last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     },
     dispose() {
-      alive = false; cancelAnimationFrame(raf); window.removeEventListener("resize", onResize);
-      renderer.domElement.removeEventListener("pointermove", onMove); renderer.domElement.removeEventListener("click", onClick);
+      alive = false; cancelAnimationFrame(raf); clearTimeout(wheelT); window.removeEventListener("resize", onResize);
+      el.removeEventListener("pointerdown", onDown); el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp); el.removeEventListener("click", onClick); el.removeEventListener("wheel", onWheel);
+      if (canTilt) window.removeEventListener("deviceorientation", onTilt);
+      clearWall();
       scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); const mat = m.material as THREE.Material | THREE.Material[] | undefined; (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => { (x as THREE.MeshBasicMaterial).map?.dispose(); x.dispose(); }); });
       renderer.dispose(); renderer.domElement.remove();
     },

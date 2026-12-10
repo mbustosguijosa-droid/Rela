@@ -351,7 +351,7 @@ const es = {
     tipMobile: "En el móvil se abre el menú de compartir: elige Instagram, TikTok o WhatsApp.",
     ogTitle: (h: string, s: string, title: string) => `@${h} le ha puesto un ${s} a ${title}`,
   },
-  intro: { l1: "Descubre música.", l2: "Puntúala canción a canción.", l3: "Conoce gente con tu mismo oído.", skip: "Saltar intro", hint: "Toca el móvil para entrar", hintMouse: "Haz clic en el móvil para entrar", enter: "Entrar", you: "Tú", google: "Google", email: "Email", explore: "Explorar", nobody: "Nadie más conectado ahora", top4: "Tu top 4", noFriends: "Aún no sigues a nadie · Buscar amigos", profile: "Perfil" },
+  intro: { l1: "Descubre música.", l2: "Puntúala canción a canción.", l3: "Conoce gente con tu mismo oído.", skip: "Saltar intro", hint: "Toca el móvil para entrar", hintMouse: "Haz clic en el móvil para entrar", enter: "Entrar", you: "Tú", google: "Google", email: "Email", explore: "Explorar", nobody: "Nadie más conectado ahora", top4: "Tu top 4", noFriends: "Aún no sigues a nadie · Buscar amigos", profile: "Perfil", fader: "Sube el volumen", faderMore: "Un poco más…", faderGo: "¡Suelta para entrar!", faderHint: "Desliza hacia arriba · o toca el móvil", faderHintMouse: "Arrastra hacia arriba o usa la rueda · o haz clic en el móvil", volume: "Volumen", soundOn: "Activar el sonido", soundOff: "Silenciar", wallMine: "Tus últimas notas", wallTrend: "Hoy en tendencia", nowPlaying: "Sonando" },
   music: {
     title: "Tu música", sub: "Conecta tu música y Rela Music sabrá lo que escuchas: tus últimas escuchas para puntuarlas con un toque, tus temas y artistas del mes y lo que suena ahora.",
     settings: "Conectar música", spotify: "Spotify", lastfm: "Last.fm",
@@ -735,7 +735,7 @@ const en: Dict = {
     tipMobile: "On your phone the share menu opens: pick Instagram, TikTok or WhatsApp.",
     ogTitle: (h, s, title) => `@${h} gave ${title} a ${s}`,
   },
-  intro: { l1: "Discover music.", l2: "Rate it track by track.", l3: "Meet people who hear it like you.", skip: "Skip intro", hint: "Tap the phone to enter", hintMouse: "Click the phone to enter", enter: "Enter", you: "You", google: "Google", email: "Email", explore: "Explore", nobody: "Nobody else online right now", top4: "Your top 4", noFriends: "You don't follow anyone yet · Find friends", profile: "Profile" },
+  intro: { l1: "Discover music.", l2: "Rate it track by track.", l3: "Meet people who hear it like you.", skip: "Skip intro", hint: "Tap the phone to enter", hintMouse: "Click the phone to enter", enter: "Enter", you: "You", google: "Google", email: "Email", explore: "Explore", nobody: "Nobody else online right now", top4: "Your top 4", noFriends: "You don't follow anyone yet · Find friends", profile: "Profile", fader: "Turn it up", faderMore: "A little more…", faderGo: "Let go to enter!", faderHint: "Swipe up · or tap the phone", faderHintMouse: "Drag up or scroll · or click the phone", volume: "Volume", soundOn: "Turn sound on", soundOff: "Mute", wallMine: "Your latest scores", wallTrend: "Trending today", nowPlaying: "Now playing" },
   music: {
     title: "Your music", sub: "Connect your music and Rela Music will know what you listen to: your latest plays to rate with one tap, your top tracks and artists of the month and what's playing now.",
     settings: "Connect music", spotify: "Spotify", lastfm: "Last.fm",

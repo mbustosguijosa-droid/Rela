@@ -1,39 +1,126 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "./Icon";
+import { NoteMark } from "./Logo";
 import { useRouter } from "next/navigation";
 import { useT } from "./I18n";
 import { useOnline } from "@/lib/presence";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { introSound } from "@/lib/introSound";
 import type { Album, Scene3D, ScreenAction, ScreenInfo } from "./scene3d";
 
-const KEY = "rela:intro";
+/** Cuándo se vio la intro entera por última vez: durante 30 días, las visitas siguientes ven la versión de 1 segundo. */
+const FULL_KEY = "rela:intro:full";
+const SHORT_DAYS = 30;
+/** Al soltar el fader por encima de esto, se entra (no hace falta clavarlo arriba del todo). */
+const SNAP = 0.82;
+
 type Me = { id: string; name: string; handle: string; avatar_url: string | null; accent: string } | null;
 type Friend = { id: string; handle: string; name: string; avatar_url: string | null; accent: string };
 
-/** Botón para volver a ver la entrada. */
+const html = () => document.documentElement;
+const sound = () => introSound();
+
+/** Botón para volver a ver la entrada (siempre la versión entera, y con sonido: el clic ya es un gesto). */
 export function ReplayIntro({ label }: { label: string }) {
   return (
-    <button type="button" className="q" onClick={() => { document.documentElement.classList.add("show-intro"); window.dispatchEvent(new Event("rela:intro")); }}>
+    <button type="button" className="q" onClick={() => {
+      html().classList.remove("intro-short");
+      html().classList.add("show-intro");
+      introSound(true)?.unlock();
+      window.dispatchEvent(new Event("rela:intro"));
+    }}>
       <span className="qi"><Icon name="play" filled size={14} /></span>{label}
     </button>
   );
 }
 
+/** Equipos modestos: ahorro de datos, poca memoria o pocos núcleos, o una gráfica por software. */
+function detectLite() {
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  if (nav.connection?.saveData) return true;
+  if (nav.deviceMemory !== undefined && nav.deviceMemory <= 3) return true;
+  if ((nav.hardwareConcurrency ?? 8) <= 2) return true;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    if (!gl) return true;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /swiftshader|llvmpipe|software|mali-4|adreno \(tm\) [23]\d\d/i.test(name);
+  } catch { return false; }
+}
+
 /**
- * Entrada de Rela en 3D: mesa con cascos de cable conectados al móvil y un double cup.
- * La pantalla del móvil es una pantalla de inicio con tu foto, la gente conectada y,
- * si no has entrado, "Entrar con Google". Todo está quieto hasta que tocas el móvil.
+ * Fader de la interfaz: el mismo que los de la mesa (se mueven a la vez). Se arrastra como uno de verdad
+ * (desde donde está, no salta al dedo) y con el teclado: flechas, Re Pág/Av Pág, Inicio y Fin.
  */
-export function Intro({ me, friends = [], top4 = [] }: { me: Me; friends?: Friend[]; top4?: Album[] }) {
+function Fader({ level, onChange, label, nudge }: { level: number; onChange: (x: number, final: boolean) => void; label: string; nudge: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; y0: number; l0: number } | null>(null);
+  const travel = () => Math.max(40, (ref.current?.clientHeight ?? 120) - 22);
+  const keys: Record<string, (l: number) => number> = {
+    ArrowUp: (l) => l + 0.1, ArrowRight: (l) => l + 0.1, ArrowDown: (l) => l - 0.1, ArrowLeft: (l) => l - 0.1,
+    PageUp: (l) => l + 0.25, PageDown: (l) => l - 0.25, Home: () => 0, End: () => 1,
+  };
+  return (
+    <div
+      ref={ref}
+      className={`fader ${nudge ? "nudge" : ""}`}
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-orientation="vertical"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(level * 100)}
+      aria-valuetext={`${Math.round(level * 100)} %`}
+      style={{ "--lv": level } as CSSProperties}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { id: e.pointerId, y0: e.clientY, l0: level }; }}
+      onPointerMove={(e) => { const d = drag.current; if (d && d.id === e.pointerId) onChange(d.l0 + (d.y0 - e.clientY) / travel(), false); }}
+      onPointerUp={(e) => { const d = drag.current; if (d && d.id === e.pointerId) { drag.current = null; onChange(d.l0 + (d.y0 - e.clientY) / travel(), true); } }}
+      onPointerCancel={() => { drag.current = null; }}
+      onKeyDown={(e) => { const k = keys[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); onChange(k(level), true); } }}
+    >
+      <span className="fader-slot" aria-hidden="true"><span className="fader-fill" /></span>
+      <span className="fader-cap" aria-hidden="true" />
+    </div>
+  );
+}
+
+/** Altavoz con o sin ondas. */
+function Speaker({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
+      {on ? <><path d="M15.5 9a4.2 4.2 0 0 1 0 6" /><path d="M18.3 6.4a8 8 0 0 1 0 11.2" /></> : <path d="m16 9.5 5 5m0-5-5 5" />}
+    </svg>
+  );
+}
+
+/**
+ * Entrada de Rela: un estudio de papel que se despliega a golpes. Subes el volumen (deslizando hacia arriba en
+ * la escena, con el fader o con la rueda) y, al llegar arriba, la pantalla del móvil se despega como una hoja
+ * y se convierte en la web. Suena solo después de tocar algo, y el silencio se recuerda.
+ * Si ya la viste entera hace menos de 30 días, se ve una versión de un segundo sin 3D.
+ */
+export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false }: { me: Me; friends?: Friend[]; top4?: Album[]; wall?: Album[]; wallMine?: boolean }) {
   const { t } = useT();
   const router = useRouter();
   const holder = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene3D | null>(null);
   const [visible, setVisible] = useState(false);
+  const [short, setShort] = useState(false);
   const [go, setGo] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [noGL, setNoGL] = useState(false);
+  const [level, setLevel] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const going = useRef(false);
+  const tween = useRef(0);
   const online = useOnline(me);
 
   const info: ScreenInfo = useMemo(() => {
@@ -44,41 +131,88 @@ export function Intro({ me, friends = [], top4 = [] }: { me: Me; friends?: Frien
       online: others.map((u) => ({ name: u.name, handle: u.handle, avatar_url: u.avatar_url, accent: u.accent })),
       friends: [...friends].sort((a, b) => Number(onlineIds.has(b.id)) - Number(onlineIds.has(a.id))).map((f) => ({ ...f, online: onlineIds.has(f.id) })),
       top4,
+      wall,
       onlineCount: online.length,
       labels: {
         online: t.home.online(online.length), onlineNow: t.home.onlineNow, you: t.intro.you, google: t.intro.google, email: t.intro.email,
         enter: t.intro.enter, messages: t.dm.nav, friends: t.nav.friends, explore: t.intro.explore, nobody: t.intro.nobody,
         top4: t.intro.top4, noFriends: t.intro.noFriends, profile: t.intro.profile, hi: t.home.hi((me?.name || me?.handle || "").split(" ")[0]),
+        wall: wallMine ? t.intro.wallMine : t.intro.wallTrend, nowPlaying: t.intro.nowPlaying,
       },
-      bg: typeof window === "undefined" ? "#121016" : getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#121016",
+      bg: typeof window === "undefined" ? "#121016" : getComputedStyle(html()).getPropertyValue("--bg").trim() || "#121016",
     };
-  }, [online, me, t, friends, top4]);
+  }, [online, me, t, friends, top4, wall, wallMine]);
 
+  /** Quita la entrada del todo. */
   const finish = useCallback(() => {
-    try { sessionStorage.setItem(KEY, "1"); } catch {}
-    document.documentElement.classList.remove("show-intro");
-    setVisible(false); setGo(false);
+    if (!html().classList.contains("intro-short")) { try { localStorage.setItem(FULL_KEY, String(Date.now())); } catch { /* sin almacenamiento */ } }
+    html().classList.remove("show-intro", "intro-short");
+    cancelAnimationFrame(tween.current);
+    setVisible(false); setGo(false); setLeaving(false); setLevel(0); setTouched(false);
+    going.current = false;
     scene.current?.dispose(); scene.current = null;
+    sound()?.close();
   }, []);
 
-  /** Animación de entrar en el móvil; después, opcionalmente, ir a otra página. */
+  /** La capa se funde (la escena ya acaba con el color de la página, así que no se nota el cambio). */
+  const leave = useCallback((ms = 320) => {
+    setLeaving(true);
+    setTimeout(finish, ms);
+  }, [finish]);
+
+  /** La hoja se despega y se convierte en la página; después, opcionalmente, ir a otra. */
   const enter = useCallback((to?: string) => {
-    if (go) return;
+    if (going.current) return;
+    going.current = true;
     setGo(true);
     let ended = false;
-    const done = () => { if (ended) return; ended = true; clearTimeout(safety); if (to) router.push(to); setTimeout(finish, to ? 60 : 120); };
-    // Red de seguridad: si por lo que sea la animación no termina (gráfica lenta, modelos sin cargar), se entra igual
-    const safety = setTimeout(done, 4000);
-    // Antes, con "reducir movimiento" (activado por defecto en muchos Windows) se saltaba la animación del móvil
-    if (!scene.current) { setTimeout(done, 250); return; }
+    const done = () => {
+      if (ended) return; ended = true; clearTimeout(safety);
+      if (to) router.push(to);
+      setTimeout(() => leave(), to ? 140 : 0);
+    };
+    // Red de seguridad: si la animación no acaba (gráfica muy lenta, pestaña en segundo plano), se entra igual
+    const safety = setTimeout(done, 2600);
+    if (!scene.current) { setTimeout(done, 200); return; }
     scene.current.enter(done);
-  }, [go, finish, router]);
+  }, [router, leave]);
+
+  /** Fader arriba: entra el tema entero y se despega la hoja. */
+  const complete = useCallback(() => {
+    if (going.current) return;
+    sound()?.drop();
+    enter();
+  }, [enter]);
+
+  /** Un cambio de volumen, venga de donde venga (escena, fader, rueda o teclado). */
+  const applyLevel = useCallback((x: number, final: boolean, fromScene = false) => {
+    if (going.current) return;
+    const l = Math.max(0, Math.min(1, x));
+    if (l > 0) setTouched(true);
+    setLevel(l);
+    sound()?.setLevel(l);
+    if (!fromScene) scene.current?.setLevel(l);
+    if (l >= 0.999) { complete(); return; }
+    if (final && l >= SNAP) {
+      // Lo que falta sube solo, rápido, para que se vea el gesto acabado
+      cancelAnimationFrame(tween.current);
+      const t0 = performance.now(), from = l;
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 240), v = from + (1 - from) * (1 - (1 - k) ** 3);
+        setLevel(v); sound()?.setLevel(v); scene.current?.setLevel(v);
+        if (k < 1) tween.current = requestAnimationFrame(step); else complete();
+      };
+      tween.current = requestAnimationFrame(step);
+    }
+  }, [complete]);
 
   const onAction = useCallback(async (a: ScreenAction) => {
+    if (a === "enter") { complete(); return; }
     if (a === "google") {
       const sb = supabaseBrowser();
       if (!sb) { enter("/entrar"); return; }
-      try { sessionStorage.setItem(KEY, "1"); } catch {}
+      // Al volver de Google se ve la versión corta: la entera ya la has visto
+      try { localStorage.setItem(FULL_KEY, String(Date.now())); } catch { /* nada */ }
       const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback?next=/` } });
       if (error) enter("/entrar");
       return;
@@ -87,61 +221,138 @@ export function Intro({ me, friends = [], top4 = [] }: { me: Me; friends?: Frien
     if (a.startsWith("person:")) { enter(`/u/${a.slice(7)}`); return; }
     if (a.startsWith("album:")) { enter(`/album/${a.slice(6)}`); return; }
     enter(routes[a]);
-  }, [enter]);
+  }, [enter, complete]);
 
-  // Empieza a descargar la escena 3D cuanto antes si se va a mostrar
-  useEffect(() => { if (document.documentElement.classList.contains("show-intro")) import("./scene3d"); }, []);
-
-  // Mostrar si toca (primera vez en la sesión o al pulsar "Ver la intro")
+  // Mostrar si toca (al abrir la web o al pulsar "Ver la intro") y en qué versión
   useEffect(() => {
-    const check = () => setVisible(document.documentElement.classList.contains("show-intro"));
+    const check = () => {
+      const on = html().classList.contains("show-intro");
+      setVisible(on);
+      setShort(html().classList.contains("intro-short"));
+      setMuted(!!sound()?.muted);
+      if (on && !html().classList.contains("intro-short")) import("./scene3d"); // descarga cuanto antes
+      // El foco entra en la entrada: si se queda en "Ver la intro" (debajo), Intro volvería a pulsarlo
+      if (on) requestAnimationFrame(() => root.current?.focus({ preventScroll: true }));
+    };
     check();
     window.addEventListener("rela:intro", check);
     return () => window.removeEventListener("rela:intro", check);
   }, []);
 
-  // Cargar la escena 3D solo cuando se muestra
+  // Si la página cambia a mitad de la entrada, que no se quede la web bloqueada debajo
+  useEffect(() => () => {
+    if (going.current) { html().classList.remove("show-intro", "intro-short"); sound()?.close(0); }
+  }, []);
+
+  // Versión corta: un sello y la hoja se despega en ~1 s, sin 3D ni descargas
+  useEffect(() => {
+    if (!visible || !short) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = setTimeout(finish, reduce ? 420 : 1080);
+    return () => clearTimeout(id);
+  }, [visible, short, finish]);
+
+  // Versión entera: la escena 3D, solo cuando se muestra
   const actionRef = useRef(onAction);
   actionRef.current = onAction;
+  const levelRef = useRef(applyLevel);
+  levelRef.current = applyLevel;
   useEffect(() => {
-    if (!visible || scene.current || !holder.current) return;
+    if (!visible || short || scene.current || !holder.current) return;
     let cancelled = false;
+    const lite = detectLite();
     import("./scene3d").then(({ createScene }) => {
       if (cancelled || !holder.current) return;
-      try { scene.current = createScene(holder.current, info, (a) => actionRef.current(a)); } catch { setNoGL(true); }
+      try {
+        scene.current = createScene(holder.current, info, (a) => actionRef.current(a), {
+          lite,
+          onLevel: (l, final) => levelRef.current(l, final, true),
+          cue: (k) => { const s = sound(); if (k === "pop") s?.pop(); else if (k === "lamp") s?.click(); else s?.peel(); },
+        });
+      } catch { setNoGL(true); }
     }).catch(() => setNoGL(true));
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+  }, [visible, short]);
+
+  // Sin WebGL: la versión corta en lugar de una pantalla vacía
+  useEffect(() => { if (noGL && visible && !short) { html().classList.add("intro-short"); setShort(true); } }, [noGL, visible, short]);
 
   useEffect(() => { scene.current?.update(info); }, [info]);
 
+  // Teclado: Intro/Espacio entra, flechas mueven el volumen, Escape salta. Cualquier tecla activa el sonido.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!document.documentElement.classList.contains("show-intro")) return;
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); }
-      if (e.key === "Escape") finish();
+      if (!html().classList.contains("show-intro") || e.defaultPrevented) return;
+      if (e.key === "Escape") { finish(); return; }
+      const el = e.target as HTMLElement | null;
+      if (short) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(); } return; }
+      if (el?.closest?.(".intro") && el.closest("button, [role=slider], a, input")) return;
+      sound()?.unlock();
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); complete(); }
+      else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); applyLevel(level + (e.key === "ArrowUp" ? 0.1 : -0.1), true); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [enter, finish]);
+  }, [complete, applyLevel, finish, level, short]);
+
+  const toggleSound = () => {
+    const s = sound(); if (!s) return;
+    s.setMuted(!s.muted);
+    if (!s.muted) s.setLevel(level);
+    setMuted(s.muted);
+  };
+
+  const label = level >= SNAP ? t.intro.faderGo : level > 0.04 ? t.intro.faderMore : t.intro.fader;
+  const lit = Math.round(level * 10);
 
   return (
     <>
-      {/* Decide antes de pintar si se muestra (evita parpadeos) */}
-      {/* Se ve siempre que se abre la web (cada carga completa de la página de inicio) */}
-      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("show-intro")` }} />
-      <div className={`intro ${go ? "go" : ""} ${noGL ? "nogl" : ""}`} role="dialog" aria-label="Rela Music">
-        <div ref={holder} className="intro-3d" />
-        <div className="intro-copy">
-          <span className="il il1">{t.intro.l1}</span>
-          <span className="il il2"><span>{t.intro.l2}</span></span>
-          <span className="il il3">{t.intro.l3}</span>
-        </div>
-        <div className="intro-cta">
-          <button type="button" className="intro-enter" onClick={() => enter()}><span className="pulse" /><span className="hint-touch">{t.intro.hint}</span><span className="hint-mouse">{t.intro.hintMouse}</span></button>
-          <button type="button" className="intro-skip" onClick={finish}>{t.intro.skip}</button>
-        </div>
+      {/* Decide antes de pintar si se muestra y en qué versión (evita parpadeos) */}
+      <script dangerouslySetInnerHTML={{ __html: `(function(){var d=document.documentElement;d.classList.add("show-intro");try{var s=+localStorage.getItem("${FULL_KEY}")||0;if(Date.now()-s<${SHORT_DAYS * 864e5})d.classList.add("intro-short")}catch(e){}})()` }} />
+      <div
+        ref={root}
+        tabIndex={-1}
+        className={`intro ${go ? "go" : ""} ${leaving ? "leaving" : ""} ${noGL ? "nogl" : ""}`}
+        role="dialog"
+        aria-label="Rela Music"
+        // El primer toque en cualquier sitio (menos "Saltar" y el altavoz) enciende el sonido
+        onPointerDownCapture={(e) => { if (!short && !(e.target as Element).closest(".intro-ctl")) sound()?.unlock(); }}
+        onPointerDown={() => { if (short) finish(); }}
+      >
+        {short ? (
+          <div className="intro-sting" aria-hidden="true">
+            <div className="sting-sheet"><span className="sting-mark"><NoteMark size={84} /><b>rela</b></span></div>
+            <div className="sting-flap"><span /></div>
+          </div>
+        ) : (
+          <>
+            <div ref={holder} className="intro-3d" />
+            <div className="intro-copy">
+              <span className="il il1">{t.intro.l1}</span>
+              <span className="il il2"><span>{t.intro.l2}</span></span>
+              <span className="il il3">{t.intro.l3}</span>
+            </div>
+            <div className="intro-cta">
+              <div className={`intro-mixer ${level >= SNAP ? "hot" : ""}`}>
+                <Fader level={level} onChange={(x, f) => applyLevel(x, f)} label={t.intro.volume} nudge={!touched} />
+                <div className="mixer-copy">
+                  <span className="mixer-vu" aria-hidden="true">VOL{Array.from({ length: 10 }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}</span>
+                  <b>{label}</b>
+                  <small><span className="hint-touch">{t.intro.faderHint}</span><span className="hint-mouse">{t.intro.faderHintMouse}</span></small>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+        {!short && (
+          <div className="intro-ctl">
+            <button type="button" className="intro-mute" aria-pressed={muted} aria-label={muted ? t.intro.soundOn : t.intro.soundOff} title={muted ? t.intro.soundOn : t.intro.soundOff} onClick={toggleSound}>
+              <Speaker on={!muted} />
+            </button>
+            <button type="button" className="intro-skip" onClick={() => leave(220)}>{t.intro.skip}</button>
+          </div>
+        )}
       </div>
     </>
   );
