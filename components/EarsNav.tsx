@@ -1,15 +1,18 @@
-import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
+import { EarsTabs } from "./EarsTabs";
 
-/** Pestañas de la zona de oídos: clasificación y apuestas. */
-export function EarsNav({ t, on }: { t: Dict; on: "jugar" | "oidos" | "apuestas" | "quiz" | "pasaporte" }) {
-  return (
-    <nav className="ears-nav" aria-label={t.early.nav}>
-      <Link href="/jugar" className={on === "jugar" ? "on" : ""} aria-current={on === "jugar" ? "page" : undefined}>{t.play.nav}</Link>
-      <Link href="/oidos" className={on === "oidos" ? "on" : ""} aria-current={on === "oidos" ? "page" : undefined}>{t.early.nav}</Link>
-      <Link href="/apuestas" className={on === "apuestas" ? "on" : ""} aria-current={on === "apuestas" ? "page" : undefined}>{t.bets.nav}</Link>
-      <Link href="/quiz" className={on === "quiz" ? "on" : ""} aria-current={on === "quiz" ? "page" : undefined}>{t.quiz.nav}</Link>
-      <Link href="/pasaporte" className={on === "pasaporte" ? "on" : ""} aria-current={on === "pasaporte" ? "page" : undefined}>{t.passport.nav}</Link>
-    </nav>
-  );
+export type EarsTab = "jugar" | "oidos" | "apuestas" | "quiz" | "pasaporte" | "gemelos" | "frecuencias";
+
+/** Pestañas de la zona de juegos. Las etiquetas se calculan aquí (servidor) y la píldora animada vive en EarsTabs. */
+export function EarsNav({ t, on }: { t: Dict; on: EarsTab }) {
+  const tabs: { k: EarsTab; href: string; label: string }[] = [
+    { k: "jugar", href: "/jugar", label: t.play.nav },
+    { k: "quiz", href: "/quiz", label: t.quiz.nav },
+    { k: "apuestas", href: "/apuestas", label: t.bets.nav },
+    { k: "oidos", href: "/oidos", label: t.early.nav },
+    { k: "pasaporte", href: "/pasaporte", label: t.passport.nav },
+    { k: "gemelos", href: "/gemelos", label: t.play.games.twins[0] },
+    { k: "frecuencias", href: "/frecuencias", label: t.freq.title },
+  ];
+  return <EarsTabs tabs={tabs} on={on} label={t.play.navLabel} />;
 }

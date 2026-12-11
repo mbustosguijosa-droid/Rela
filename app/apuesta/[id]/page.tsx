@@ -32,7 +32,7 @@ export default async function ApuestaPage({ params, searchParams }: Props) {
       <EarsNav t={t} on="apuestas" />
       {q.nueva && own && <div className="pro-notice ok" role="status">{t.bets.placed}</div>}
       <section className="bet-hero">
-        <BetTicket b={b} t={t} locale={locale} who={who} link={false} />
+        <BetTicket b={b} t={t} locale={locale} who={who} link={false} fresh={!!q.nueva && own} />
         <div className="bet-actions">
           {own && <ShareBet b={{ id: b.id, artist_name: b.artist_name, picture_url: b.picture_url, fans_start: b.fans_start, fans_now: b.fans_now, target: b.target, multiplier: b.multiplier, deadline: b.deadline, status: b.status }} handle={who?.handle ?? "rela"} />}
           <Link className="btn" href={`/artista/${b.artist_id}`}>{b.artist_name} →</Link>
