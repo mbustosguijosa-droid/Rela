@@ -31,7 +31,7 @@ import { RankBadge } from "@/components/RankBadge";
 import { HowSteps } from "@/components/HowSteps";
 import { PaintStain } from "@/components/PaintStain";
 import { TextRotate } from "@/components/TextRotate";
-import { CoverAccordion } from "@/components/CoverAccordion";
+import { DiscCarousel } from "@/components/DiscCarousel";
 
 export const dynamic = "force-dynamic";
 
@@ -135,8 +135,11 @@ export default async function Home() {
 
       <section className="section">
         <div className="sec-head"><h2>{t.home.chart}</h2><span>{t.home.chartSub}</span></div>
-        {chart.length >= 5 && <CoverAccordion items={chart.slice(0, 5).map((a, i) => ({ key: String(a.id), href: `/album/${a.id}`, cover: a.cover_big ?? a.cover_medium, alt: t.common.coverOf(a.title), title: a.title, sub: a.artist?.name, badge: i + 1 }))} />}
-        <div className="row chart-rest">{chart.slice(chart.length >= 5 ? 5 : 0, 12).map((a) => <Poster key={a.id} a={a} />)}</div>
+        {chart.length >= 5 && <DiscCarousel
+          items={chart.slice(0, 12).map((a) => ({ key: String(a.id), href: `/album/${a.id}`, cover: a.cover_big ?? a.cover_medium, alt: t.common.coverOf(a.title), title: a.title, artist: a.artist?.name }))}
+          labels={{ region: t.home.chartCarousel, prev: t.home.chartPrev, next: t.home.chartNext, hint: t.home.chartHint, open: t.home.chartOpen }}
+        />}
+        {chart.length < 5 && <div className="row chart-rest">{chart.map((a) => <Poster key={a.id} a={a} />)}</div>}
       </section>
 
       <section className="section">
