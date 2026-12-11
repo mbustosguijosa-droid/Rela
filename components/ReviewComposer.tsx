@@ -14,7 +14,13 @@ export function ReviewComposer({ releaseId, initial, viewer }: { releaseId: numb
   const [pending, start] = useTransition();
   const router = useRouter();
   if (!viewer)
-    return <div className="composer" style={{ gridTemplateColumns: "1fr" }}><p style={{ margin: 0 }}><Link className="linkbtn" href={`/entrar?next=/album/${releaseId}`}>{t.reviews.enter}</Link> {t.reviews.composerEnter}</p></div>;
+    return (
+      <div className="composer composer-guest">
+        <span className="cg-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg></span>
+        <p>{t.reviews.composerGuest}</p>
+        <Link className="btn primary sm" href={`/entrar?next=/album/${releaseId}`}>{t.reviews.composerGuestCta}</Link>
+      </div>
+    );
   return (
     <form className="composer" onSubmit={(e) => { e.preventDefault(); start(async () => {
       const r = await saveReview(releaseId, text);

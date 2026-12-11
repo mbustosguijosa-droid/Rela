@@ -62,11 +62,12 @@ export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView
       )}
       <div className="rv-body">
         <div className="rv-head">
-          <Link href={a ? `/u/${a.handle}` : "#"} className="who-l"><Avatar p={a} size={30} /><b>{a?.name || a?.handle}</b><span className="muted">@{a?.handle}</span></Link>
+          <Link href={a ? `/u/${a.handle}` : "#"} className="who-l"><Avatar p={a} size={36} /><span className="rv-who"><b>{a?.name || a?.handle}</b><small>@{a?.handle} · <time dateTime={rv.created_at}>{timeAgoT(t, rv.created_at)}</time></small></span></Link>
           {isMine && <span className="pill acc">{t.common.you}</span>}
           {rv.isFriend && <span className="pill">{t.common.friend}</span>}
           {debate && <span className="pill hot">{t.reviews.debate}</span>}
-          <span className={`score s-${cls(rv.score)}`}>{f1(rv.score)}</span>
+          {/* La nota se lee de un vistazo: un sello con el color de su franja (alta, media, baja) */}
+          <span className={`score rv-score s-${cls(rv.score)}`}>{f1(rv.score)}<small>/10</small></span>
         </div>
         {showRelease && rel && <Link className="rv-album" href={`/album/${rel.id}`}><b>{rel.title}</b> · {rel.artist_name}</Link>}
         <p className="rv-text">{rv.body}<a className="tr-link" href={translateUrl(rv.body, lang)} target="_blank" rel="noopener" title={t.common.translateTitle}>{t.common.translate}</a></p>
@@ -77,7 +78,6 @@ export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView
             </button>
           ); })}
           <button className="react" aria-expanded={open} onClick={() => setOpen(!open)}>💬 {t.reviews.replies(replies.length)}</button>
-          <span className="rv-time">{timeAgoT(t, rv.created_at)}</span>
         </div>
         {open && (
           <div className="replies">

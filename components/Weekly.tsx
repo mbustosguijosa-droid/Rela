@@ -3,26 +3,44 @@ import type { Dict } from "@/lib/i18n";
 import type { Challenge, WeekRecord } from "@/lib/community";
 import { cls, f1 } from "@/lib/format";
 
-/** Disco de la semana de la comunidad + tu reto semanal: dos motivos para volver cada semana. */
+/**
+ * Disco de la semana de la comunidad + tu reto semanal: dos motivos para volver cada semana.
+ * La caja del disco es una tarjeta destacada (portada grande con el vinilo asomando y la nota como sello);
+ * sin notas, la funda vacía con un «?» invita a puntuar. Idea de las «Feature Card» de 21st.dev, en papel y tinta.
+ */
 export function Weekly({ week, challenge, t }: { week: WeekRecord | null; challenge: Challenge | null; t: Dict }) {
   return (
     <section className="section weekly">
-      <div className="week-card">
-        <div className="wk-label">{t.grow.week}</div>
-        {week ? (
-          <Link href={`/album/${week.rel.id}`} className="wk-rec">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={week.rel.cover_url ?? ""} alt={t.common.coverOf(week.rel.title)} />
-            <span className="wk-txt">
-              <b>{week.rel.title}</b>
-              <span className="muted">{week.rel.artist_name}</span>
-              <small>{t.grow.weekStats(week.n, f1(week.avg))}</small>
-            </span>
-            <span className={`score big s-${cls(week.avg)}`}>{f1(week.avg)}</span>
-          </Link>
-        ) : <p className="muted wk-empty">{t.grow.weekEmpty}</p>}
-        <small className="muted">{t.grow.weekSub}</small>
-      </div>
+      <article className={`week-card wk-feature ${week ? "has-rec" : "is-empty"}`}>
+        <div className="wk-art" aria-hidden="true">
+          <span className="wk-vinyl" />
+          {week ? (
+            <Link href={`/album/${week.rel.id}`} className="wk-sleeve" tabIndex={-1}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={week.rel.cover_url ?? ""} alt="" />
+            </Link>
+          ) : <span className="wk-sleeve wk-blank"><b>?</b></span>}
+          {week && <span className={`wk-stamp s-${cls(week.avg)}`}>{f1(week.avg)}</span>}
+        </div>
+        <div className="wk-body">
+          <div className="wk-label"><span className="wk-kicker">{week && <em>{t.grow.weekTop}</em>}{t.grow.week}</span></div>
+          {week ? (
+            <>
+              <Link href={`/album/${week.rel.id}`} className="wk-title">{week.rel.title}</Link>
+              <span className="wk-artist">{week.rel.artist_name}</span>
+              <small className="wk-stats">{t.grow.weekStats(week.n, f1(week.avg))}</small>
+              <Link className="btn primary sm wk-cta" href={`/album/${week.rel.id}`}>{t.grow.weekOpen}<span aria-hidden="true">→</span></Link>
+            </>
+          ) : (
+            <>
+              <b className="wk-title">{t.grow.weekEmptyTitle}</b>
+              <p className="wk-empty">{t.grow.weekEmpty}</p>
+              <Link className="btn primary sm wk-cta" href="/buscar">{t.grow.weekCta}<span aria-hidden="true">→</span></Link>
+            </>
+          )}
+          <small className="wk-sub">{t.grow.weekSub}</small>
+        </div>
+      </article>
       {challenge && (
         <div className={`week-card chal ${challenge.done >= challenge.goal ? "done" : ""}`}>
           <div className="wk-label">{t.grow.challenge}<span className="muted">{t.grow.ends(challenge.daysLeft)}</span></div>

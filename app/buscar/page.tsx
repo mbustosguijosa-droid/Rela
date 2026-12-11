@@ -6,6 +6,8 @@ import { fmtDate } from "@/components/Poster";
 import { Poster } from "@/components/Poster";
 import { CultRow } from "@/components/CultRow";
 import { getT } from "@/lib/i18n-server";
+import { EmptyState } from "@/components/EmptyState";
+import { Row } from "@/components/Row";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.search.title }; }
 
@@ -56,7 +58,7 @@ export default async function Buscar({ searchParams }: Props) {
               {chip("todo", t.search.all)}{chip("album", t.search.albums)}{chip("single", t.search.singles)}
             </div>
             {filtered.length ? <div className="grid">{filtered.map((a) => <Poster key={a.id} a={a} meta={<div className="m">{t.kind[a.record_type] ?? t.kind.single}</div>} />)}</div>
-              : <p className="empty">{t.search.none}</p>}
+              : <EmptyState icon="search" title={t.empty.searchTitle(query)} text={t.empty.searchText} cta={{ href: "/buscar", label: t.empty.searchCta }} />}
           </section>
         </>
       )}
@@ -94,7 +96,7 @@ async function Catalog({ genre, level, t, locale }: { genre: (typeof GENRES)[num
           {fresh.length > 0 && (
             <section className="section">
               <div className="sec-head"><h2>{t.search.fresh}</h2></div>
-              <div className="row">{fresh.slice(0, 16).map((a) => <Poster key={a.id} a={a} meta={<div className="m">{fmtDate(a.release_date!, locale)}</div>} />)}</div>
+              <Row>{fresh.slice(0, 16).map((a) => <Poster key={a.id} a={a} meta={<div className="m">{fmtDate(a.release_date!, locale)}</div>} />)}</Row>
             </section>
           )}
           <CultRow seeds={seeds} t={t} locale={locale} title={t.grow.cultGenre(gName)} sub={t.grow.cultTodaySub} />

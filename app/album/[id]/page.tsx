@@ -12,6 +12,7 @@ import { getFollowedArtists, getFollowing, getReviews, SORTS, type Sort } from "
 import { FollowArtistButton } from "@/components/FollowArtistButton";
 import { cls, f1, nf } from "@/lib/format";
 import { getT } from "@/lib/i18n-server";
+import { EmptyState } from "@/components/EmptyState";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ orden?: string; de?: string; pista?: string }> };
 
@@ -145,7 +146,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
             <div className="sorttabs">{SORTS.map(([k]) => <Link key={k} className={`chip ${k === sort ? "on" : ""}`} href={`/album/${releaseId}?orden=${k}#resenas`} scroll={false}>{t.reviews.sorts[k]}</Link>)}</div>
             <p className="sort-note">{t.reviews.notes[sort]}</p>
             {reviews.length ? reviews.map((rv) => <ReviewCard key={rv.id} rv={rv} viewer={viewer} />)
-              : <p className="empty" style={{ marginTop: 14 }}>{t.album.noReviews}</p>}
+              : <EmptyState icon="review" title={t.empty.albumTitle} text={t.empty.albumText} />}
           </section>
           {user && (
             <section>
@@ -156,7 +157,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
                   <span className="nm"><b>{f.profile.name || f.profile.handle}</b><small>@{f.profile.handle}</small>{f.liked && <span style={{ color: "var(--like)" }}> ♥</span>}</span>
                   <span className={`score s-${cls(f.overall)}`}>{f1(f.overall)}</span>
                 </Link>
-              )) : <p className="empty">{following.length ? t.album.noFriendRated : <>{t.home.noFollowing} <Link className="linkbtn" href="/amigos">{t.home.findFriends}</Link>.</>}</p>}
+              )) : <EmptyState icon="people" compact title={following.length ? t.empty.friendsRatedTitle : t.empty.friendsTitle} text={following.length ? t.album.noFriendRated : undefined} cta={following.length ? null : { href: "/amigos", label: t.home.findFriends }} />}
             </section>
           )}
         </TrackRater>

@@ -14,6 +14,7 @@ import { BetPanel } from "@/components/BetPanel";
 import { BetTicket } from "@/components/BetTicket";
 import { getXp } from "@/lib/xp";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { EmptyState } from "@/components/EmptyState";
 
 type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ apostar?: string }> };
 
@@ -77,7 +78,7 @@ export default async function ArtistPage({ params, searchParams }: Props) {
         </div>
         <section className="section">
           <div className="sec-head"><h2>{t.artist.albums}</h2><span>{albums.length}</span></div>
-          {albums.length ? <div className="grid">{withArtist(albums).map((a) => <Poster key={a.id} a={a} />)}</div> : <p className="empty">{t.artist.noAlbums}</p>}
+          {albums.length ? <div className="grid">{withArtist(albums).map((a) => <Poster key={a.id} a={a} />)}</div> : <EmptyState icon="disc" compact title={t.artist.noAlbums} />}
         </section>
         {singles.length > 0 && (
           <section className="section">
