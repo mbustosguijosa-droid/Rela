@@ -1,0 +1,22 @@
+/* Navegación: la marca de «estás aquí» se desliza entre enlaces (NavLinks.tsx). */
+.nav-ind { position: absolute; pointer-events: none; z-index: -1 }
+.nav-link, .tab { isolation: isolate }
+
+/* Arriba (ordenador): el subrayado de rotulador viaja de un enlace a otro */
+.paper .nav-link.on { background: none }
+.paper .nav-link .nav-ind { left: 4px; right: 4px; top: 58%; height: 30%; border-radius: 2px; background: color-mix(in srgb, var(--accent) 60%, transparent); transform: skewX(-8deg) }
+.nav-link > span:not(.nav-ind):not(.badge-n) { display: inline-block; transition: transform .35s var(--ease-out, ease) }
+@media (hover: hover) { .nav-link:hover > span:not(.nav-ind):not(.badge-n) { transform: translateY(-2px) } }
+
+/* Abajo (móvil): piloto que se desliza y un cojín de color detrás del icono */
+@media (max-width: 760px) {
+  .tab.on::before, .paper .tab.on::before { background: transparent; box-shadow: none }
+  .tab .nav-ind { top: 0; left: 50%; width: 30px; height: 4px; margin-left: -15px; border-radius: 0 0 4px 4px; background: var(--accent) }
+  .tab .nav-ind::after { content: ""; position: absolute; left: 50%; top: 8px; width: 52px; height: 30px; margin-left: -26px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 18%, transparent) }
+  .tab svg { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1) }
+  .tab.on svg { transform: translateY(-1px) scale(1.14) }
+  .tab > span:not(.nav-ind):not(.badge-n) { transition: letter-spacing .3s var(--ease-out, ease) }
+  .tab.on > span:not(.nav-ind):not(.badge-n) { font-weight: 800 }
+  .tab:active svg { transform: scale(.86) }
+}
+@media (prefers-reduced-motion: reduce) { .tab svg, .nav-link > span { transition: none } }
