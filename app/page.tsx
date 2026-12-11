@@ -30,6 +30,9 @@ import { EarlyFinds } from "@/components/EarlyFinds";
 import { RankBadge } from "@/components/RankBadge";
 import { HowSteps } from "@/components/HowSteps";
 import { PaintStain } from "@/components/PaintStain";
+import { TextRotate } from "@/components/TextRotate";
+import { CoverAccordion } from "@/components/CoverAccordion";
+import { Ticker } from "@/components/Ticker";
 
 export const dynamic = "force-dynamic";
 
@@ -111,7 +114,7 @@ export default async function Home() {
             </>
           ) : (
             <>
-              <h1>{t.home.title1} <em className="scribble">{t.home.title2}<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13c40-6 90-9 140-8 50 0 100 3 154-3M18 17c60-4 140-6 250-3" /></svg></em></h1>
+              <h1>{t.home.title1} <em className="scribble"><TextRotate texts={t.home.title2s} /><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13c40-6 90-9 140-8 50 0 100 3 154-3M18 17c60-4 140-6 250-3" /></svg></em></h1>
               <p className="hero-sub">{t.home.intro}</p>
             </>
           )}
@@ -129,6 +132,7 @@ export default async function Home() {
         </div>
         {fanItems.length > 0 && <Fan3D items={fanItems} legend={{ fav: t.home.fanFav, drop: t.home.fanDrop, new: t.home.fanNew }} />}
       </section>
+      <Ticker label={t.home.nowPlaying} items={chart.slice(0, 12)} />
       {!user && <HowSteps t={t} steps={t.how.home} />}
 
       <section className="section">
@@ -206,7 +210,8 @@ export default async function Home() {
 
       <section className="section">
         <div className="sec-head"><h2>{t.home.chart}</h2><span>{t.home.chartSub}</span></div>
-        <div className="row">{chart.slice(0, 12).map((a) => <Poster key={a.id} a={a} />)}</div>
+        {chart.length >= 5 && <CoverAccordion items={chart.slice(0, 5)} t={t} />}
+        <div className="row chart-rest">{chart.slice(chart.length >= 5 ? 5 : 0, 12).map((a) => <Poster key={a.id} a={a} />)}</div>
       </section>
     </div>
   );

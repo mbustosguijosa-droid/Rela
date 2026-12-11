@@ -2152,3 +2152,80 @@ input[type=range].unset::-moz-range-thumb { background: var(--surface); box-shad
 .out-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--soft) }
 .out-links a { font: 500 12.5px var(--f-mono); text-transform: uppercase; letter-spacing: .03em; color: var(--fg); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color .15s }
 .out-links a:hover { color: var(--brand-text) }
+
+/* ===== 21ST.DEV ADAPTADO: titular que rota, cinta «ahora suena», acordeón del top, pie con logo a trama, entrada al hacer scroll ===== */
+/* Titular que rota: todas las frases en la misma celda, así el ancho no salta */
+.trot { position: relative; display: inline-grid; vertical-align: bottom }
+.trot > .trot-size, .trot > .trot-now { grid-area: 1 / 1; white-space: nowrap }
+.trot-size { visibility: hidden }
+.trot-now { display: inline-flex }
+.trot-mask { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em }
+.trot-c { display: inline-block; will-change: transform }
+
+/* Cinta adhesiva con lo que más suena */
+.ticker { position: relative; display: flex; align-items: center; gap: 0; margin: 18px -8px 6px; transform: rotate(-1.2deg); background: var(--brand); color: var(--brand-ink); border-radius: 3px; overflow: hidden; box-shadow: 0 3px 0 var(--brand-deep); }
+.ticker::before, .ticker::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(180deg, transparent 0 5px, var(--bg) 5px 8px); z-index: 2 }
+.ticker::before { left: 0 } .ticker::after { right: 0 }
+.tk-label { position: relative; z-index: 1; flex: none; align-self: stretch; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 20px; font: 500 11px/1 "DM Mono", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; background: var(--brand-deep); color: #fff }
+.tk-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ff4d6d; box-shadow: 0 0 0 0 #ff4d6d99; animation: tk-live 1.6s ease-out infinite }
+@keyframes tk-live { to { box-shadow: 0 0 0 7px #ff4d6d00 } }
+.tk-track { display: flex; width: max-content; animation: tk-run 46s linear infinite }
+.ticker:hover .tk-track, .ticker:focus-within .tk-track { animation-play-state: paused }
+@keyframes tk-run { to { transform: translateX(-50%) } }
+.tk-list { display: flex; list-style: none; margin: 0; padding: 0 }
+.tk-list li { display: flex; align-items: center }
+.tk-list li::after { content: "✶"; padding-inline: 14px; opacity: .55 }
+.tk-list a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; white-space: nowrap; font-size: 14px; color: inherit }
+.tk-list a:hover b { text-decoration: underline; text-underline-offset: 3px }
+.tk-list img { width: 28px; height: 28px; border-radius: 3px; object-fit: cover; outline: 1px solid #0003 }
+.tk-list span { opacity: .75 }
+
+/* Acordeón de portadas del top 5 */
+.cover-acc { display: flex; gap: 10px; height: clamp(300px, 34vw, 400px); list-style: none; margin: 0 0 22px; padding: 0 }
+.cover-acc li { flex: 1 1 0; min-width: 0; transition: flex-grow .55s cubic-bezier(.23,1,.32,1) }
+.cover-acc li:hover, .cover-acc li:focus-within, .cover-acc:not(:hover):not(:focus-within) li:first-child { flex-grow: 5 }
+.ca-i { position: relative; display: block; height: 100%; border-radius: 10px; overflow: hidden; background: var(--surface-2); outline: 2px solid var(--fg); outline-offset: -2px; color: #fff }
+.ca-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.23,1,.32,1), filter .4s }
+.cover-acc li:not(:hover):not(:focus-within) .ca-i img { filter: saturate(.75) }
+.cover-acc:not(:hover):not(:focus-within) li:first-child .ca-i img { filter: none }
+.ca-i:hover img { transform: scale(1.04) }
+.ca-i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, #0b0820e6 100%); pointer-events: none }
+.ca-n { position: absolute; z-index: 1; top: 10px; left: 10px; min-width: 38px; height: 38px; padding: 0 8px; display: grid; place-items: center; border-radius: 99px; background: var(--brand); color: var(--brand-ink); font: 800 20px/1 Fraunces, Georgia, serif; box-shadow: 2px 2px 0 var(--brand-deep) }
+.ca-txt { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; display: grid; gap: 2px; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .4s cubic-bezier(.23,1,.32,1); white-space: nowrap; min-width: 0 }
+.ca-txt b { font: 800 clamp(18px, 2vw, 26px)/1.1 Fraunces, Georgia, serif; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis }
+.ca-txt small { font-size: 14px; opacity: .85; overflow: hidden; text-overflow: ellipsis }
+.cover-acc li:hover .ca-txt, .cover-acc li:focus-within .ca-txt, .cover-acc:not(:hover):not(:focus-within) li:first-child .ca-txt { opacity: 1; transform: none; transition-delay: .12s }
+.ca-i:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
+@media (max-width: 700px) {
+  /* En el móvil no hay «pasar el ratón»: fila con la nº 1 más grande */
+  .cover-acc { height: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px }
+  .cover-acc li, .cover-acc li:hover, .cover-acc li:focus-within, .cover-acc:not(:hover):not(:focus-within) li:first-child { flex: 0 0 62%; scroll-snap-align: start }
+  .ca-i { aspect-ratio: 1; height: auto }
+  .ca-txt { opacity: 1; transform: none }
+  .cover-acc li .ca-i img { filter: none }
+}
+
+/* Pie con «Rela» gigante a puntos de trama */
+.site-foot { position: relative; overflow: hidden; padding-bottom: 0 }
+.foot-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; position: relative; z-index: 1 }
+.foot-word { font: 800 clamp(96px, 24vw, 300px)/.8 Fraunces, Georgia, serif; letter-spacing: -.06em; margin: 18px 0 -.12em -.04em; color: transparent; background: radial-gradient(circle, var(--brand) 1.6px, transparent 2.2px) 0 0 / 7px 7px; -webkit-background-clip: text; background-clip: text; user-select: none; animation: foot-dots 18s linear infinite; mask-image: linear-gradient(180deg, #000 30%, transparent 100%) }
+@keyframes foot-dots { to { background-position: 70px 35px } }
+@media (max-width: 760px) {
+  /* La barra de abajo tapa el final: el hueco lo pone el pie (antes lo ponía main y quedaba vacío) */
+  main { padding-bottom: 0 }
+  .site-foot { padding-top: 32px; padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) }
+  .foot-word { font-size: 34vw; background-size: 5px 5px; background-image: radial-gradient(circle, var(--brand) 1.25px, transparent 1.8px); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); margin-top: 10px }
+}
+
+/* Las secciones entran suaves al hacer scroll (solo navegadores con línea de tiempo de vista) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wrap > .section { animation: sec-in linear both; animation-timeline: view(); animation-range: entry 0% entry 35% }
+    @keyframes sec-in { from { opacity: .001; transform: translateY(28px) } to { opacity: 1; transform: none } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-track, .tk-label::before, .foot-word { animation: none }
+  .ticker { overflow-x: auto }
+  .cover-acc li, .ca-i img, .ca-txt { transition: none }
+}

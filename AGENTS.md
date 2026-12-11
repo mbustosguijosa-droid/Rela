@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Referencia de diseño: 21st.dev
+
+Para cualquier trabajo de interfaz, consulta primero 21st.dev (https://21st.dev/community/components). Usa sus componentes y prompts como base y adáptalos al CSS propio del proyecto. Nunca instales Tailwind ni shadcn. Los pasos están en `.claude/skills/21st-reference/SKILL.md`.

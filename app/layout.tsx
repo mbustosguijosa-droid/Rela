@@ -47,9 +47,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="contenido" tabIndex={-1}>{children}</main>
           <TabBar />
           <Analytics />
-          <footer className="wrap" style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
-            <span>{t.footer.beta}</span><a href="/privacidad">{t.footer.privacy}</a><a href="/terminos">{t.footer.terms}</a>
-            <span style={{ marginLeft: "auto" }}><LangSwitch /></span>
+          <footer className="wrap site-foot">
+            <div className="foot-row">
+              <span>{t.footer.beta}</span><a href="/privacidad">{t.footer.privacy}</a><a href="/terminos">{t.footer.terms}</a>
+              <span style={{ marginLeft: "auto" }}><LangSwitch /></span>
+            </div>
+            {/* Logo gigante a puntos de trama (idea de «Halftone Wordmark Footer» de 21st.dev) */}
+            <div className="foot-word" aria-hidden="true">Rela</div>
           </footer>
         </I18nProvider>
       </body>
