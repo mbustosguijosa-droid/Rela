@@ -27,6 +27,7 @@ const es = {
     endRate: "Puntuar más discos", endTwins: "Ver gemelos de oído", again: "Volver al principio",
     empty: "Aún no hay nadie a quien enseñarte. Puntúa unos cuantos discos y vuelve.", login: "Entra para ver quién suena como tú",
     loginSub: "Te enseñamos gente que puntúa como tú, con su canción en bucle sonando.",
+    guestTitle: "Gente que suena como tú", emptyTitle: "Aún no hay frecuencias para ti",
     notifWave: (k: string) => `ha reaccionado a tu perfil: ${k}`, notifMatch: "y tú os habéis reaccionado: hay conexión",
     menu: "Frecuencias", menuSub: "gente que suena como tú",
   },
@@ -125,12 +126,15 @@ const es = {
     card: { kicker: "APUESTA DE OÍDO", bet: (f: string) => `Aposté con ${f} fans`, goal: (m: number, f: string, d: string) => `Objetivo ×${m}: ${f} fans antes del ${d}`, now: (f: string) => `Hoy: ${f} fans`, won: "ACERTADA", lost: "FALLADA", open: "EN JUEGO", cta: "¿Te atreves? Apuesta en Rela Music" },
     shareText: (a: string, m: number) => `Apuesto a que ${a} multiplica sus fans por ${m}. Guarda esto.`, shareWonText: (a: string, m: number) => `Te lo dije: aposté por ${a} y ha multiplicado sus fans por ${m}.`,
     by: (h: string) => `Apuesta de @${h}`, cta: "Haz tu apuesta",
+    ticketNo: (id: string) => `Nº ${id}`, stakeLbl: "Apostado", multLbl: "Objetivo", until: (d: string) => `hasta el ${d}`, prize: (n: string) => `Premio: ${n} XP`, stamped: "¡Sellada!", liveLbl: "En directo",
   },
   play: {
     nav: "Jugar", title: "Jugar", kicker: "Juegos de oído", sub: "Busca un artista y juega con él, o elige un juego.",
     ph: "Busca un artista…", phAux: "¿De quién te sabes todas? Busca un artista…", phBet: "Busca un artista pequeño que vaya a petar…",
     fans: (n: string) => `${n} fans`, under: "se puede apostar", profile: "Perfil", bet: "Apostar", none: (q: string) => `No encontramos a «${q}». Prueba con otro nombre.`,
     homeTitle: "Juega", homeSub: "Busca un artista y demuestra que tienes oído",
+    featured: "Empieza por aquí", navLabel: "Juegos",
+    setupTitle: "Este juego aún no está enchufado", setupText: "Le falta la base de datos. Mientras se conecta, prueba otro juego o reta a alguien a una AUX Battle.", otherGames: "Ver todos los juegos",
     games: {
       aux: ["AUX Battle", "5 segundos, 3 opciones. ¿Cuál es?", "Jugar"],
       bets: ["Apuestas de oído", "Apuesta XP a que un artista pequeño peta", "Apostar"],
@@ -157,6 +161,8 @@ const es = {
     opposite: "Tu antípoda musical", oppositeSub: "Quien peor coincide contigo. Ideal para salir de tu burbuja.",
     need: "Puntúa al menos 2 discos y te buscamos gemelos.", none: "Aún nadie ha puntuado tus mismos discos. Puntúa discos conocidos de tu nicho y vuelve en unos días.",
     teaser: (n: number) => (n === 1 ? "Tienes 1 gemelo de oído" : `Tienes ${n} gemelos de oído`), teaserSub: "Gente que puntúa como tú", login: "Entra para encontrar a tus gemelos de oído.", message: "Escribir",
+    guestTitle: "¿Quién puntúa como tú?", guestText: "Comparamos tus notas disco a disco con las de todo Rela y te enseñamos a quien tiene tu mismo oído.", guestCta: "Entrar y buscarlos",
+    needTitle: "Te faltan un par de discos", rateCta: "Buscar discos que puntuar", noneTitle: "Aún no hay coincidencias",
   },
   passport: {
     nav: "Pasaporte", title: "Pasaporte de conciertos", titleOf: (n: string) => `Pasaporte de ${n}`,
@@ -165,6 +171,7 @@ const es = {
     stamps: (n: number) => `${n} ${n === 1 ? "sello" : "sellos"}`, small: "Lo vi en sala", empty: "Tu pasaporte está en blanco. Añade el primer concierto al que fuiste.", emptyOther: "Pasaporte en blanco.",
     remove: "Quitar", badDate: "Pon una fecha que ya haya pasado.", noArtist: "No encontramos a ese artista.", dup: "Ese concierto ya está sellado.", pick: "Elige un artista de la lista.",
     teaser: "Pasaporte de conciertos", teaserSub: "Sella los conciertos a los que vas", cities: (n: number) => `${n} ${n === 1 ? "ciudad" : "ciudades"}`, smallN: (n: number) => `${n} en sala pequeña`,
+    guestTitle: "Tu pasaporte espera su primer sello", guestText: "Entra para sellar cada concierto al que vas y llevar la cuenta de salas, ciudades y artistas que viste antes de que petaran.", emptyTitle: "Pasaporte en blanco",
   },
   quiz: {
     nav: "AUX Battle", title: (a: string) => `AUX Battle: ${a}`, kicker: "¿Quién se queda el AUX?",
@@ -179,6 +186,8 @@ const es = {
     global: "Clasificación AUX Battle", globalSub: "Primero quien más acierta; si empatan, quien lo hace más rápido.", globalRow: (n: number) => `${n} ${n === 1 ? "artista" : "artistas"}`,
     invite: (a: string) => `AUX Battle: ${a}`, inviteSub: "¿Reconoces sus canciones en 5 segundos?", notEnough: "Este artista aún no tiene suficientes canciones para una AUX Battle.", login: "Entra para salir en la clasificación.",
     shareText: (a: string, c: number, n: number) => `He acertado ${c}/${n} canciones de ${a} en la AUX Battle de Rela. ¿Me quitas el AUX?`, error: "Se ha cortado la partida. Empieza otra.",
+    cut: "Se ha cortado el cable", wasIt: (s: string) => `Era «${s}»`, which2: "¿Ya lo tienes?", ready: "Prepárate…", keys: "Juega con el teclado: 1, 2, 3 · R para repetir",
+    gradeLabel: (g: string) => `Nota ${g}`, bestStreak: (n: number) => `Mejor racha ×${n}`, fastest: (s: string) => `Más rápida: ${s} s`, recap: "Las canciones de la partida",
   },
 
   clubs: {
@@ -413,6 +422,7 @@ const en: Dict = {
     endRate: "Rate more albums", endTwins: "See ear twins", again: "Back to the start",
     empty: "Nobody to show you yet. Rate a few albums and come back.", login: "Sign in to see who sounds like you",
     loginSub: "We show you people who rate like you, with their song on repeat playing.",
+    guestTitle: "People who sound like you", emptyTitle: "No frequencies for you yet",
     notifWave: (k: string) => `reacted to your profile: ${k}`, notifMatch: "and you reacted to each other: it's a connection",
     menu: "Frequencies", menuSub: "people who sound like you",
   },
@@ -511,12 +521,15 @@ const en: Dict = {
     card: { kicker: "EAR BET", bet: (f) => `I bet at ${f} fans`, goal: (m, f, d) => `Target ×${m}: ${f} fans before ${d}`, now: (f) => `Today: ${f} fans`, won: "CALLED IT", lost: "MISSED", open: "LIVE", cta: "Dare to bet? Rela Music" },
     shareText: (a, m) => `I'm betting ${a} multiplies their fans by ${m}. Save this.`, shareWonText: (a, m) => `Told you: I bet on ${a} and their fans multiplied by ${m}.`,
     by: (h) => `@${h}'s bet`, cta: "Place your bet",
+    ticketNo: (id) => `No. ${id}`, stakeLbl: "Staked", multLbl: "Target", until: (d) => `until ${d}`, prize: (n) => `Prize: ${n} XP`, stamped: "Stamped!", liveLbl: "Live",
   },
   play: {
     nav: "Play", title: "Play", kicker: "Ear games", sub: "Search an artist and play with them, or pick a game.",
     ph: "Search an artist…", phAux: "Whose songs do you know by heart? Search…", phBet: "Search a small artist about to blow up…",
     fans: (n) => `${n} fans`, under: "bettable", profile: "Profile", bet: "Bet", none: (q) => `We couldn't find “${q}”. Try another name.`,
     homeTitle: "Play", homeSub: "Search an artist and prove you've got an ear",
+    featured: "Start here", navLabel: "Games",
+    setupTitle: "This game isn't plugged in yet", setupText: "Its database is missing. While it gets connected, try another game or challenge someone to an AUX Battle.", otherGames: "See all games",
     games: {
       aux: ["AUX Battle", "5 seconds, 3 options. Which one?", "Play"],
       bets: ["Ear bets", "Bet XP a small artist blows up", "Bet"],
@@ -543,6 +556,8 @@ const en: Dict = {
     opposite: "Your musical opposite", oppositeSub: "The person you match least. Perfect for leaving your bubble.",
     need: "Rate at least 2 records and we'll find your twins.", none: "Nobody has rated your records yet. Rate well-known records from your niche and come back in a few days.",
     teaser: (n) => (n === 1 ? "You have 1 ear twin" : `You have ${n} ear twins`), teaserSub: "People who rate like you", login: "Sign in to find your ear twins.", message: "Message",
+    guestTitle: "Who rates like you?", guestText: "We compare your scores record by record with everyone on Rela and show you who has your ear.", guestCta: "Sign in and find them",
+    needTitle: "Just a couple of records to go", rateCta: "Find records to rate", noneTitle: "No matches yet",
   },
   passport: {
     nav: "Passport", title: "Gig passport", titleOf: (n) => `${n}'s passport`,
@@ -551,6 +566,7 @@ const en: Dict = {
     stamps: (n) => `${n} ${n === 1 ? "stamp" : "stamps"}`, small: "Saw them in a small room", empty: "Your passport is blank. Add the first gig you went to.", emptyOther: "Blank passport.",
     remove: "Remove", badDate: "Pick a date that has already passed.", noArtist: "We couldn't find that artist.", dup: "That gig is already stamped.", pick: "Pick an artist from the list.",
     teaser: "Gig passport", teaserSub: "Stamp the gigs you go to", cities: (n) => `${n} ${n === 1 ? "city" : "cities"}`, smallN: (n) => `${n} in small rooms`,
+    guestTitle: "Your passport is waiting for its first stamp", guestText: "Sign in to stamp every gig you go to and keep count of rooms, cities and artists you saw before they blew up.", emptyTitle: "Blank passport",
   },
   quiz: {
     nav: "AUX Battle", title: (a) => `AUX Battle: ${a}`, kicker: "Who keeps the AUX?",
@@ -565,6 +581,8 @@ const en: Dict = {
     global: "AUX Battle leaderboard", globalSub: "Most correct first; on a tie, whoever was fastest.", globalRow: (n) => `${n} ${n === 1 ? "artist" : "artists"}`,
     invite: (a) => `AUX Battle: ${a}`, inviteSub: "Can you spot their songs in 5 seconds?", notEnough: "This artist doesn't have enough songs for an AUX Battle yet.", login: "Log in to appear on the leaderboard.",
     shareText: (a, c, n) => `I got ${c}/${n} ${a} songs right in Rela's AUX Battle. Can you take the AUX from me?`, error: "The game was cut off. Start another one.",
+    cut: "The cable got pulled", wasIt: (s) => `It was “${s}”`, which2: "Got it yet?", ready: "Get ready…", keys: "Play with your keyboard: 1, 2, 3 · R to replay",
+    gradeLabel: (g) => `Grade ${g}`, bestStreak: (n) => `Best streak ×${n}`, fastest: (s) => `Fastest: ${s} s`, recap: "This game's songs",
   },
 
   clubs: {

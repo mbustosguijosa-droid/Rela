@@ -10,6 +10,7 @@ import { Avatar } from "@/components/Avatar";
 import { RANKS } from "@/lib/xp";
 import { HowSteps } from "@/components/HowSteps";
 import { EarsNav } from "@/components/EarsNav";
+import { GameEmpty } from "@/components/GameEmpty";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.early.rankTitle }; }
 
@@ -29,7 +30,7 @@ export default async function Oidos() {
       </section>
       <HowSteps t={t} steps={t.how.ears} />
 
-      {data === null ? <p className="empty">{t.early.setup}</p> : (
+      {data === null ? <GameEmpty k="ears" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} note={t.early.setup} /> : (
         <div className="oidos-cols">
           <section className="section">
             <div className="sec-head"><h2>{t.early.rankTitle}</h2></div>

@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n-server";
 import { HowSteps } from "@/components/HowSteps";
 import { EarsNav } from "@/components/EarsNav";
 import { Avatar } from "@/components/Avatar";
+import { GameEmpty } from "@/components/GameEmpty";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.quiz.global }; }
 
@@ -32,7 +33,7 @@ export default async function QuizBoard() {
         <GameArt k="aux" />
       </section>
       <HowSteps t={t} steps={t.how.quiz} />
-      {error ? <p className="empty">{t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")}</p> : (
+      {error ? <GameEmpty k="aux" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} note={t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")} /> : (
         <div className="oidos-cols">
           <section className="section">
             {top.length ? <ol className="ears">{top.map(([id, s], i) => { const p = P.get(id); if (!p) return null; return (

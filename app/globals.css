@@ -2096,20 +2096,7 @@ main { overflow-x: clip }
 .noche .game { border-color: color-mix(in srgb, var(--gbg) 60%, black) }
 .noche .g-aux.game { border-color: var(--line) }
 
-/* animaciones de los dibujos al pasar el cursor */
-.game-art [class^="ga-"] { transform-box: fill-box; transform-origin: center }
-.ga-spin { animation: aux-spin 6s linear infinite; animation-play-state: paused }
-.game:hover .ga-spin, .game-hero .ga-spin { animation-play-state: running }
-.ga-plug { transition: translate .4s var(--ease-out) } .game:hover .ga-plug { translate: -10px 0 }
-.ga-tilt { transition: rotate .4s var(--ease-out) } .game:hover .ga-tilt { rotate: -5deg }
-.ga-draw { stroke-dasharray: 80; stroke-dashoffset: 0 } .game:hover .ga-draw { animation: ga-draw .8s var(--ease-out) }
-@keyframes ga-draw { from { stroke-dashoffset: 80 } }
-.ga-bar { transform-origin: bottom; transition: scale .5s var(--ease-out) var(--d) } .game:hover .ga-bar { scale: 1 1.25 }
-.ga-stamp { transition: translate .25s cubic-bezier(.5,0,.3,1.4), scale .25s } .game:hover .ga-stamp { animation: ga-stamp .6s cubic-bezier(.5,0,.3,1.4) }
-@keyframes ga-stamp { 0% { translate: 0 -18px; scale: 1.15 } 60% { translate: 0 2px; scale: .95 } }
-.ga-l, .ga-r { transition: translate .5s var(--ease-out) } .game:hover .ga-l { translate: 8px 0 } .game:hover .ga-r { translate: -8px 0 }
-.ga-wave { opacity: .9 } .game:hover .ga-wave { animation: ga-wave 1.2s var(--d) ease-out infinite }
-@keyframes ga-wave { 0% { opacity: 0; scale: .7 } 40% { opacity: 1 } 100% { opacity: 0; scale: 1.15 } }
+/* Las animaciones de los dibujos de los juegos están en app/styles/juegos.css */
 
 .game-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: center; gap: 16px; margin: 18px 0 4px; padding: clamp(20px, 3.4vw, 36px); border-radius: 22px; background: var(--gbg, var(--surface)); color: var(--gink, var(--fg)); border: 1.5px solid #1b1814 }
 .game-hero h1 { font-size: clamp(32px, 5.4vw, 56px); font-weight: 800; line-height: 1.02 }
