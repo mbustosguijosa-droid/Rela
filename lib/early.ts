@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getArtist, pool } from "./deezer";
+import { catalogWriter } from "./releases";
 
 /** Un artista que alguien puntuó pronto, con sus fans de entonces y de ahora. */
 export type EarlyFind = {
@@ -76,7 +77,7 @@ export async function getEarRanking(sb: SupabaseClient, canRefresh: boolean) {
     await Promise.all(stale.map(async (r, i) => {
       const n = fresh[i]?.nb_fan; if (n == null) return;
       fansNow.set(r.releases!.artist_id, n);
-      await sb.from("releases").update({ artist_fans: n, cached_at: new Date().toISOString() }).eq("artist_id", r.releases!.artist_id);
+      await catalogWriter(sb).from("releases").update({ artist_fans: n, cached_at: new Date().toISOString() }).eq("artist_id", r.releases!.artist_id);
     }));
   }
 

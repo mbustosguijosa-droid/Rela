@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { releasesByIds, type ReleaseRow } from "./releases";
+import { supabaseAdmin } from "./supabase/admin";
 
 const DAY = 864e5;
 
@@ -66,7 +67,8 @@ export async function getChallenge(sb: SupabaseClient, userId: string): Promise<
     }
   }
   // Reto completado: queda guardado y da experiencia (una vez por semana)
-  if (done >= ch.goal) await sb.from("challenges_done").upsert({ user_id: userId, week: weekNumber(), kind: ch.k }, { ignoreDuplicates: true });
+  // Lo escribe el servidor: desde la migración 014 los usuarios no pueden insertar retos completados.
+  if (done >= ch.goal) await (supabaseAdmin() ?? sb).from("challenges_done").upsert({ user_id: userId, week: weekNumber(), kind: ch.k }, { ignoreDuplicates: true });
   return { k: ch.k, goal: ch.goal, done: Math.min(done, ch.goal), daysLeft, level: ch.k === "under" ? "under" : ch.k === "culto" ? "culto" : undefined };
 }
 
