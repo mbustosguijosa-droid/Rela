@@ -1,5 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAlbum, getArtist } from "./deezer";
+import { supabaseAdmin } from "./supabase/admin";
+
+/**
+ * Cliente para escribir en el catálogo de discos. Desde la migración 014 los usuarios ya no pueden
+ * escribir en `releases`: lo hace el servidor con la clave secreta. Si no está configurada (por ejemplo
+ * en las vistas previas), se usa el cliente del usuario, que solo funciona antes de aplicar la 014.
+ */
+export const catalogWriter = (sb: SupabaseClient): SupabaseClient => supabaseAdmin() ?? sb;
 
 export type ReleaseRow = {
   id: number; title: string; artist_id: number; artist_name: string; artist_fans: number | null;
@@ -18,7 +26,8 @@ export async function ensureRelease(sb: SupabaseClient, id: number): Promise<Rel
     cover_url: a.cover_big, record_type: a.record_type, release_date: a.release_date || null,
     tracks: a.tracks.data.map((t) => ({ id: t.id, title: t.title })), cached_at: new Date().toISOString(),
   };
-  await sb.from("releases").upsert(row);
+  const { error } = await catalogWriter(sb).from("releases").upsert(row);
+  if (error) { console.warn(`releases: no se pudo guardar ${id}: ${error.message}`); return existing ?? null; }
   return row;
 }
 
