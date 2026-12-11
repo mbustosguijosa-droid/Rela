@@ -127,7 +127,8 @@
 .rv-score.s-none { border-style: dashed; box-shadow: none }
 .rv-album { margin-top: 8px; font-size: 13.5px }
 .rv-album b { font-family: var(--f-display); font-size: 16px; letter-spacing: -.01em }
-.rv-text { margin-top: 12px; padding-left: 14px; border-left: 3px solid var(--brand); font-size: 16px; line-height: 1.6; text-wrap: pretty }
+.rv-text { position: relative; margin-top: 12px; padding-left: 26px; font-size: 16px; line-height: 1.6; text-wrap: pretty }
+.rv-text::before { content: "\201C"; position: absolute; left: -2px; top: -10px; font-family: var(--f-display); font-size: 44px; font-weight: 800; line-height: 1; color: var(--brand) }
 .featured .rv-text { font-size: 17px }
 .rv .tr-link { margin-left: 8px; font-size: 12px }
 .paper .react { height: 32px; padding: 0 12px; border-radius: 99px; border: 1.5px solid var(--fg); background: var(--surface); color: var(--fg); box-shadow: 2px 2px 0 var(--sh);
