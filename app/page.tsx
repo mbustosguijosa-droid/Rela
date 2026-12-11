@@ -32,7 +32,6 @@ import { HowSteps } from "@/components/HowSteps";
 import { PaintStain } from "@/components/PaintStain";
 import { TextRotate } from "@/components/TextRotate";
 import { CoverAccordion } from "@/components/CoverAccordion";
-import { Ticker } from "@/components/Ticker";
 
 export const dynamic = "force-dynamic";
 
@@ -132,8 +131,13 @@ export default async function Home() {
         </div>
         {fanItems.length > 0 && <Fan3D items={fanItems} legend={{ fav: t.home.fanFav, drop: t.home.fanDrop, new: t.home.fanNew }} />}
       </section>
-      <Ticker label={t.home.nowPlaying} items={chart.slice(0, 12)} />
       {!user && <HowSteps t={t} steps={t.how.home} />}
+
+      <section className="section">
+        <div className="sec-head"><h2>{t.home.chart}</h2><span>{t.home.chartSub}</span></div>
+        {chart.length >= 5 && <CoverAccordion items={chart.slice(0, 5).map((a, i) => ({ key: String(a.id), href: `/album/${a.id}`, cover: a.cover_big ?? a.cover_medium, alt: t.common.coverOf(a.title), title: a.title, sub: a.artist?.name, badge: i + 1 }))} />}
+        <div className="row chart-rest">{chart.slice(chart.length >= 5 ? 5 : 0, 12).map((a) => <Poster key={a.id} a={a} />)}</div>
+      </section>
 
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore} →</Link></div>
@@ -208,11 +212,6 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="section">
-        <div className="sec-head"><h2>{t.home.chart}</h2><span>{t.home.chartSub}</span></div>
-        {chart.length >= 5 && <CoverAccordion items={chart.slice(0, 5)} t={t} />}
-        <div className="row chart-rest">{chart.slice(chart.length >= 5 ? 5 : 0, 12).map((a) => <Poster key={a.id} a={a} />)}</div>
-      </section>
     </div>
   );
 }

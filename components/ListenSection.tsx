@@ -2,7 +2,11 @@ import Link from "next/link";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getMusic } from "@/lib/music";
-import { PlayRow, SourceIcon } from "./Music";
+import { PlayRow, SourceIcon, playHref } from "./Music";
+import { CoverAccordion } from "./CoverAccordion";
+import { Icon } from "./Icon";
+import { cls, f1 } from "@/lib/format";
+import { timeAgoT } from "@/lib/i18n";
 
 /** Fila del inicio: tus últimas escuchas de Spotify/Last.fm, listas para puntuar con un toque. */
 export async function ListenSection() {
@@ -35,7 +39,21 @@ export async function ListenSection() {
         <div><h2>{t.music.recent}</h2><span>{t.music.recentSub}</span></div>
         <Link href="/perfil/musica" className="src-link">{snap && <SourceIcon s={snap.source} />}{t.music.settings}</Link>
       </div>
-      {plays.length ? <PlayRow plays={plays} t={t} scores={scores} /> : <p className="empty">{t.music.empty}</p>}
+      {plays.length >= 5 ? (
+        <>
+          {/* Las 5 últimas en acordeón de portadas; las demás, en la fila de siempre */}
+          <CoverAccordion items={plays.slice(0, 5).map((p, i) => {
+            const sc = p.deezer != null ? scores.get(p.deezer) : undefined;
+            return {
+              key: i + p.track + (p.at ?? ""), href: playHref(p), cover: p.cover, alt: t.common.coverOf(p.album || p.track),
+              title: p.track, sub: [p.artist, p.now ? t.music.nowPlaying : p.at ? timeAgoT(t, p.at) : ""].filter(Boolean).join(" · "),
+              badge: sc !== undefined ? <span className={`ca-score s-${cls(sc)}`}>{f1(sc)}</span> : undefined,
+              tag: sc === undefined ? <span className="rate-chip"><Icon name="star" size={13} filled /> {t.music.rate}</span> : undefined,
+            };
+          })} />
+          {plays.length > 5 && <PlayRow plays={plays.slice(5)} t={t} scores={scores} />}
+        </>
+      ) : plays.length ? <PlayRow plays={plays} t={t} scores={scores} /> : <p className="empty">{t.music.empty}</p>}
     </section>
   );
 }

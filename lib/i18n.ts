@@ -220,7 +220,7 @@ const es = {
   },
   home: {
     title1: "Puntúa tus discos.", title2: "Canción a canción.",
-    title2s: ["Canción a canción.", "Con tus amigos.", "Sin algoritmos.", "Para tus stories."], nowPlaying: "Ahora suena",
+    title2s: ["Canción a canción.", "Con tus amigos.", "Sin algoritmos.", "Para tus stories."],
     intro: "Tu diario musical: puntúa cada canción, descubre qué opina la gente y comparte tus notas en stories.",
     createProfile: "Crear mi perfil gratis", fresh: "Novedades", freshError: "Las novedades no han cargado. Vuelve a intentarlo en un momento.",
     forYou: "Para ti", forYouCount: (n: number) => `Según los ${n} artistas que sigues`, forYouOff: "Sigue a algún artista y empezaremos a recomendarte",
@@ -606,7 +606,7 @@ const en: Dict = {
   },
   home: {
     title1: "Rate your records.", title2: "Track by track.",
-    title2s: ["Track by track.", "With your friends.", "No algorithms.", "Made for stories."], nowPlaying: "Now playing",
+    title2s: ["Track by track.", "With your friends.", "No algorithms.", "Made for stories."],
     intro: "Your music diary: rate every track, see what people think and share your scores in stories.",
     createProfile: "Create my free profile", fresh: "New releases", freshError: "New releases didn't load. Try again in a moment.",
     forYou: "For you", forYouCount: (n) => `Based on the ${n} artists you follow`, forYouOff: "Follow an artist and we'll start recommending",

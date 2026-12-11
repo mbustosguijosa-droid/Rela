@@ -33,7 +33,7 @@ description: Use 21st.dev as the visual reference for any UI work (hero, cards, 
 
 - **Text Rotate** (@danielpetho): `components/TextRotate.tsx`, la frase del titular que va cambiando.
 - **Interactive Image Accordion** (@minhxthanh): `components/CoverAccordion.tsx`, el top 5 del inicio.
-- **Marquesina**: `components/Ticker.tsx`, la cinta «Ahora suena».
+- Descartado por el usuario: la cinta tipo marquesina «Ahora suena». No volver a proponerla.
 - **Halftone Wordmark Footer** (@kedhareswer): `.foot-word` en `app/layout.tsx`.
 - Entrada de secciones al hacer scroll: CSS con `animation-timeline: view()`.
 
