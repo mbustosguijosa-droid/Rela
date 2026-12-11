@@ -15,6 +15,7 @@ const FULL_KEY = "rela:intro:full";
 const SHORT_DAYS = 30;
 /** Al soltar el fader por encima de esto, se entra (no hace falta clavarlo arriba del todo). */
 const SNAP = 0.82;
+const GL_KEY = "rela:intro:gl";
 
 type Me = { id: string; name: string; handle: string; avatar_url: string | null; accent: string } | null;
 type Friend = { id: string; handle: string; name: string; avatar_url: string | null; accent: string };
@@ -38,6 +39,8 @@ export function ReplayIntro({ label }: { label: string }) {
 
 /** Equipos modestos: ahorro de datos, poca memoria o pocos núcleos, o una gráfica por software. */
 function detectLite() {
+  // Para probar: localStorage "rela:intro:gl" = "full" o "lite" fuerza una versión (y la escena no se degrada sola)
+  try { const f = localStorage.getItem(GL_KEY); if (f === "full" || f === "lite") return f === "lite"; } catch { /* nada */ }
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   if (nav.connection?.saveData) return true;
   if (nav.deviceMemory !== undefined && nav.deviceMemory <= 3) return true;
@@ -93,7 +96,8 @@ function VolRail({ level, onChange, label, bubble, nudge, hot }: { level: number
   return (
     <div
       ref={ref}
-      className={`vrail ${nudge ? "nudge" : ""} ${dragging ? "drag" : ""} ${hot ? "hot" : ""} ${level < 0.02 ? "asleep" : ""}`}
+      // Etapas del volumen (como en la escena): 1 asiente al ritmo, 2 baila con los cascos latiendo, 3 a tope
+      className={`vrail st${level < 0.05 ? 0 : level < 0.4 ? 1 : hot ? 3 : 2} ${nudge ? "nudge" : ""} ${dragging ? "drag" : ""} ${hot ? "hot" : ""} ${level < 0.02 ? "asleep" : ""}`}
       role="slider"
       tabIndex={0}
       aria-label={label}
@@ -239,7 +243,9 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
       setTimeout(() => leave(), to ? 140 : 0);
     };
     // Red de seguridad: si la animación no acaba (gráfica muy lenta, pestaña en segundo plano), se entra igual
-    const safety = setTimeout(done, 2600);
+    let slow = 1;
+    try { slow = Math.max(1, Number(localStorage.getItem("rela:intro:slow")) || 1); } catch { /* nada */ }
+    const safety = setTimeout(done, 2600 * slow);
     if (!scene.current) { setTimeout(done, 200); return; }
     scene.current.enter(done);
   }, [router, leave]);
@@ -340,11 +346,13 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
     if (!visible || short || scene.current || !holder.current) return;
     let cancelled = false;
     const lite = detectLite();
+    let forced = false;
+    try { forced = !!localStorage.getItem(GL_KEY); } catch { /* nada */ }
     import("./scene3d").then(({ createScene }) => {
       if (cancelled || !holder.current) return;
       try {
         scene.current = createScene(holder.current, info, (a) => actionRef.current(a), {
-          lite,
+          lite, forced,
           onLevel: (l, final) => levelRef.current(l, final, true),
           cue: (k) => { const s = sound(); if (k === "pop") s?.pop(); else if (k === "lamp") s?.click(); else s?.peel(); },
         });
