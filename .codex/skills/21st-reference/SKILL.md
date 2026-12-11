@@ -35,6 +35,7 @@ description: Use 21st.dev as the visual reference for any UI work (hero, cards, 
 - **Interactive Image Accordion** (@minhxthanh): `components/CoverAccordion.tsx`, solo en «Tus últimas escuchas».
 - **3D CD Disc Carousel** (@kedhareswer): `components/DiscCarousel.tsx`, «Lo más escuchado ahora» arriba del inicio (motion/react, arrastre, autoplay).
 - Descartado por el usuario: la cinta tipo marquesina «Ahora suena». No volver a proponerla.
+- **Immersive Full Screen Navigation** (@hyperiux) + **Text roll navigation** (@reuno-ui): `components/MenuButton.tsx`, el menú a pantalla completa con tocadiscos.
 - **Halftone Wordmark Footer** (@kedhareswer): `.foot-word` en `app/layout.tsx`.
 - Entrada de secciones al hacer scroll: CSS con `animation-timeline: view()`.
 
