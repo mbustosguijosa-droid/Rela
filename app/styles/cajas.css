@@ -1,1 +1,302 @@
-/* Estilos de cajas: se cargan después de globals.css. */
+/* Estilos de cajas: se cargan después de globals.css.
+   Tarjetas de disco, reseñas, disco de la semana, cajas vacías, puntuador, planes y los pequeños gestos
+   de botones, chips, campos y cabeceras de sección. Todo en papel, tinta y sombra dura. */
+
+/* =====================================================================
+   1. TARJETAS DE DISCO (.poster)
+   Idea de las tarjetas con barra que sube al pasar el ratón («Hover Effect», 21st.dev):
+   la funda se levanta y se ladea, la portada se acerca dentro de su marco y asoma «Puntuar».
+   ===================================================================== */
+.poster { position: relative; gap: 9px; border-radius: 6px; -webkit-tap-highlight-color: transparent }
+.poster .pf { position: relative; display: block; overflow: hidden; border: var(--ink, 2px solid currentColor); border-radius: 4px; background: var(--surface-2);
+  box-shadow: 0 0 0 var(--sh, #000); transition: translate .32s var(--ease-out), rotate .32s var(--ease-out), box-shadow .32s var(--ease-out) }
+.paper .poster .pf .cover, .poster .pf .cover { border: 0; border-radius: 0; outline: 0; box-shadow: none; transform: none; transition: scale .55s var(--ease-out), filter .3s var(--ease-out) }
+.pf-cta { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; border-radius: 5px;
+  font: 700 12px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-ink); background: var(--brand); border: 1.5px solid var(--fg);
+  box-shadow: 2px 2px 0 var(--fg); translate: 0 calc(100% + 12px); transition: translate .32s var(--ease-out) }
+.pf-cta svg { width: 13px; height: 13px; flex: none }
+.poster .t { transition: color .2s var(--ease-out) }
+/* La fecha o el dato de abajo, como un pie de foto a máquina */
+.poster > .m:not(.cult-m) { margin-top: -5px; font: 500 11.5px/1.3 var(--f-mono); letter-spacing: .02em; text-transform: uppercase }
+.poster > div:not(.m) .a { margin-top: 1px }
+
+@media (hover: hover) {
+  .paper .poster:hover .pf .cover, .poster:hover .pf .cover { transform: none; box-shadow: none; scale: 1.07 }
+  .poster:hover .pf, .poster:focus-visible .pf { translate: 0 -5px; rotate: -1.2deg; box-shadow: 6px 6px 0 var(--sh, #000) }
+  .poster:hover .pf-cta, .poster:focus-visible .pf-cta { translate: 0 0 }
+  .poster:hover .t { color: var(--brand-text) }
+  /* Fila: al pasar por una portada, las demás se apagan un poco y la elegida destaca */
+  .row:has(.poster:hover) .poster:not(:hover) .pf .cover { filter: saturate(.55) brightness(.97) }
+}
+/* Pulsar (dedo o ratón): la funda se hunde en el papel */
+.poster:active .pf, .paper .poster:active .pf { translate: 2px 2px; rotate: 0deg; box-shadow: 0 0 0 var(--sh, #000); transition-duration: .08s }
+.poster:active .pf .cover, .paper .poster:active .pf .cover { transform: none; scale: 1.02 }
+.poster:focus-visible { outline: 0 }
+.poster:focus-visible .pf { outline: 3px solid var(--brand); outline-offset: 3px }
+
+/* Entrada escalonada de las filas y rejillas de discos */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.row, .grid) > .poster { animation: pf-in .55s var(--ease-out) both }
+  :is(.row, .grid) > .poster:nth-child(2) { animation-delay: 45ms } :is(.row, .grid) > .poster:nth-child(3) { animation-delay: 90ms }
+  :is(.row, .grid) > .poster:nth-child(4) { animation-delay: 135ms } :is(.row, .grid) > .poster:nth-child(5) { animation-delay: 180ms }
+  :is(.row, .grid) > .poster:nth-child(6) { animation-delay: 225ms } :is(.row, .grid) > .poster:nth-child(n+7) { animation-delay: 270ms }
+}
+@keyframes pf-in { from { opacity: 0; translate: 0 14px } }
+
+/* Filas horizontales: flechas con ratón y un fundido solo en el lado donde queda más */
+.row-wrap { position: relative }
+.row-wrap > .row { --fl: 0px; --fr: 64px; padding: 9px 6px 16px; margin: -5px -6px 0; scroll-padding-inline: 6px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent) }
+.row-wrap[data-start="false"] > .row { --fl: 48px }
+.row-wrap[data-end="true"] > .row { --fr: 0px }
+.row-nav { display: none }
+@media (hover: hover) and (pointer: fine) {
+  .row-nav { position: absolute; z-index: 3; top: calc(clamp(148px, 15vw, 188px) / 2 - 16px); display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+    border-radius: 50%; border: var(--ink, 2px solid currentColor); background: var(--surface); color: var(--fg); box-shadow: 3px 3px 0 var(--sh, #000); cursor: pointer;
+    opacity: 0; scale: .8; pointer-events: none; transition: opacity .2s var(--ease-out), scale .2s var(--ease-out), translate .12s var(--ease-out), box-shadow .12s var(--ease-out) }
+  .row-nav svg { width: 18px; height: 18px }
+  .row-nav.prev { left: -16px } .row-nav.next { right: -16px }
+  .row-wrap:hover[data-start="false"] .row-nav.prev, .row-wrap:hover[data-end="false"] .row-nav.next { opacity: 1; scale: 1; pointer-events: auto }
+  .row-nav:hover { background: var(--brand); color: var(--brand-ink); translate: -1px -1px; box-shadow: 4px 4px 0 var(--sh, #000) }
+  .row-nav:active { translate: 2px 2px; box-shadow: 0 0 0 var(--sh, #000) }
+}
+
+/* =====================================================================
+   2. CAJAS VACÍAS (EmptyState)
+   Idea de «Empty State» (@serafimcloud, 21st.dev): tres fundas apiladas que se abren en abanico.
+   ===================================================================== */
+.es { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; text-align: center; gap: 14px; padding: 34px 24px 30px;
+  border: 2px dashed color-mix(in srgb, var(--fg) 45%, transparent); border-radius: 14px;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--brand-tint) 70%, transparent), transparent 70%), color-mix(in srgb, var(--surface) 55%, transparent) }
+.es::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--dots) 0 0 / 10px 10px; opacity: .28;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 32%, #000, transparent); mask-image: radial-gradient(closest-side at 50% 32%, #000, transparent) }
+.es-art { position: relative; width: 170px; height: 96px }
+.es-sleeve { position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px; display: grid; place-items: center;
+  border: 2px solid var(--fg); border-radius: 6px; background: var(--surface); color: var(--fg); box-shadow: 3px 3px 0 var(--sh, #000);
+  transition: transform .5s cubic-bezier(.3, 1.4, .5, 1) }
+.es-sleeve svg { width: 40px; height: 40px }
+.es-l { transform: translateX(-36px) rotate(-11deg) scale(.84); background: var(--brand-tint); color: var(--brand-text) }
+.es-r { transform: translateX(36px) rotate(11deg) scale(.84); background: color-mix(in srgb, var(--accent) 24%, var(--surface)) }
+.es-c { z-index: 1; background: var(--brand); color: var(--brand-ink); animation: es-bob 3.6s ease-in-out infinite }
+@keyframes es-bob { 50% { translate: 0 -4px; rotate: -3deg } }
+.es:hover .es-l { transform: translateX(-56px) translateY(-6px) rotate(-19deg) scale(.86) }
+.es:hover .es-r { transform: translateX(56px) translateY(-6px) rotate(19deg) scale(.86) }
+.es-txt { display: grid; gap: 6px; justify-items: inherit }
+.es-title { font: 800 clamp(19px, 2.1vw, 23px)/1.18 var(--f-display); letter-spacing: -.025em; max-width: 30ch; text-wrap: balance }
+.es-txt p { margin: 0; color: var(--muted); max-width: 48ch; line-height: 1.5; font-size: 14.5px; text-wrap: pretty }
+.es-cta { margin-top: 2px; gap: 8px }
+.es-cta span { transition: translate .25s var(--ease-out) }
+.es-cta:hover span { translate: 3px 0 }
+/* Compacta: en línea, para huecos dentro de una sección */
+.es-compact { grid-template-columns: auto minmax(0, 1fr) auto; justify-items: start; align-items: center; text-align: left; gap: 18px; padding: 16px 22px 16px 14px }
+.es-compact::before { -webkit-mask-image: radial-gradient(closest-side at 8% 50%, #000, transparent); mask-image: radial-gradient(closest-side at 8% 50%, #000, transparent) }
+.es-compact .es-art { width: 104px; height: 64px }
+.es-compact .es-sleeve { width: 52px; height: 52px; margin: -26px 0 0 -26px; box-shadow: 2px 2px 0 var(--sh, #000) }
+.es-compact .es-sleeve svg { width: 28px; height: 28px }
+.es-compact .es-l { transform: translateX(-24px) rotate(-11deg) scale(.84) } .es-compact .es-r { transform: translateX(24px) rotate(11deg) scale(.84) }
+.es-compact:hover .es-l { transform: translateX(-34px) translateY(-3px) rotate(-18deg) scale(.86) } .es-compact:hover .es-r { transform: translateX(34px) translateY(-3px) rotate(18deg) scale(.86) }
+.es-compact .es-title { font-size: 17px; max-width: none }
+.es-compact .es-txt { gap: 3px }
+.es-compact .es-txt p { font-size: 14px }
+@media (max-width: 620px) {
+  .es { padding: 28px 18px 24px }
+  .es-compact { grid-template-columns: auto minmax(0, 1fr); padding: 14px 16px 16px 8px; gap: 10px 12px }
+  .es-compact .es-cta { grid-column: 1 / -1; justify-self: stretch }
+}
+.featured + section .es, #resenas .es { margin-top: 14px }
+
+/* =====================================================================
+   3. RESEÑAS (.rv) Y CAJA PARA ESCRIBIR
+   La nota es un sello de color que se lee de un vistazo; el texto va como cita de fanzine.
+   ===================================================================== */
+.paper .rv { position: relative; gap: 18px; padding: 18px 20px 16px; margin-bottom: 16px; border: var(--ink); border-radius: 10px; background: var(--surface); box-shadow: 4px 4px 0 var(--sh) }
+.paper .rv:last-child { border-bottom: var(--ink) }
+.paper .rv.with-cover { grid-template-columns: 92px minmax(0, 1fr) }
+.rv.with-cover > a { align-self: start }
+.paper .rv.with-cover .cover { border: var(--ink); border-radius: 3px; rotate: -2.5deg; box-shadow: 3px 3px 0 var(--sh); transition: rotate .3s var(--ease-out), scale .3s var(--ease-out) }
+.rv-head { gap: 10px; align-items: center }
+.who-l { flex: 0 1 auto; gap: 10px; color: var(--fg) }
+.rv-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25 }
+.rv-who b { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rv-who small { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rv-head .rv-score { margin-left: auto; flex: none; display: inline-flex; align-items: baseline; gap: 1px; padding: 7px 10px 6px; font: 700 22px/1 var(--f-mono); letter-spacing: -.02em;
+  border: 2px solid currentColor; border-radius: 7px; rotate: 3deg; background: color-mix(in srgb, currentColor 10%, var(--surface)); box-shadow: 2px 2px 0 currentColor;
+  transition: rotate .3s var(--ease-out), scale .3s var(--ease-out) }
+.rv-score small { font-size: 11px; font-weight: 600; opacity: .75 }
+.rv-score.s-none { border-style: dashed; box-shadow: none }
+.rv-album { margin-top: 8px; font-size: 13.5px }
+.rv-album b { font-family: var(--f-display); font-size: 16px; letter-spacing: -.01em }
+.rv-text { margin-top: 12px; padding-left: 14px; border-left: 3px solid var(--brand); font-size: 16px; line-height: 1.6; text-wrap: pretty }
+.featured .rv-text { font-size: 17px }
+.rv .tr-link { margin-left: 8px; font-size: 12px }
+.paper .react { height: 32px; padding: 0 12px; border-radius: 99px; border: 1.5px solid var(--fg); background: var(--surface); color: var(--fg); box-shadow: 2px 2px 0 var(--sh);
+  transition: translate .12s var(--ease-out), box-shadow .12s var(--ease-out), background-color .2s }
+.paper .react:active { translate: 2px 2px; box-shadow: 0 0 0 var(--sh) }
+.paper .react.on { background: var(--brand-tint); border-color: var(--brand); color: var(--fg); box-shadow: 2px 2px 0 var(--brand) }
+.react > span { display: inline-block }
+.react.on > span { animation: react-pop .42s cubic-bezier(.3, 1.7, .5, 1) }
+@keyframes react-pop { 40% { scale: 1.45; rotate: -12deg } }
+@media (hover: hover) {
+  .paper .rv:hover { scale: 1; background-color: var(--surface); translate: -2px -2px; box-shadow: 6px 6px 0 var(--sh) }
+  .rv:hover .rv-score { rotate: 0deg; scale: 1.06 }
+  .rv.with-cover:hover .cover { rotate: 0deg; scale: 1.04 }
+  .paper .react:hover { translate: -1px -1px; box-shadow: 3px 3px 0 var(--sh) }
+}
+/* Móvil: la portada pequeña junto al autor y el texto a todo el ancho (no una columna estrecha) */
+@media (max-width: 620px) {
+  .paper .rv { padding: 14px 14px 12px }
+  .rv-head > .who-l { flex: 1 1 calc(100% - 110px) }
+  .rv-head > .rv-score { order: 1 } .rv-head > .pill { order: 2 }
+  .rv-head .rv-score { font-size: 19px; padding: 6px 8px 5px }
+  .paper .rv.with-cover { grid-template-columns: 58px minmax(0, 1fr); column-gap: 12px; row-gap: 0 }
+  .rv.with-cover .rv-body { display: contents }
+  .rv.with-cover > a { grid-row: 1 / span 2 }
+  .rv.with-cover :is(.rv-head, .rv-album) { grid-column: 2 }
+  .rv.with-cover .rv-album { margin-top: 6px }
+  .rv.with-cover :is(.rv-text, .reacts, .replies) { grid-column: 1 / -1 }
+  .rv.with-cover .rv-text { margin-top: 14px }
+  .rv-text { font-size: 15.5px }
+}
+/* Dentro de la reseña destacada no hay otra caja dentro de la caja */
+.paper .featured .rv { border: 0; box-shadow: none; padding: 4px 0 12px; margin: 0; background: transparent; translate: none }
+.paper .featured { border: var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--brand); background: linear-gradient(120deg, var(--surface) 55%, color-mix(in srgb, var(--brand-tint) 70%, var(--surface))) }
+.paper .featured .lbl { color: var(--brand-text) }
+
+.paper .composer { border: var(--ink); border-radius: 10px; background: var(--surface); box-shadow: 4px 4px 0 var(--sh) }
+.paper .composer textarea { border: 1.5px solid var(--fg); border-radius: 6px; background: var(--bg); transition: box-shadow .2s var(--ease-out) }
+.composer-guest { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px }
+.composer-guest p { flex: 1 1 220px; margin: 0; font-weight: 500; line-height: 1.45 }
+.cg-av { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 2px dashed var(--fg); color: var(--brand-text); background: var(--brand-tint) }
+.cg-av svg { width: 20px; height: 20px }
+
+/* =====================================================================
+   4. DISCO DE LA SEMANA: tarjeta destacada con la funda, el vinilo asomando y la nota como sello
+   ===================================================================== */
+.paper .wk-feature { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; padding: 22px 26px 22px 24px;
+  background: linear-gradient(110deg, var(--surface) 42%, color-mix(in srgb, var(--brand-tint) 85%, var(--surface))); box-shadow: 5px 5px 0 var(--brand) }
+.wk-feature::after { content: ""; position: absolute; z-index: -1; right: -20px; top: -20px; width: 260px; height: 200px; pointer-events: none; background: var(--dots) 0 0 / 9px 9px; opacity: .45;
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent) }
+.wk-art { position: relative; width: 196px; height: 152px; flex: none }
+.wk-vinyl { position: absolute; left: 50px; top: 8px; width: 136px; height: 136px; border-radius: 50%; border: 2px solid var(--fg);
+  background: radial-gradient(circle, var(--accent) 0 15%, #14110e 16% 18%, transparent 19%), repeating-radial-gradient(circle, #1b1814 0 2px, #2b2621 2px 3.5px);
+  transition: translate .7s var(--ease-out), rotate 1.4s var(--ease-out) }
+.wk-sleeve { position: absolute; z-index: 1; left: 0; top: 4px; width: 144px; height: 144px; overflow: hidden; border: var(--ink); border-radius: 4px; background: var(--surface-2);
+  box-shadow: 4px 4px 0 var(--sh); rotate: -3deg; transition: rotate .4s var(--ease-out), translate .4s var(--ease-out) }
+.wk-sleeve img { display: block; width: 100%; height: 100%; object-fit: cover }
+.wk-blank { display: grid; place-items: center; background: repeating-linear-gradient(-45deg, var(--surface) 0 9px, color-mix(in srgb, var(--brand) 14%, var(--surface)) 9px 11px) }
+.wk-blank b { font: 800 72px/1 var(--f-display); color: var(--brand); text-shadow: 3px 3px 0 var(--fg); animation: wk-q 3.2s ease-in-out infinite }
+@keyframes wk-q { 50% { rotate: -8deg; translate: 0 -3px } }
+.wk-stamp { position: absolute; z-index: 2; left: 104px; bottom: -6px; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%;
+  font: 700 21px/1 var(--f-mono); letter-spacing: -.03em; background: var(--surface); border: 2.5px solid currentColor; box-shadow: 2px 2px 0 currentColor; rotate: 12deg }
+.wk-body { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0 }
+.paper .wk-feature .wk-label { margin-bottom: 4px }
+.wk-kicker { display: inline-flex; align-items: center }
+.wk-kicker em { font: 700 11px/1 var(--f-mono); font-style: normal; letter-spacing: .04em; margin-right: 9px; padding: 4px 7px; border-radius: 3px; background: var(--brand); color: var(--brand-ink) }
+.wk-title { max-width: 100%; font: 800 clamp(23px, 2.8vw, 32px)/1.08 var(--f-display); letter-spacing: -.03em; color: var(--fg); text-wrap: balance;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+a.wk-title { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 4px; transition: text-decoration-color .2s }
+a.wk-title:hover { text-decoration-color: var(--accent) }
+.wk-artist { font-weight: 600; color: var(--muted); font-size: 15px }
+.wk-stats { font: 500 12px var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .03em }
+.paper .wk-feature .wk-empty { margin: 2px 0 0; max-width: 52ch; color: var(--muted); line-height: 1.5 }
+.wk-cta { margin-top: 10px; gap: 8px }
+.wk-cta span { transition: translate .25s var(--ease-out) }
+.wk-cta:hover span { translate: 3px 0 }
+.wk-sub { margin-top: 6px; font-size: 12px; color: var(--muted) }
+@media (hover: hover) {
+  .wk-feature:hover .wk-vinyl { translate: 26px 0; rotate: 140deg }
+  .wk-feature:hover .wk-sleeve { rotate: -6deg; translate: -4px 0 }
+}
+/* El reto, al lado, con el mismo peso visual */
+.paper .weekly .chal { padding: 20px 22px; justify-content: center; gap: 14px }
+.paper .chal.done { box-shadow: 5px 5px 0 var(--hi) }
+.paper .chal-meter i { border-radius: 3px; transition: background-color .3s }
+.paper .chal-meter i.on { background: var(--brand) }
+@media (max-width: 620px) {
+  .paper .wk-feature { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 18px 20px }
+  .wk-art { width: 176px; height: 128px; margin-left: 4px }
+  .wk-vinyl { width: 116px; height: 116px; left: 46px }
+  .wk-sleeve { width: 122px; height: 122px }
+  .wk-stamp { left: 90px; width: 54px; height: 54px; font-size: 18px }
+  .wk-cta { align-self: stretch }
+}
+
+/* =====================================================================
+   5. PUNTUADOR DEL DISCO: filas que responden, estrella con salto y caja «Tu nota»
+   ===================================================================== */
+.paper .track { border-radius: 6px; transition: background-color .2s var(--ease-out) }
+@media (hover: hover) { .paper .track:hover { background: color-mix(in srgb, var(--brand-tint) 55%, transparent) } }
+.paper .track:has(.star.on) { background: color-mix(in srgb, var(--accent) 12%, transparent) }
+.paper .track:has(.star.on) .tt { font-weight: 700 }
+.paper .star { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 19px; cursor: pointer; transition: scale .2s var(--ease-out), color .2s, rotate .3s var(--ease-out) }
+@media (hover: hover) { .paper .star:hover { color: var(--fg); scale: 1.18; rotate: -12deg } }
+.paper .star:active { scale: .85 }
+.paper .star.on { color: var(--accent); text-shadow: 1.5px 1.5px 0 var(--fg); animation: star-pop .5s cubic-bezier(.3, 1.6, .5, 1) }
+@keyframes star-pop { 0% { scale: .6; rotate: -40deg } 60% { scale: 1.35; rotate: 12deg } 100% { scale: 1; rotate: 0deg } }
+.strip { transition: scale .12s var(--ease-out) }
+.strip:active { scale: .985 }
+.strip:focus-visible { outline: 2.5px solid var(--brand); outline-offset: 3px }
+/* «Tu nota» sin nota: un hueco que se ve a propósito, no una raya suelta */
+.my-score .score.s-none { font-size: 0; color: color-mix(in srgb, var(--brand-text) 60%, transparent) }
+.my-score .score.s-none::before { content: "?"; font-size: 64px; display: inline-block; rotate: -6deg }
+.paper .my { box-shadow: 5px 5px 0 var(--sh) }
+.paper .my .out-links a { transition: color .2s, background-size .25s var(--ease-out) }
+
+/* =====================================================================
+   6. PLANES PRO: el plan recomendado se levanta y se distingue
+   ===================================================================== */
+.paper .plan { transition: translate .3s var(--ease-out), box-shadow .3s var(--ease-out) }
+.paper .plan.pro { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 12%, var(--surface)), var(--surface) 46%); box-shadow: 8px 8px 0 var(--c); border-width: 2.5px }
+@media (min-width: 821px) { .plans { align-items: start } .paper .plan.pro { translate: 0 -10px } }
+.paper .plan-pop { padding: 5px 11px; font-size: 12px; rotate: 4deg; box-shadow: 2px 2px 0 var(--fg); transition: rotate .3s var(--ease-out) }
+.paper .plan-cta { transition: translate .12s var(--ease-out), box-shadow .12s var(--ease-out) }
+@media (hover: hover) {
+  .paper .plan:hover { translate: 0 -3px; box-shadow: 9px 9px 0 var(--c) }
+  .paper .plan.pro:hover { translate: 0 -13px; box-shadow: 11px 11px 0 var(--c) }
+  .paper .plan:hover .plan-pop { rotate: -3deg }
+  .paper .plan-cta:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--sh) }
+}
+.paper .plan-cta:active { translate: 3px 3px; box-shadow: 0 0 0 var(--sh) }
+.plan-cta:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px }
+.pro-faq summary { transition: color .2s }
+.pro-faq summary span { transition: rotate .3s var(--ease-out) }
+.pro-faq details[open] summary span { rotate: 45deg }
+
+/* =====================================================================
+   7. GESTOS GLOBALES: cabeceras de sección, botones, chips, campos y foco
+   ===================================================================== */
+/* El enlace de la cabecera de sección se rellena de tinta al pasar (idea de «Draw Random Underline», 21st.dev) */
+.paper .sec-head > a { text-decoration: none; padding: 3px 4px; margin-right: -4px; border-radius: 3px; color: var(--fg);
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 2px no-repeat; transition: background-size .28s var(--ease-out), color .2s }
+.paper .sec-head > a:hover, .paper .sec-head > a:focus-visible { background-size: 100% 100%; color: var(--accent-ink) }
+/* Las cabeceras numeradas: el número se ladea un poco al llegar a la sección con el ratón */
+.paper .section > .sec-head h2::before { transition: rotate .3s var(--ease-out), scale .3s var(--ease-out) }
+@media (hover: hover) { .paper .section:hover > .sec-head h2::before { rotate: -8deg; scale: 1.08 } }
+
+/* Foco visible y del mismo color en todo lo que se puede tocar */
+.paper :is(.btn, .chip, .q, .react, .linkbtn, .sec-head a, .teaser, .club-card, .pcard a, .row-nav, .star, .wk-title, .es-cta):focus-visible { outline: 2.5px solid var(--brand); outline-offset: 3px }
+/* Campos: el foco se ve (sombra violeta de tinta), no solo el cursor */
+.paper :is(.field input, .field textarea, .login-email input, .reply-form input, .composer textarea, .chat-form input, .club-compose input):focus { outline: none; border-color: var(--fg);
+  box-shadow: 3px 3px 0 var(--brand), 0 0 0 4px color-mix(in srgb, var(--brand) 20%, transparent) }
+.paper :is(.field input, .login-email input, .reply-form input, .composer textarea) { transition: box-shadow .18s var(--ease-out), border-color .18s }
+.paper .hero-search:focus-within { box-shadow: 5px 5px 0 var(--brand), 0 0 0 5px color-mix(in srgb, var(--brand) 18%, transparent) }
+/* Botones: el hover de escala se queda en el papel (se levanta), sin crecer a lo loco */
+@media (hover: hover) { .paper .btn:hover, .paper .chip:hover { scale: 1.02 } }
+.paper .btn:disabled, .paper .btn[aria-disabled="true"] { box-shadow: none; translate: none; transform: none; scale: 1; opacity: .55; cursor: not-allowed }
+
+/* Pasos de «Cómo funciona»: sin escalar la fila entera (se montaban los bordes); responde el número */
+@media (hover: hover) {
+  .how-steps li:hover { scale: 1 }
+  .how-steps .hs-n { transition: rotate .3s var(--ease-out), scale .3s var(--ease-out) }
+  .how-steps li:hover .hs-n { rotate: -12deg; scale: 1.12 }
+}
+
+/* =====================================================================
+   8. MOVIMIENTO REDUCIDO
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .poster .pf, .poster .pf .cover, .pf-cta, .es-sleeve, .wk-vinyl, .wk-sleeve, .rv-score, .paper .rv, .paper .plan, .row-nav, .star { transition: none !important }
+  .es-c, .wk-blank b, .react.on > span, .paper .star.on { animation: none !important }
+  .poster:hover .pf .cover, .paper .poster:hover .pf .cover { scale: 1 }
+}

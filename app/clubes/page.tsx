@@ -5,6 +5,7 @@ import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { releasesByIds } from "@/lib/releases";
 import { CreateClub } from "@/components/CreateClub";
+import { EmptyState } from "@/components/EmptyState";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.clubs.title }; }
 
@@ -34,7 +35,7 @@ export default async function Clubes() {
           {user && <details className="invite"><summary><i aria-hidden="true" /><b>{t.clubs.create}</b><em>+</em></summary><CreateClub /></details>}
           {mine.size > 0 && <section className="section"><div className="sec-head"><h2>{t.clubs.mine}</h2></div><div className="club-grid">{clubs.filter((c) => mine.has(c.id)).map(card)}</div></section>}
           <section className="section"><div className="sec-head"><h2>{t.clubs.all}</h2></div>
-            {clubs.length ? <div className="club-grid">{clubs.filter((c) => !mine.has(c.id)).map(card)}</div> : <p className="empty">{t.clubs.empty}</p>}</section>
+            {clubs.length ? <div className="club-grid">{clubs.filter((c) => !mine.has(c.id)).map(card)}</div> : <EmptyState icon="club" title={t.empty.clubsTitle} text={t.empty.clubsText} cta={user ? null : { href: "/entrar?next=/clubes", label: t.nav.enter }} />}</section>
         </>
       )}
     </div>

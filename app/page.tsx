@@ -32,6 +32,8 @@ import { HowSteps } from "@/components/HowSteps";
 import { PaintStain } from "@/components/PaintStain";
 import { TextRotate } from "@/components/TextRotate";
 import { DiscCarousel } from "@/components/DiscCarousel";
+import { EmptyState } from "@/components/EmptyState";
+import { Row } from "@/components/Row";
 
 export const dynamic = "force-dynamic";
 
@@ -145,7 +147,7 @@ export default async function Home() {
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore} →</Link></div>
         {fresh.length ? (
-          <div className="row">{fresh.slice(0, 16).map((a) => <Poster key={a.id} a={a} meta={<div className="m">{fmtDate(a.release_date!, locale)}</div>} />)}</div>
+          <Row>{fresh.slice(0, 16).map((a) => <Poster key={a.id} a={a} meta={<div className="m">{fmtDate(a.release_date!, locale)}</div>} />)}</Row>
         ) : <p className="empty">{t.home.freshError}</p>}
       </section>
 
@@ -174,14 +176,14 @@ export default async function Home() {
         <section className="section">
           <div className="sec-head"><h2>{t.home.forYou}</h2><span>{followedArtists.length ? t.home.forYouCount(followedArtists.length) : taste.length ? t.music.becauseListen(taste.map((a) => a.artist_name).slice(0, 2).join(", ")) : t.home.forYouOff}</span></div>
           {recs.length ? (
-            <div className="row">{recs.slice(0, 12).map((r) => (
+            <Row>{recs.slice(0, 12).map((r) => (
               <Link key={r.track.id} className="poster" href={`/album/${r.track.album.id}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="cover" src={r.track.album.cover_big ?? r.track.album.cover_medium} alt={t.common.coverOf(r.track.album.title)} loading="lazy" />
+                <span className="pf"><img className="cover" src={r.track.album.cover_big ?? r.track.album.cover_medium} alt={t.common.coverOf(r.track.album.title)} loading="lazy" /></span>
                 <div><div className="t">{r.track.title}</div><div className="a">{t.common.song} · {r.track.artist.name}</div></div>
                 <div className="m">{tasteIds.has(r.because.id) ? t.music.becauseListen(r.because.name) : t.home.because(r.because.name)}</div>
               </Link>
-            ))}</div>
+            ))}</Row>
           ) : (
             <div className="size-note" style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
               <div><b>{t.home.followArtistsTitle}</b><span className="muted">{t.home.followArtistsText}</span></div>
@@ -196,22 +198,22 @@ export default async function Home() {
       <section className="section">
         <div className="sec-head"><div><h2>{t.home.trending}</h2><span>{t.home.trendingSub}</span></div></div>
         {trending.length ? trending.map((rv) => <ReviewCard key={rv.id} rv={rv} viewer={viewer} showRelease />)
-          : <p className="empty">{t.home.noReviews}</p>}
+          : <EmptyState icon="review" title={t.empty.reviewsTitle} text={t.empty.reviewsText} cta={{ href: "/buscar", label: t.empty.exploreCta }} />}
       </section>
 
       {user && (
         <section className="section">
           <div className="sec-head"><h2>{t.home.friendsNews}</h2><Link href="/amigos">{t.home.manageFriends}</Link></div>
           {feed.length ? (
-            <div className="row">{feed.slice(0, 12).map((f) => (
+            <Row>{feed.slice(0, 12).map((f) => (
               <Link key={f.key} className="poster" href={`/album/${f.rel.id}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="cover" src={f.rel.cover_url ?? ""} alt={t.common.coverOf(f.rel.title)} loading="lazy" />
+                <span className="pf"><img className="cover" src={f.rel.cover_url ?? ""} alt={t.common.coverOf(f.rel.title)} loading="lazy" /></span>
                 <div className="t">{f.rel.title}</div>
                 <div className="m" style={{ display: "flex", alignItems: "center", gap: 6 }}><Avatar p={f.who} size={20} /><span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.who.handle}</span>{f.liked && <span style={{ color: "var(--like)" }}>♥</span>}<span className={`score s-${cls(f.overall)}`} style={{ marginLeft: "auto" }}>{f1(f.overall)}</span></div>
               </Link>
-            ))}</div>
-          ) : <p className="empty">{following.length ? t.home.friendsNothing : <>{t.home.noFollowing} <Link className="linkbtn" href="/amigos">{t.home.findFriends}</Link>.</>}</p>}
+            ))}</Row>
+          ) : <EmptyState icon="people" title={following.length ? t.home.friendsNothing : t.empty.friendsTitle} cta={{ href: "/amigos", label: following.length ? t.home.manageFriends : t.home.findFriends }} compact />}
         </section>
       )}
 

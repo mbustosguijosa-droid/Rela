@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useT } from "./I18n";
+import { EmptyState } from "./EmptyState";
 
 export function LoginForm({ next = "/" }: { next?: string }) {
   const { t, lang } = useT();
@@ -12,7 +13,7 @@ export function LoginForm({ next = "/" }: { next?: string }) {
   const sb = supabaseBrowser();
   const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
-  if (!sb) return <p className="empty">{t.login.notConfigured}</p>;
+  if (!sb) return <EmptyState icon="key" title={t.empty.accountsTitle} text={t.empty.accountsText} cta={{ href: "/buscar", label: t.empty.accountsCta }} />;
 
   async function google() {
     setError(null);

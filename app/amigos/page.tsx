@@ -7,6 +7,7 @@ import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { CopyInvite } from "@/components/CopyInvite";
 import { getT } from "@/lib/i18n-server";
+import { EmptyState } from "@/components/EmptyState";
 
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.friends.title }; }
 
@@ -15,7 +16,12 @@ type Props = { searchParams: Promise<{ q?: string }> };
 export default async function Amigos({ searchParams }: Props) {
   const { q = "" } = await searchParams;
   const [{ sb, user }, { t }] = await Promise.all([getViewer(), getT()]);
-  if (!sb) return <div className="wrap"><p className="empty" style={{ marginTop: 30 }}>{t.friends.notConfigured}</p></div>;
+  if (!sb) return (
+    <div className="wrap">
+      <section className="hello"><h1>{t.friends.title}</h1><p>{t.friends.intro}</p></section>
+      <section className="section"><EmptyState icon="key" title={t.empty.accountsTitle} text={t.empty.accountsText} cta={{ href: "/buscar", label: t.empty.accountsCta }} /></section>
+    </div>
+  );
   const following = await getFollowing(sb, user?.id);
   const query = q.trim().replace(/[%,()]/g, "");
 
@@ -64,20 +70,20 @@ export default async function Amigos({ searchParams }: Props) {
       {query && (
         <section className="section">
           <div className="sec-head"><h2>{t.friends.results}</h2><span>{found?.length ?? 0}</span></div>
-          {found?.length ? <div className="people">{(found as Profile[]).map(card)}</div> : <p className="empty">{t.friends.noMatch(q)}</p>}
+          {found?.length ? <div className="people">{(found as Profile[]).map(card)}</div> : <EmptyState icon="search" compact title={t.empty.noMatchTitle} text={t.friends.noMatch(q)} />}
         </section>
       )}
       {user ? (
         <section className="section">
           <div className="sec-head"><h2>{t.friends.following}</h2><span>{following.length}</span></div>
-          {followingProfiles?.length ? <div className="people">{(followingProfiles as Profile[]).map(card)}</div> : <p className="empty">{t.friends.noFollowing}</p>}
+          {followingProfiles?.length ? <div className="people">{(followingProfiles as Profile[]).map(card)}</div> : <EmptyState icon="people" compact title={t.empty.friendsTitle} text={t.friends.noFollowing} />}
         </section>
       ) : (
-        <section className="section"><p className="empty"><Link className="linkbtn" href="/entrar?next=/amigos">{t.friends.enter}</Link> {t.friends.enterToFollow}</p></section>
+        <section className="section"><EmptyState icon="people" title={t.empty.friendsGuestTitle} text={t.empty.friendsGuestText} cta={{ href: "/entrar?next=/amigos", label: t.friends.enter }} /></section>
       )}
       <section className="section">
         <div className="sec-head"><h2>{t.friends.newPeople}</h2></div>
-        {suggestions.length ? <div className="people">{suggestions.map(card)}</div> : <p className="empty">{t.friends.fewPeople}</p>}
+        {suggestions.length ? <div className="people">{suggestions.map(card)}</div> : <EmptyState icon="people" compact title={t.empty.peopleTitle} text={t.friends.fewPeople} />}
       </section>
       <section className="section">
         <div className="size-note" style={{ justifyContent: "space-between", flexWrap: "wrap", alignItems: "center" }}>

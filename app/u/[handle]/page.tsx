@@ -22,6 +22,7 @@ import { EarlyFinds } from "@/components/EarlyFinds";
 import { RankBadge } from "@/components/RankBadge";
 import { getConcerts } from "@/lib/passport";
 import { Stamps } from "@/components/Stamps";
+import { EmptyState } from "@/components/EmptyState";
 
 type Props = { params: Promise<{ handle: string }> };
 
@@ -143,7 +144,7 @@ export default async function ProfilePage({ params }: Props) {
         <section className="section early-sec">
           <div className="sec-head"><div><h2>{own ? t.early.title : t.early.titleOf(name)}</h2><span>{t.early.sub}</span></div><Link href="/oidos">{t.early.cta} →</Link></div>
           {earBadges.length > 0 && <div className="ear-badges">{earBadges.map((b) => <span key={b} className={`ear-badge ${b}`} title={t.early.badges[b][1]}>{t.early.badges[b][0]}</span>)}</div>}
-          {finds.length ? <EarlyFinds finds={finds} t={t} locale={locale} /> : <p className="empty">{own ? <>{t.early.empty} <Link className="linkbtn" href="/buscar?nivel=under">{t.early.findMore}</Link></> : t.early.emptyOther}</p>}
+          {finds.length ? <EarlyFinds finds={finds} t={t} locale={locale} /> : <EmptyState icon="disc" compact title={t.empty.findsTitle} text={own ? t.early.empty : t.early.emptyOther} cta={own ? { href: "/buscar?nivel=under", label: t.empty.findsCta } : null} />}
         </section>
 
         {concerts && concerts.length > 0 && (
@@ -250,7 +251,7 @@ export default async function ProfilePage({ params }: Props) {
                 </Link>
               ))}
             </div>
-          ) : <p className="empty">{own ? <>{t.profile.emptyOwn} <Link className="linkbtn" href="/buscar">{t.profile.searchRecord}</Link> {t.profile.emptyOwn2}</> : t.profile.emptyOther}</p>}
+          ) : <EmptyState icon="disc" title={own ? t.empty.shelfTitle : t.empty.shelfOtherTitle} text={own ? t.empty.shelfText : t.profile.emptyOther} cta={own ? { href: "/buscar", label: t.empty.shelfCta } : null} />}
         </section>
 
         {st.n > 0 && (
