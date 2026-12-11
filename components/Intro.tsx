@@ -131,20 +131,27 @@ function VolRail({ level, onChange, label, bubble, nudge, hot }: { level: number
       <span className="vr-min" aria-hidden="true">MIN</span>
       <span ref={knob} className="vr-knob" aria-hidden="true">
         <span className="vr-bob">
-          <svg viewBox="0 0 80 80" className="vr-face">
-            {/* cascos */}
-            <path className="vr-band" d="M12 40 C12 10 68 10 68 40" />
-            <rect className="vr-cup" x="3" y="34" width="13" height="22" rx="6" />
-            <rect className="vr-cup" x="64" y="34" width="13" height="22" rx="6" />
-            {/* cabeza: la tapa de un fader */}
-            <rect className="vr-head" x="14" y="22" width="52" height="48" rx="12" />
-            <line className="vr-groove" x1="20" y1="60" x2="60" y2="60" />
-            {hot ? (
-              <g className="vr-eyes"><path d="M25 36 l8 5 -8 5" /><path d="M55 36 l-8 5 8 5" /></g>
-            ) : (
-              <g className="vr-eyes"><ellipse cx="29" cy="41" rx="4.2" ry={eye} /><ellipse cx="51" cy="41" rx="4.2" ry={eye} /></g>
-            )}
-            {mouth < 0.6 ? <path className="vr-line" d="M34 53 q6 3 12 0" /> : <ellipse className="vr-mouth" cx="40" cy="53" rx={4 + mouth * 0.7} ry={Math.min(mouth, 7.5)} />}
+          {/* El mando es la marca de Rela: una corchea cuya cabeza es un vinilo con cara.
+              El vinilo gira más rápido cuanto más subes y el corchete ondea al ritmo. */}
+          <svg viewBox="0 0 80 80" className="vr-face vr-logo">
+            <path className="vr-stem" d="M62 50 V8" />
+            <path className="vr-flag" d="M62 8 c0 11 17 14 17 29 0 4 -1.2 7.2 -3.2 9.8" />
+            <g className="vr-disc">
+              <circle className="vr-head" cx="39" cy="52" r="23" />
+              <g className="vr-spin">
+                <circle className="vr-groove" cx="39" cy="52" r="17.5" />
+                <circle className="vr-groove" cx="39" cy="52" r="12.5" />
+                <path className="vr-shine" d="M39 32 A20 20 0 0 1 57.5 44" />
+                <path className="vr-shine" d="M39 72 A20 20 0 0 1 20.5 60" />
+              </g>
+              {hot ? (
+                <g className="vr-eyes"><path d="M27 44 l7 4.5 -7 4.5" /><path d="M51 44 l-7 4.5 7 4.5" /></g>
+              ) : (
+                <g className="vr-eyes"><ellipse cx="31.5" cy="49" rx="3.6" ry={Math.min(eye, 4.4)} /><ellipse cx="46.5" cy="49" rx="3.6" ry={Math.min(eye, 4.4)} /></g>
+              )}
+              {mouth < 0.6 ? <path className="vr-line" d="M35 60 q4 2.6 8 0" /> : <ellipse className="vr-mouth" cx="39" cy="60" rx={3 + mouth * 0.5} ry={Math.min(mouth * 0.75, 6)} />}
+              {level > 0.25 && <g className="vr-cheeks"><circle cx="25" cy="57" r="3" /><circle cx="53" cy="57" r="3" /></g>}
+            </g>
           </svg>
           <span className="vr-zz">z<i>z</i><b>Z</b></span>
         </span>

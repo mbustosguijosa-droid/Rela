@@ -29,3 +29,30 @@
   .vrail .vr-face, .vrail .vr-cup, .vrail .vr-track { animation: none !important }
   .intro.go .il { animation: fade-out .2s ease both }
 }
+
+/* ── El mando del volumen es la marca de Rela: corchea con cabeza de vinilo y cara ── */
+.vr-logo { overflow: visible; filter: drop-shadow(3px 4px 0 var(--ii)) }
+.vr-logo .vr-stem, .vr-logo .vr-flag { fill: none; stroke: var(--ii); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round }
+.vr-logo .vr-flag { transform-box: view-box; transform-origin: 62px 8px }
+.vr-logo .vr-head { fill: var(--ic); stroke: var(--ii); stroke-width: 4 }
+.vrail.hot .vr-logo .vr-head { fill: #ff3d77 }
+.vr-logo .vr-groove { fill: none; stroke: rgba(27,24,20,.28); stroke-width: 1.6 }
+.vr-logo .vr-shine { fill: none; stroke: rgba(255,250,240,.7); stroke-width: 2.6; stroke-linecap: round }
+.vr-logo .vr-spin { transform-box: view-box; transform-origin: 39px 52px; animation: vr-spin calc(3.2s - var(--lv, 0) * 2.75s) linear infinite }
+.vrail.asleep .vr-logo .vr-spin { animation-play-state: paused }
+.vr-logo .vr-cheeks circle { fill: #ff3d77; opacity: calc(var(--lv, 0) * .55) }
+.vr-logo .vr-eyes ellipse { fill: var(--ii) }
+@keyframes vr-spin { to { transform: rotate(360deg) } }
+/* El corchete ondea al ritmo (92 BPM) cuando suena; a tope, como bandera al viento */
+.vrail.st1 .vr-logo .vr-flag, .vrail.st2 .vr-logo .vr-flag { animation: vr-flag .652s ease-in-out infinite alternate }
+.vrail.st3 .vr-logo .vr-flag { animation: vr-flag .163s ease-in-out infinite alternate }
+@keyframes vr-flag { from { transform: rotate(-7deg) scaleY(.94) } to { transform: rotate(9deg) scaleY(1.06) } }
+/* Al arrastrar, el vinilo se aplasta como goma */
+.vr-logo .vr-disc { transform-box: view-box; transform-origin: 39px 75px; transition: transform .25s cubic-bezier(.3,1.6,.5,1) }
+.vrail.drag .vr-logo .vr-disc { transform: scale(1.08, .92) }
+.vrail:focus-visible .vr-logo .vr-head { stroke: var(--ic); stroke-width: 5 }
+.noche .vr-logo .vr-head { stroke: #f1e8d6 }
+.noche .vr-logo .vr-eyes ellipse { fill: #15120f }
+.noche .vr-logo .vr-stem, .noche .vr-logo .vr-flag { stroke: #f1e8d6 }
+.noche .vr-logo { overflow: visible; filter: drop-shadow(3px 4px 0 rgba(0,0,0,.55)) }
+@media (prefers-reduced-motion: reduce) { .vrail .vr-logo .vr-disc { transition: none } .vr-logo .vr-spin, .vr-logo .vr-flag { animation: none !important } }
