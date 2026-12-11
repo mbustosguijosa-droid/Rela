@@ -52,22 +52,48 @@ function detectLite() {
   } catch { return false; }
 }
 
+type Note = { id: number; y: number; c: string; d: number; r: number; k: number };
+const NOTE_CHARS = ["♪", "♫", "♬", "♩"];
+
 /**
- * Fader de la interfaz: el mismo que los de la mesa (se mueven a la vez). Se arrastra como uno de verdad
- * (desde donde está, no salta al dedo) y con el teclado: flechas, Re Pág/Av Pág, Inicio y Fin.
+ * Volumen gigante: un raíl que ocupa toda la altura de la pantalla y un mando con cara y cascos.
+ * Dormido a cero (Zz), abre los ojos y la boca según subes y arriba grita. Al arrastrarlo se aplasta,
+ * se inclina con la velocidad y suelta notas que cruzan toda la pantalla volando.
+ * Tocas en cualquier punto del raíl y el mando salta ahí; desde el mando, se arrastra desde donde está.
+ * Con el teclado: flechas, Re Pág/Av Pág, Inicio y Fin.
  */
-function Fader({ level, onChange, label, nudge }: { level: number; onChange: (x: number, final: boolean) => void; label: string; nudge: boolean }) {
+function VolRail({ level, onChange, label, bubble, nudge, hot }: { level: number; onChange: (x: number, final: boolean) => void; label: string; bubble: string; nudge: boolean; hot: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ id: number; y0: number; l0: number } | null>(null);
-  const travel = () => Math.max(40, (ref.current?.clientHeight ?? 120) - 22);
+  const knob = useRef<HTMLSpanElement>(null);
+  const drag = useRef<{ id: number; y0: number; l0: number; ly: number; lt: number } | null>(null);
+  const spawnAt = useRef(0);
+  const nid = useRef(0);
+  const [dragging, setDragging] = useState(false);
+  const [tilt, setTilt] = useState(0);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const kh = () => knob.current?.offsetHeight ?? 70;
+  const travel = () => Math.max(60, (ref.current?.clientHeight ?? 300) - kh());
+  const levelAt = (clientY: number) => { const r = ref.current!.getBoundingClientRect(); return (r.bottom - kh() / 2 - clientY) / travel(); };
   const keys: Record<string, (l: number) => number> = {
     ArrowUp: (l) => l + 0.1, ArrowRight: (l) => l + 0.1, ArrowDown: (l) => l - 0.1, ArrowLeft: (l) => l - 0.1,
     PageUp: (l) => l + 0.25, PageDown: (l) => l - 0.25, Home: () => 0, End: () => 1,
   };
+  /** Cada vez que sube un poco, una nota sale del mando y cruza la pantalla. */
+  const spawn = (l: number) => {
+    if (l < spawnAt.current + 0.045) { if (l < spawnAt.current) spawnAt.current = l; return; }
+    spawnAt.current = l;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = ++nid.current;
+    const n: Note = { id, y: l, c: NOTE_CHARS[id % NOTE_CHARS.length], d: 1.4 + Math.random() * 0.8, r: (Math.random() - 0.5) * 80, k: 0.8 + Math.random() * 0.9 };
+    setNotes((ns) => [...ns.slice(-16), n]);
+  };
+  const move = (l: number, final: boolean) => { const v = Math.max(0, Math.min(1, l)); spawn(v); onChange(v, final); };
+  const eye = 0.6 + level * 4.2; // de una raya (dormido) a ojos como platos
+  const mouth = level * 9;
   return (
     <div
       ref={ref}
-      className={`fader ${nudge ? "nudge" : ""}`}
+      className={`vrail ${nudge ? "nudge" : ""} ${dragging ? "drag" : ""} ${hot ? "hot" : ""} ${level < 0.02 ? "asleep" : ""}`}
       role="slider"
       tabIndex={0}
       aria-label={label}
@@ -75,16 +101,55 @@ function Fader({ level, onChange, label, nudge }: { level: number; onChange: (x:
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(level * 100)}
-      aria-valuetext={`${Math.round(level * 100)} %`}
-      style={{ "--lv": level } as CSSProperties}
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { id: e.pointerId, y0: e.clientY, l0: level }; }}
-      onPointerMove={(e) => { const d = drag.current; if (d && d.id === e.pointerId) onChange(d.l0 + (d.y0 - e.clientY) / travel(), false); }}
-      onPointerUp={(e) => { const d = drag.current; if (d && d.id === e.pointerId) { drag.current = null; onChange(d.l0 + (d.y0 - e.clientY) / travel(), true); } }}
-      onPointerCancel={() => { drag.current = null; }}
-      onKeyDown={(e) => { const k = keys[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); onChange(k(level), true); } }}
+      aria-valuetext={`${Math.round(level * 100)} % · ${bubble}`}
+      style={{ "--lv": level, "--tilt": `${tilt}deg` } as CSSProperties}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const onKnob = !!knob.current?.contains(e.target as Node);
+        const l0 = onKnob ? level : Math.max(0, Math.min(1, levelAt(e.clientY)));
+        drag.current = { id: e.pointerId, y0: e.clientY, l0, ly: e.clientY, lt: performance.now() };
+        setDragging(true);
+        if (!onKnob) move(l0, false);
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current; if (!d || d.id !== e.pointerId) return;
+        const now = performance.now(), v = (d.ly - e.clientY) / Math.max(8, now - d.lt); // px/ms, + hacia arriba
+        d.ly = e.clientY; d.lt = now;
+        setTilt(Math.max(-16, Math.min(16, -v * 9)));
+        move(d.l0 + (d.y0 - e.clientY) / travel(), false);
+      }}
+      onPointerUp={(e) => { const d = drag.current; if (d && d.id === e.pointerId) { drag.current = null; setDragging(false); setTilt(0); move(d.l0 + (d.y0 - e.clientY) / travel(), true); } }}
+      onPointerCancel={() => { drag.current = null; setDragging(false); setTilt(0); }}
+      onKeyDown={(e) => { const k = keys[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); move(k(level), true); } }}
     >
-      <span className="fader-slot" aria-hidden="true"><span className="fader-fill" /></span>
-      <span className="fader-cap" aria-hidden="true" />
+      <span className="vr-track" aria-hidden="true"><span className="vr-fill" /></span>
+      <span className="vr-goal" aria-hidden="true">MAX</span>
+      <span className="vr-min" aria-hidden="true">MIN</span>
+      <span ref={knob} className="vr-knob" aria-hidden="true">
+        <span className="vr-bob">
+          <svg viewBox="0 0 80 80" className="vr-face">
+            {/* cascos */}
+            <path className="vr-band" d="M12 40 C12 10 68 10 68 40" />
+            <rect className="vr-cup" x="3" y="34" width="13" height="22" rx="6" />
+            <rect className="vr-cup" x="64" y="34" width="13" height="22" rx="6" />
+            {/* cabeza: la tapa de un fader */}
+            <rect className="vr-head" x="14" y="22" width="52" height="48" rx="12" />
+            <line className="vr-groove" x1="20" y1="60" x2="60" y2="60" />
+            {hot ? (
+              <g className="vr-eyes"><path d="M25 36 l8 5 -8 5" /><path d="M55 36 l-8 5 8 5" /></g>
+            ) : (
+              <g className="vr-eyes"><ellipse cx="29" cy="41" rx="4.2" ry={eye} /><ellipse cx="51" cy="41" rx="4.2" ry={eye} /></g>
+            )}
+            {mouth < 0.6 ? <path className="vr-line" d="M34 53 q6 3 12 0" /> : <ellipse className="vr-mouth" cx="40" cy="53" rx={4 + mouth * 0.7} ry={Math.min(mouth, 7.5)} />}
+          </svg>
+          <span className="vr-zz">z<i>z</i><b>Z</b></span>
+        </span>
+        <span className="vr-bubble">{bubble}</span>
+      </span>
+      {notes.map((n) => (
+        <span key={n.id} className="vr-note" style={{ "--ny": n.y, "--nd": `${n.d}s`, "--nr": `${n.r}deg`, "--nk": n.k } as CSSProperties}
+          onAnimationEnd={() => setNotes((ns) => ns.filter((x) => x.id !== n.id))} aria-hidden="true">{n.c}</span>
+      ))}
     </div>
   );
 }
@@ -347,12 +412,11 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
               <span className="il il2"><span>{t.intro.l2}</span></span>
               <span className="il il3">{t.intro.l3}</span>
             </div>
+            <VolRail level={level} onChange={(x, f) => applyLevel(x, f)} label={t.intro.volume} bubble={label} nudge={!touched} hot={level >= SNAP} />
             <div className="intro-cta">
               <div className={`intro-mixer ${level >= SNAP ? "hot" : ""}`}>
-                <Fader level={level} onChange={(x, f) => applyLevel(x, f)} label={t.intro.volume} nudge={!touched} />
                 <div className="mixer-copy">
                   <span className="mixer-vu" aria-hidden="true">VOL{Array.from({ length: 10 }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}</span>
-                  <b>{label}</b>
                   <small><span className="hint-touch">{t.intro.faderHint}</span><span className="hint-mouse">{t.intro.faderHintMouse}</span></small>
                   {track && (
                     <span className={`mixer-track ${level > 0.04 && !muted ? "on" : ""}`} title={`${track.title} · ${track.artist}`}>

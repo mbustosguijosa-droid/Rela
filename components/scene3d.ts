@@ -1033,7 +1033,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   };
   const finishPops = () => { pops.forEach((q) => { q.o.scale.copy(q.s); q.o.visible = !q.o.userData.gone; }); pops = []; shadows.forEach((m) => { if (m.userData.base !== undefined) (m.material as THREE.MeshBasicMaterial).opacity = m.userData.base; }); };
 
-  /* Bucle: lo ambiental va a doses (12 fps) y el trazo tiembla en cada imagen; la cámara va fluida */
+  /* Bucle: en ordenador todo va fluido; en equipos lentos lo ambiental va a doses (12 fps). El trazo tiembla a 12 fps */
   let ready = false, hits: Hit[] = [], raf = 0, alive = true, last = 0, t0 = performance.now(), frames = 0, slowAcc = 0, slowN = 0;
   let prevMoving = false, mAcc = 0, mN = 0;
   let started = false, lastStep = -1, signAt = 0, phT = 0, lastAmb = 0;
@@ -1042,8 +1042,9 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   const BPM = 92, beatMs = 60000 / BPM;
   const switchLamp = () => { if (lampAt) return; lampAt = performance.now(); opts.cue("lamp"); };
 
-  function ambient(now: number) {
-    const ms = Math.floor((now - t0) / STEP) * STEP, t = ms / 1000, dts = lastAmb ? Math.min(0.25, (ms - lastAmb) / 1000) : 0; lastAmb = ms;
+  function ambient(now: number, boil = true) {
+    // En ordenador va fluido (cada imagen); en equipos lentos, «a doses» como la animación hecha a mano
+    const ms = lite ? Math.floor((now - t0) / STEP) * STEP : now - t0, t = ms / 1000, dts = lastAmb ? Math.min(0.25, (ms - lastAmb) / 1000) : 0; lastAmb = ms;
     // El estudio está "dormido" hasta que subes el volumen: el ritmo, el cantante y los medidores siguen al fader
     const beat = Math.pow(1 - (ms % beatMs) / beatMs, 3) * energy;
     // Cartel: se "estampa" (aparece grande y torcido y cae en su sitio), como un sello
@@ -1068,8 +1069,8 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     if (h !== hint) { hint = h; placeFaders(); }
     // El flexo: parpadea al encenderse y el polvo flota en su luz
     if (lampAt) { const k = Math.floor((now - lampAt) / STEP); setLamp(k < FLICKER.length ? FLICKER[k] : 1); if (k >= 1) moveDust(dts || STEP / 1000); }
-    // Line boil: el grosor del trazo cambia un poco en cada imagen, como redibujado a mano
-    for (const m of inks) m.userData.outlineParameters.thickness = OUT * (0.82 + Math.random() * 0.36);
+    // Line boil: el grosor del trazo cambia un poco a 12 imágenes por segundo, como redibujado a mano
+    if (boil) for (const m of inks) m.userData.outlineParameters.thickness = OUT * (0.82 + Math.random() * 0.36);
   }
 
   /** Si se despliega a tirones, pasa a la versión ligera sobre la marcha (menos resolución y sin lo del fondo). */
@@ -1127,16 +1128,19 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
     raf = requestAnimationFrame(loop);
     if (document.hidden) return;
     const dt = now - last;
-    if (dt < 15) return; // máximo ~60 fps
+    // Máximo ~60-75 fps. Con 15 ms se saltaban imágenes al azar (vsync a 14,9 ms) y en monitores de 75/144 Hz
+    // iba a 37-48 fps a tirones: con 11 ms un monitor de 60 Hz pinta todas y uno de 120/144 Hz, una de cada dos.
+    if (dt < 11) return;
     last = now;
     const fdt = Math.min(dt, 100);
     if (ready && opening && !lite && frames++ > 2) { slowAcc += dt; slowN++; if (slowN === 24 && slowAcc / slowN > 55) degrade(); }
     (window as unknown as { __relaFrame?: number }).__relaFrame = Math.round(dt);
     (window as unknown as { __relaStats?: () => object }).__relaStats ??= () => ({ ...renderer.info.render, dpr, w: container.clientWidth, h: container.clientHeight, lite });
     // La energía sigue al fader con suavidad: las luces y el ritmo no saltan de golpe
-    energy += (level - energy) * (1 - Math.exp(-fdt / 140));
+    energy += (level - energy) * (1 - Math.exp(-fdt / 90));
     const step = Math.floor((now - t0) / STEP), newStep = step !== lastStep;
-    if (newStep) { lastStep = step; ambient(now); }
+    if (newStep) lastStep = step;
+    if (newStep || !lite) ambient(now, newStep);
     if (going) {
       // El avance se suma por fotograma con un tope: si el equipo da un tirón, se ralentiza en vez de saltarse
       going.p = Math.min(1, going.p + Math.min(dt, 120) / going.ms);
@@ -1157,7 +1161,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       camera.position.lerpVectors(topPos, startPos, e);
       camera.up.lerpVectors(topUp, UP, e).normalize();
       look.lerpVectors(topLook, target, e); camera.lookAt(look);
-      const busy = popAt(Math.floor(el / STEP) * STEP);
+      const busy = popAt(lite ? Math.floor(el / STEP) * STEP : el);
       render();
       if (p >= 1 && !busy) { opening = null; finishPops(); switchLamp(); idleCamera(); }
       return;
@@ -1170,7 +1174,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       // Solo cuentan las imágenes seguidas que se dibujan de verdad: si van por debajo de ~40 fps, menos resolución
       if (prevMoving) { mAcc += dt; mN++; if (mN >= 20) { if (mAcc / mN > 25 && dpr > 0.8) { cap = Math.max(0.8, dpr * 0.85); fit(); } mAcc = 0; mN = 0; } }
       prevMoving = true; dirty = false; idleCamera(); render();
-    } else { prevMoving = false; mAcc = 0; mN = 0; if (newStep) render(); }
+    } else { prevMoving = false; mAcc = 0; mN = 0; if (newStep || !lite) render(); }
   }
 
   fit();
@@ -1222,6 +1226,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
   const el = renderer.domElement;
   let drag: { id: number; x0: number; y0: number; l0: number; on: boolean } | null = null, swallow = false, tilt = false;
   let wheelT: ReturnType<typeof setTimeout> | undefined;
+  let hoverAt: { x: number; y: number } | null = null, hoverRaf = 0;
   const onDown = (e: PointerEvent) => { swallow = false; if (going) return; drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, l0: level, on: false }; };
   const onMove = (e: PointerEvent) => {
     if (!lite && !tilt) { const r = el.getBoundingClientRect(); par.tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)); par.ty = Math.max(-1, Math.min(1, -(((e.clientY - r.top) / r.height) * 2 - 1))); }
@@ -1231,7 +1236,9 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       if (drag.on) { setLevelInternal(drag.l0 - dy / (container.clientHeight * 0.42)); opts.onLevel(level, false); el.style.cursor = "grabbing"; }
       return;
     }
-    el.style.cursor = actionAt(e.clientX, e.clientY) ? "pointer" : "grab";
+    // El rayo para el cursor, como mucho una vez por imagen (antes, en cada evento del ratón: hasta 1000/s)
+    hoverAt = { x: e.clientX, y: e.clientY };
+    if (!hoverRaf) hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; if (hoverAt && !drag?.on) el.style.cursor = actionAt(hoverAt.x, hoverAt.y) ? "pointer" : "grab"; });
   };
   const onUp = (e: PointerEvent) => { if (drag && e.pointerId === drag.id) { if (drag.on) { swallow = true; opts.onLevel(level, true); el.style.cursor = "grab"; } drag = null; } };
   const onClick = (e: MouseEvent) => { if (swallow) { swallow = false; return; } const a = actionAt(e.clientX, e.clientY); if (a) onAction(a); };
@@ -1289,7 +1296,7 @@ export function createScene(container: HTMLElement, initial: ScreenInfo, onActio
       alive = true; last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     },
     dispose() {
-      alive = false; cancelAnimationFrame(raf); clearTimeout(wheelT); window.removeEventListener("resize", onResize);
+      alive = false; cancelAnimationFrame(raf); cancelAnimationFrame(hoverRaf); clearTimeout(wheelT); window.removeEventListener("resize", onResize);
       el.removeEventListener("pointerdown", onDown); el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp); el.removeEventListener("click", onClick); el.removeEventListener("wheel", onWheel);
       if (canTilt) window.removeEventListener("deviceorientation", onTilt);
