@@ -301,4 +301,6 @@ a.wk-title:hover { text-decoration-color: var(--accent) }
   .es-c, .wk-blank b, .react.on > span, .paper .star.on { animation: none !important }
   .poster:hover .pf .cover, .paper .poster:hover .pf .cover { scale: 1 }
 }
-.login-legal { font-size: 12px; margin: 0 } .login-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px }
+.login-legal { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; cursor: pointer }
+.login-legal input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--brand) }
+.login-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px }

@@ -116,7 +116,7 @@ export const it: DeepPartial<Dict> = {
     follow: "+ Segui artista", following: "✓ Segui già", followed: (n) => `Segui ${n}. Ti consiglieremo musica della sua nicchia nella home.`, unfollowed: (n) => `Non segui più ${n}.`,
   },
   follow: { follow: "Segui", following: "✓ Segui già" },
-  login: { legal: ["Accedendo accetti i", "Termini", "e confermi di aver letto la", "privacy policy", "."] as [string, string, string, string, string],
+  login: { legal: ["Ho letto e accetto i", "Termini", "e la", "privacy policy", "."] as [string, string, string, string, string], mustAccept: "Spunta la casella per accettare termini e privacy.",
     title: "Accedi", heading: "Accedi a Rela Music", intro: "Salva i tuoi voti, scrivi recensioni, segui gli amici e personalizza il profilo.",
     google: "Continua con Google", orEmail: "o con la tua email", sent: (e) => `Abbiamo inviato un link a ${e}. Aprilo in questo stesso browser per accedere. Controlla anche lo spam.`,
     email: "Email", sending: "Invio…", sendLink: "Ricevi un link di accesso", noPasswords: "Niente password: ricevi un link ed è fatta. Se è la prima volta, creiamo il tuo account.",
