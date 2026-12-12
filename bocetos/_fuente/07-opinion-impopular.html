@@ -1,0 +1,83 @@
+<!-- titulo: Boceto 7 · Opinión impopular -->
+{{HEAD:7|Opinión impopular|Después de puntuar, ves al lado de cada canción la media de Rela y cuál es tu nota más a contracorriente, con una tarjeta para defenderla.|4|M|}}
+
+<main class="flow">
+  <section class="step" id="p1">
+    <div class="cap">1 · Antes de puntuar<b>Sin pistas: tu nota es tuya</b></div>
+    <div class="phone">
+      {{SB}}
+      <div class="scr">
+        <span class="small mono muted">DISCOVERY · TRACKLIST</span>
+        <div class="track"><span class="n">1</span><span>One More Time</span><span class="pill hi">9,0</span></div>
+        <div class="track"><span class="n">2</span><span>Aerodynamic</span><span class="pill hi">8,5</span></div>
+        <div class="track"><span class="n">3</span><span>Digital Love</span><span class="pill mu">–</span></div>
+        <div class="bar"><span style="width:0"></span></div>
+        <span class="small muted">La media de Rela de cada canción no se enseña hasta que la puntúas, para no influirte.</span>
+      </div>
+      {{TABS:1}}
+    </div>
+  </section>
+
+  <span class="arrow" aria-hidden="true">→</span>
+
+  <section class="step" id="p2">
+    <div class="cap">2 · Al puntuar<b>Aparece la media de Rela</b></div>
+    <div class="phone">
+      {{SB}}
+      <div class="scr">
+        <span class="small mono muted">DISCOVERY · TRACKLIST</span>
+        <div class="track" style="grid-template-columns:18px 1fr auto auto"><span class="n">1</span><span>One More Time</span><span class="small mono muted">Rela 8,9</span><span class="pill hi">9,0</span></div>
+        <div class="track" style="grid-template-columns:18px 1fr auto auto"><span class="n">2</span><span>Aerodynamic</span><span class="small mono muted">Rela 8,7</span><span class="pill hi">8,5</span></div>
+        <div class="track" style="grid-template-columns:18px 1fr auto auto"><span class="n">3</span><span>Digital Love</span><span class="small mono muted">Rela 8,8</span><span class="pill hi">9,5</span></div>
+        <div class="track" style="grid-template-columns:18px 1fr auto auto;background:color-mix(in srgb,var(--yellow) 35%,transparent)"><span class="n">12</span><b>Too Long</b><span class="small mono muted">Rela 7,6</span><span class="pill lo">4,5</span></div>
+        <span class="ann" style="justify-self:end">−3,1 respecto a Rela</span>
+        <span class="small muted">Solo con 5 notas o más de otras personas en esa canción.</span>
+      </div>
+      {{TABS:1}}
+    </div>
+  </section>
+
+  <span class="arrow" aria-hidden="true">→</span>
+
+  <section class="step" id="p3">
+    <div class="cap">3 · En el panel<b>«Tu canción a contracorriente»</b></div>
+    <div class="phone">
+      {{SB}}
+      <div class="scr">
+        <div class="card col">
+          <span class="small mono muted">TU NOTA</span>
+          <div class="row"><span class="big mid-t">7,4</span><span class="mono muted">/10</span><span class="sp"></span><span class="small mono muted">Rela 8,1</span></div>
+          {{CURVE:9,8.5,9.5,7,6,8,7.5,5,8,6.5,7,4.5,8.5,9}}
+        </div>
+        <div class="card col" style="background:var(--yellow);color:#1b1814;gap:6px">
+          <span class="small mono">A CONTRACORRIENTE</span>
+          <b style="font:800 20px/1.05 var(--f-d)">Eres de los pocos a los que no les convence Too Long</b>
+          <span class="small">Tú: 4,5 · Rela: 7,6 · 214 notas</span>
+          <a class="btn ink wide" href="#p4">Defender mi opinión</a>
+        </div>
+      </div>
+      {{TABS:1}}
+    </div>
+  </section>
+
+  <span class="arrow" aria-hidden="true">→</span>
+
+  <section class="step" id="p4">
+    <div class="cap">4 · La tarjeta<b>«Opinión impopular»</b></div>
+    <div class="story">
+      <div class="row"><span class="logo">{{LOGO}}rela</span><span class="sp"></span><span class="small mono muted">OPINIÓN IMPOPULAR</span></div>
+      <span class="kicker" style="align-self:flex-start;margin-top:16px">Opinión impopular</span>
+      <b style="font:800 34px/.98 var(--f-d)">Too Long no es para tanto.</b>
+      <span class="small muted">Daft Punk · Discovery</span>
+      <div class="row" style="gap:14px;margin-top:8px">
+        <div class="col" style="gap:0"><span class="small mono">YO</span><span class="big lo-t" style="font-size:56px">4,5</span></div>
+        <div class="col" style="gap:0"><span class="small mono muted">RELA</span><span class="big muted" style="font-size:56px">7,6</span></div>
+      </div>
+      <div class="bar" style="margin-top:6px"><span style="width:76%;background:var(--muted)"></span></div>
+      <span class="small">Solo el 9 % de quienes la puntuaron le pone menos de 5.</span>
+      <b style="font:800 22px/1 var(--f-d);margin-top:6px">¿Me equivoco?</b>
+      <div class="foot"><span>rela-pink.vercel.app</span><span>Opina tú</span></div>
+    </div>
+    <p class="note">El porcentaje sale de las notas reales de esa canción. Si hay pocas, la tarjeta no lo enseña.</p>
+  </section>
+</main>

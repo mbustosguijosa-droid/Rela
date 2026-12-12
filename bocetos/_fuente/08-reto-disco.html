@@ -1,0 +1,88 @@
+<!-- titulo: Boceto 8 · Reto del disco -->
+{{HEAD:8|Reto del disco|Retas a un amigo a puntuar el mismo disco: tu curva queda oculta hasta que puntúa, y luego se ven las dos superpuestas con vuestro % de sintonía.|4|M-L|Uno contra uno/Disco del club}}
+
+<main class="flow">
+  <section class="step" id="p1">
+    <div class="cap">1 · Acabas de puntuar<b>«Retar a un amigo»</b></div>
+    <div class="phone">
+      {{SB}}
+      <div class="scr">
+        <div class="card col">
+          <span class="small mono muted">TU NOTA</span>
+          <div class="row"><span class="big mid-t">7,4</span><span class="mono muted">/10</span></div>
+          {{CURVE:9,8.5,9.5,7,6,8,7.5,5,8,6.5,7,4.5,8.5,9}}
+        </div>
+        <a class="btn pri wide" href="#p2" data-v="A">Retar a un amigo</a>
+        <a class="btn pri wide" href="#p2" data-v="B">Proponerlo como disco del club</a>
+        <span class="btn wide">Compartir mi nota</span>
+        <span class="small muted" data-v="A">Se crea un enlace. Tu curva no se ve hasta que tu amigo puntúe.</span>
+        <span class="small muted" data-v="B">Tu club «Los del jueves» lo puntúa esta semana; el domingo, las curvas.</span>
+      </div>
+      {{TABS:0}}
+    </div>
+  </section>
+
+  <span class="arrow" aria-hidden="true">→</span>
+
+  <section class="step" id="p2">
+    <div class="cap">2 · Lo que ve tu amigo<b>Tu curva, oculta</b></div>
+    <div class="phone">
+      {{SB}}
+      <div class="scr">
+        <div class="topbar"><span class="logo">{{LOGO}}rela</span></div>
+        <div class="card col" style="gap:8px">
+          <span class="kicker" style="justify-self:start">Reto de @lucia</span>
+          <div class="row" style="gap:10px"><div class="cover" style="width:58px;background:linear-gradient(135deg,#1b1814,#4a3f6b)"></div><div><b style="font:800 18px/1 var(--f-d)">Discovery</b><div class="small muted">Daft Punk</div></div></div>
+          <div style="position:relative">
+            <div style="filter:blur(5px)">{{CURVE:9,8.5,9.5,7,6,8,7.5,5,8,6.5,7,4.5,8.5,9}}</div>
+            <span class="stamp" style="position:absolute;left:50%;top:50%;translate:-50% -50%;background:var(--surface)">Oculta</span>
+          </div>
+          <span class="small">Puntúa las 14 canciones para ver la curva de Lucía y en qué no coincidís.</span>
+          <a class="btn pri wide" href="#p3">Empezar a puntuar</a>
+          <span class="small muted" style="text-align:center">Sin cuenta. Se guarda en este móvil.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <span class="arrow" aria-hidden="true">→</span>
+
+  <section class="step" id="p3">
+    <div class="cap">3 · El resultado<b>Dos curvas, una sintonía</b></div>
+    <div class="phone">
+      {{SB}}
+      <div class="scr">
+        <span class="small mono muted">LUCÍA Y TÚ · DISCOVERY</span>
+        <div class="row"><span class="big" style="font-size:48px">82 %</span><span class="small">de sintonía</span></div>
+        <div style="position:relative;height:110px;border:2px solid var(--fg);background:var(--surface)">
+          <svg viewBox="0 0 140 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">
+            <polyline fill="none" stroke="var(--accent)" stroke-width="3" points="5,10 15,15 25,5 35,30 45,40 55,20 65,25 75,50 85,20 95,35 105,30 115,55 125,15 135,10"/>
+            <polyline fill="none" stroke="var(--fg)" stroke-width="3" stroke-dasharray="5 3" points="5,15 15,20 25,10 35,25 45,30 55,25 65,30 75,35 85,15 95,30 105,25 115,15 125,20 135,15"/>
+          </svg>
+        </div>
+        <div class="row small"><i style="width:14px;height:3px;background:var(--accent);display:inline-block"></i>Lucía <i style="width:14px;height:3px;background:var(--fg);display:inline-block;margin-left:10px"></i>Tú</div>
+        <div class="card col" style="gap:4px;box-shadow:none">
+          <span class="small mono muted">VUESTRA DISCUSIÓN PENDIENTE</span>
+          <div class="row"><b>Too Long</b><span class="sp"></span><span class="pill lo">4,5</span><span class="pill hi">8,5</span></div>
+        </div>
+        <a class="btn pri wide" href="#p4">Compartir el resultado</a>
+      </div>
+    </div>
+    <p class="note">«Discusión pendiente» ya existe en Frecuencias: aquí se reutiliza para un disco concreto.</p>
+  </section>
+
+  <span class="arrow" aria-hidden="true">→</span>
+
+  <section class="step" id="p4">
+    <div class="cap">4 · La tarjeta<b>Para el grupo</b></div>
+    <div class="post">
+      <div class="row"><span class="logo">{{LOGO}}rela</span><span class="sp"></span><span class="small mono">LUCÍA VS TÚ</span></div>
+      <b style="font:800 22px/1 var(--f-d)">Discovery: 82 % de sintonía</b>
+      <div style="height:90px;border:2px solid var(--fg);background:var(--surface)">
+        <svg viewBox="0 0 140 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="3" points="5,10 15,15 25,5 35,30 45,40 55,20 65,25 75,50 85,20 95,35 105,30 115,55 125,15 135,10"/><polyline fill="none" stroke="var(--fg)" stroke-width="3" stroke-dasharray="5 3" points="5,15 15,20 25,10 35,25 45,30 55,25 65,30 75,35 85,15 95,30 105,25 115,15 125,20 135,15"/></svg>
+      </div>
+      <span class="small">Solo discutimos por <b>Too Long</b> (4,5 vs 8,5).</span>
+      <div class="foot"><span>rela-pink.vercel.app</span><span>Rétame tú</span></div>
+    </div>
+  </section>
+</main>
