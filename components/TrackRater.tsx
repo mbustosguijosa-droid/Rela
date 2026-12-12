@@ -42,6 +42,13 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const [done, setDone] = useState(false); // acabas de puntuar el disco entero (el momento final)
   const [, start] = useTransition();
   const dirty = useRef(false);
+  const myRef = useRef<HTMLDivElement>(null);
+  const [panelSeen, setPanelSeen] = useState(false); // el panel «Tu nota» está en pantalla: la barra fija sobra
+  useEffect(() => {
+    const el = myRef.current; if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setPanelSeen(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
   const focusIdx = focus ? tracks.findIndex((x) => norm(x.title) === norm(focus) || (norm(focus).length > 3 && norm(x.title).startsWith(norm(focus)))) : -1;
   useEffect(() => {
     if (focusIdx < 0) return;
@@ -130,7 +137,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
         {children}
       </div>
       <aside className="col-side">
-        <div className="my">
+        <div className="my" ref={myRef} id="tu-nota">
           <span className="lbl">{t.rater.yourScore}</span>
           <div className="my-score"><span className={`score s-${cls(score)}`}>{f1(score)}</span><span className="of">/10</span></div>
           <p className="sub">{vals.length ? <>{t.rater.avgOf(vals.length, tracks.length)} <b>{f1(avg)}</b></> : t.rater.rateToAvg}
@@ -160,6 +167,13 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             : <p className="notice"><Link href={`/entrar?next=/album/${albumId}`} className="linkbtn">{t.rater.enter}</Link> {t.rater.enterToSave}</p>}
         </div>
       </aside>
+      {/* Móvil: mientras puntúas, la nota y el botón de compartir siempre a mano (el panel queda más abajo) */}
+      {many && rated > 0 && !panelSeen && !sharing && (
+        <div className="rate-dock" role="region" aria-label={t.rater.yourScore}>
+          <a href="#tu-nota" className="rd-sum"><span className={`score s-${cls(score)}`}>{f1(score)}</span><small>{t.rater.progress(rated, tracks.length)}</small></a>
+          <button type="button" className="btn primary" onClick={() => { if (score == null) { flash(t.share.noScore); return; } setSharing(true); }}>{t.share.button}</button>
+        </div>
+      )}
       {msg && <div className="toast" role="status">{msg}</div>}
       {sharing && <ShareRating album={{ id: albumId, ...album, tracks: tracks.map((x) => x.title) }} r={r} viewer={viewer} onClose={() => setSharing(false)} />}
     </div>
