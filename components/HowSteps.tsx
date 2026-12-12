@@ -5,7 +5,7 @@ export function HowSteps({ t, steps }: { t: Dict; steps: string[][] }) {
   return (
     <ol className="how-steps" aria-label={t.how.title}>
       {steps.map(([title, text], i) => (
-        <li key={title}><span className="hs-n" aria-hidden="true">{i + 1}</span><b>{title}</b><small>{text}</small></li>
+        <li key={title}><span className="hs-n" aria-hidden="true">A{i + 1}</span><b>{title}</b><small>{text}</small></li>
       ))}
     </ol>
   );

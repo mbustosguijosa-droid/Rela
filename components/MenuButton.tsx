@@ -122,7 +122,7 @@ export function MenuButton({ me, unread = 0, notifs = 0 }: { me: Me; unread?: nu
               {me ? (
                 <Link href={`/u/${me.handle}`} className="mn-me"><Avatar p={me} size={40} /><span><b>{t.menu.hello(me.name || me.handle)}</b><small>@{me.handle}</small></span></Link>
               ) : (
-                <span className="mn-me"><span><b>{t.menu.guest}</b><Link href="/entrar" className="mn-join">{t.menu.join} →</Link></span></span>
+                <span className="mn-me"><span><b>{t.menu.guest}</b><Link href="/entrar" className="mn-join">{t.menu.join}</Link></span></span>
               )}
               <form className="mn-search" action="/buscar" role="search">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" strokeLinecap="round" /></svg>
@@ -146,7 +146,6 @@ export function MenuButton({ me, unread = 0, notifs = 0 }: { me: Me; unread?: nu
                             <span className="mn-num" aria-hidden="true">{pad(i + 1)}</span>
                             <svg className="mn-doodle" viewBox="0 0 100 100" aria-hidden="true"><path d={DOODLES[it.doodle]} /></svg>
                             <span className="mn-txt" aria-hidden="true"><b><Roll text={it.label} />{!!it.badge && <i className="badge-n">{it.badge}</i>}</b><small>{it.line}</small></span>
-                            <span className="mn-go" aria-hidden="true">→</span>
                           </Link>
                         </li>
                       ); })}

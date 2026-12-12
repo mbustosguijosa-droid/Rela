@@ -1,0 +1,158 @@
+/* Personalidad propia: aquí se quitan los rasgos de «web hecha con IA» (degradados, orbes, rejillas bento,
+   cristal, tramas de puntos, ✓ por todas partes, flechas y animaciones al pasar el ratón) y se cambian por
+   lo que es Rela: papel, tinta plana de risografía, carteles pegados con cinta, listas de canciones.
+   Se carga la última para mandar sobre lo anterior. */
+
+:root {
+  /* Grano de papel impreso (ruido SVG) en vez de tramas de puntos y orbes difuminados */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .08 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Tintas planas de risografía: saturadas, sin degradados ni pasteles */
+  --riso-orange: #ff6a3d; --riso-yellow: #ffcf2e; --riso-green: #2fae6e; --riso-pink: #ff4f79; --riso-blue: #3b6cf6; --riso-teal: #12a4a8;
+  --tape: rgba(240, 228, 196, .82);
+}
+
+/* ---------- 1. Fondo: papel liso con grano, sin orbes de color ---------- */
+html.paper, html.paper.noche { background: var(--grain), var(--bg) !important }
+body { background: transparent !important }
+
+/* ---------- 2. Juegos: pared de carteles de conciertos (sustituye a la rejilla «bento») ---------- */
+.cartel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 26px; margin: 34px 0 18px; padding: 8px 4px 0; align-items: start }
+.cp { --ink: #1b1814; --paper: #fbf6ea; --spot: var(--riso-orange); --rot: -1.2deg;
+  position: relative; display: grid; grid-template-rows: auto auto 1fr auto; color: var(--ink); text-decoration: none;
+  background: var(--grain), var(--paper); border: 2px solid var(--ink); border-radius: 3px; rotate: var(--rot);
+  box-shadow: 5px 6px 0 rgba(27, 24, 20, .9); transition: rotate .25s var(--ease-out), box-shadow .25s var(--ease-out) }
+.cp:nth-child(3n + 2) { --rot: 1.4deg; margin-top: 18px }
+.cp:nth-child(3n) { --rot: -.6deg; margin-top: 6px }
+/* Cinta de carrocero que lo sujeta a la pared */
+.cp::before { content: ""; position: absolute; z-index: 2; top: -13px; left: 50%; width: 92px; height: 26px; translate: -50% 0; rotate: calc(var(--rot) * -3);
+  background: var(--tape); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 48%) }
+.cp-top { display: flex; justify-content: space-between; gap: 8px; padding: 9px 14px; border-bottom: 2px solid var(--ink); font: 500 10.5px var(--f-mono); letter-spacing: .12em; text-transform: uppercase }
+/* La zona de imagen va en una tinta plana, con el dibujo «impreso» encima */
+.cp-art.game-art { display: grid; place-items: center; margin: 12px 12px 0; padding: 14px 6px; background: var(--spot); border: 2px solid var(--ink); border-radius: 2px; mix-blend-mode: normal }
+.cp-art.game-art svg { height: 120px }
+.cp-txt { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px }
+.cp-txt b { font: 800 clamp(26px, 2.6vw, 34px)/.95 var(--f-display); letter-spacing: -.035em; text-transform: uppercase; text-wrap: balance }
+.cp-txt small { font-size: 14px; line-height: 1.4; color: color-mix(in srgb, var(--ink) 78%, transparent) }
+/* Entrada para cortar por la línea de puntos */
+.cp-stub { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border-top: 2px dashed var(--ink);
+  font: 600 13px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; background: var(--ink); color: var(--paper) }
+.cp-stub::before, .cp-stub::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink) }
+.cp-stub::before { left: -9px } .cp-stub::after { right: -9px }
+.cp-aux { --spot: var(--riso-orange) } .cp-bets { --spot: var(--riso-yellow) } .cp-ears { --spot: var(--riso-green) }
+.cp-passport { --spot: var(--riso-pink) } .cp-twins { --spot: var(--riso-blue) } .cp-freq { --spot: var(--riso-teal) }
+/* Cabeza de cartel: ocupa todo el ancho, como el nombre grande de un festival */
+.cp-head { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; --rot: -.5deg; margin-top: 0 }
+.cp-head .cp-top { grid-column: 1 / -1 }
+.cp-head .cp-art.game-art { grid-row: 2 / span 2; margin: 16px 0 16px 16px; padding: 20px }
+.cp-head .cp-art.game-art svg { height: clamp(180px, 22vw, 260px) }
+.cp-head .cp-txt { justify-content: center; padding: 22px 26px }
+.cp-head .cp-txt b { font-size: clamp(44px, 6vw, 84px); line-height: .88 }
+.cp-head .cp-txt small { font-size: 16px; margin-top: 6px }
+.cp-head .cp-stub { grid-column: 2; margin: 0 26px 22px; border: 2px solid var(--ink); background: var(--spot); color: var(--ink); font-size: 15px }
+.cp-head .cp-stub::before, .cp-head .cp-stub::after { display: none }
+.cp-tag { align-self: flex-start; margin-bottom: 10px; padding: 3px 10px; font: 600 11px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; border: 2px solid var(--ink); rotate: -2deg; background: var(--riso-yellow) }
+.cp-rules { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px }
+.cp-rules span { font: 500 11.5px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border: 1.5px solid var(--ink) }
+/* Sin animación al pasar el ratón: el cartel solo se endereza un poco, como cuando lo tocas */
+@media (hover: hover) { .cp:hover { rotate: 0deg } }
+.cp:focus-visible { outline: 3px solid var(--brand); outline-offset: 6px; rotate: 0deg }
+.cp:active { box-shadow: 2px 3px 0 rgba(27, 24, 20, .9); translate: 2px 2px }
+.noche .cp { --paper: #efe6d2; box-shadow: 5px 6px 0 rgba(0, 0, 0, .6) }
+.noche .cp-stub::before, .noche .cp-stub::after { background: var(--bg) }
+@media (max-width: 960px) { .cartel { grid-template-columns: repeat(2, minmax(0, 1fr)) } .cp:nth-child(n) { margin-top: 0 } .cp:nth-child(even) { --rot: 1.1deg } }
+@media (max-width: 640px) {
+  .cartel { grid-template-columns: minmax(0, 1fr); gap: 30px }
+  .cp-head { grid-template-columns: minmax(0, 1fr) } .cp-head .cp-art.game-art { grid-row: auto; margin: 12px 12px 0 } .cp-head .cp-stub { grid-column: 1; margin: 0 16px 16px }
+  .cp-head .cp-txt { padding: 16px }
+  .cp:not(.cp-head) { grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: auto 1fr auto }
+  .cp:not(.cp-head) .cp-top, .cp:not(.cp-head) .cp-stub { grid-column: 1 / -1 }
+  .cp:not(.cp-head) .cp-art.game-art { margin: 12px 0 0 12px; padding: 8px 4px } .cp:not(.cp-head) .cp-art.game-art svg { height: 84px }
+  .cp-txt b { font-size: 26px }
+}
+@media (prefers-reduced-motion: reduce) { .cp { transition: none } }
+
+/* ---------- 3. Pro: cada plan es una cara del disco; pistas A1, A2… en vez de ✓ ---------- */
+.plan, .paper .plan { border-radius: 4px; background: var(--grain), var(--surface) !important; transform: none !important }
+.plan::before, .plan::after { display: none !important }
+.plan.focus, .plan.own { box-shadow: 6px 6px 0 var(--c) !important; outline: 3px solid var(--fg); outline-offset: 3px }
+.plan.artist .plan-name { background: none; color: var(--fg) }
+.plan-badge.artist { background: #ffc94a; box-shadow: none }
+/* Etiqueta de vinilo con la cara (A / B) */
+.plan-side { display: grid; place-items: center; width: 58px; height: 58px; margin: -10px -6px 0 0; border-radius: 50%; rotate: 8deg;
+  background: radial-gradient(circle, var(--fg) 0 4px, var(--c) 4.5px 100%); border: 2px solid var(--fg);
+  font: 700 10px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: #1b1814; padding-bottom: 18px }
+.trk { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 5px; border: 1.5px solid var(--fg); border-radius: 2px;
+  font: 600 11px/1 var(--f-mono); letter-spacing: .04em; color: var(--fg) }
+.plan-feats li { grid-template-columns: 34px minmax(0, 1fr); align-items: start }
+.plan-feats li .trk { margin-top: 1px }
+.plan-cta { border-radius: 4px }
+.plan-cta span { transition: none } .plan-cta:hover span { translate: none }
+.pro-free li { align-items: flex-start } .pro-free .trk { min-width: 28px; flex: none }
+.pro-free, .pro-trust, .paper .pro-free, .paper .pro-trust { border-radius: 4px; background: var(--grain), var(--surface) }
+/* «Pagar nunca compra notas» como un sello de tinta */
+.pro-trust { position: relative }
+.pro-trust h3 { display: inline-block; padding: 4px 10px; border: 3px double var(--accent-text, var(--accent)); color: var(--accent-text, var(--accent)); rotate: -2.5deg; text-transform: uppercase; font-size: 17px; letter-spacing: .02em }
+
+/* ---------- 4. Inicio: «cómo funciona» como la contraportada de un disco (lista de pistas) ---------- */
+.how-steps { counter-reset: none }
+.how-steps .hs-n { width: auto !important; min-width: 30px; height: 22px !important; border-radius: 2px !important; padding: 0 5px;
+  background: none !important; border: 1.5px solid currentColor !important; color: inherit !important; font: 600 11px/1 var(--f-mono) !important; box-shadow: none !important }
+.how-steps, .paper .how-steps { border-radius: 3px; box-shadow: 4px 4px 0 var(--fg); background: var(--grain), var(--surface) }
+.how-steps li + li::before { display: none !important }
+.paper .how-steps .hs-n { color: var(--fg) !important }
+.how-steps li:hover .hs-n { rotate: none !important; scale: none !important }
+
+/* ---------- 5. Menos animación al pasar el ratón: nada crece ni se levanta; solo cambia el color o la sombra ---------- */
+@media (hover: hover) {
+  .btn:hover, .chip:hover, .ears-nav a:hover,
+  .teaser:hover, .invite summary:hover, .club-card:hover, .twin:hover, .ticket:hover, .early-card:hover, .stamp-card:hover, .artist-card:hover, .pcard:hover,
+  .how-steps li:hover, .ears li:hover, .risers a:hover, .rv:hover, .nav-link:hover, .aux-opts button:hover:not(:disabled) { scale: none !important; translate: none !important }
+  .how-steps li:hover, .ears li:hover, .risers a:hover, .rv:hover { background-color: transparent }
+}
+
+/* ---------- 6. Flechas: fuera las «→» decorativas animadas de los botones ---------- */
+.game-cta i, .plan-cta span[aria-hidden] { display: none }
+
+/* ---------- 6. Orbes, tramas de puntos y cristal que quedaban: fuera ---------- */
+/* Cabeceras: en vez de la trama de puntos difuminada, una franja de tinta impresa con registro movido */
+.zine-head::after, .play-hero::after { background: var(--riso-yellow); opacity: 1; width: 64px; height: 14px; top: auto; bottom: -6px; right: auto; left: 0;
+  -webkit-mask-image: none; mask-image: none; animation: none; rotate: -2deg; box-shadow: 6px 3px 0 color-mix(in srgb, var(--riso-pink) 80%, transparent) }
+.hero::before { display: none }
+.listen-cta { background: var(--grain), var(--surface); border: 2px solid var(--fg); border-radius: 4px; box-shadow: 4px 4px 0 var(--accent) }
+.paper .empty:not(.strip)::after, .wk-feature::after, .es::before { display: none }
+.paper .empty:not(.strip) { background: var(--grain), var(--surface) }
+.paper .empty:not(.strip)::before { box-shadow: none; animation: none }
+.es { background: var(--grain), var(--surface); border-radius: 4px }
+.paper .wk-feature { background: var(--grain), var(--surface) }
+.dcar-stage { background: var(--grain), var(--surface); border-radius: 4px }
+
+/* Cristal esmerilado → etiquetas de imprenta opacas */
+.intro-online { background: #1b1814; backdrop-filter: none; border-radius: 3px; font-family: var(--f-mono); letter-spacing: .04em }
+.sleeve-tag { background: #1b1814; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 2px; font-family: var(--f-mono) }
+.aux-count { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(27, 24, 20, .92) }
+
+/* ---------- 7. Nada de «morado sobre negro»: el negro va con tinta naranja y amarilla ---------- */
+/* Menú: tinta negra con grano, sin orbe morado ni rejilla de puntos */
+.mn-panel { background: var(--grain), var(--mn-ink) }
+
+/* Cabeceras de juego (/quiz, apuestas…): papel en tinta plana, sin brillos, sin halo de puntos */
+.game-hero, .gx { background: var(--grain), var(--gbg, var(--surface)); border-radius: 4px }
+.game-hero::before, .gx::before { display: none }
+.game-hero::after { border-style: solid; border-width: 2px; box-shadow: none; animation: none }
+.gx-art { border-radius: 4px; background: color-mix(in srgb, white 40%, transparent) }
+.g-aux.gx:not(.gx-setup), .g-aux.game-hero, .g-aux.game, .aux-start, .aux-card { background: var(--grain), #1b1814; box-shadow: 6px 6px 0 var(--accent); border-radius: 4px }
+.aux-card::before { display: none }
+.aux-play { border-radius: 4px; box-shadow: 6px 6px 0 var(--accent) }
+.aux-play.is-ok::before { background: color-mix(in srgb, var(--hi) 14%, transparent) }
+.aux-play.is-ko::before { background: color-mix(in srgb, var(--lo) 14%, transparent) }
+.aux-start::before { box-shadow: 0 0 0 2px #000 }
+
+/* ---------- 8. Pie: la palabra «Rela» en tinta maciza con el registro movido, sin trama morada ---------- */
+.foot-word, .foot-word:is(*) { color: var(--fg); background: none !important; -webkit-background-clip: border-box; background-clip: border-box; animation: none;
+  text-shadow: .045em .03em 0 var(--accent); -webkit-text-fill-color: currentColor }
+@media (max-width: 760px) { .foot-word { background: none !important } }
+
+.gx-setup { background: var(--grain), var(--surface) !important; color: var(--fg); box-shadow: 4px 4px 0 var(--accent) }
+.g-aux.game-hero .kicker, .g-aux.gx .kicker { background: transparent }
+/* De noche la entrada negra se pierde en el fondo: se imprime en la tinta del cartel */
+.noche .cp-stub { background: var(--spot); color: var(--ink) }

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
-import { GamesFx } from "./GamesFx";
 
 export type GameKey = "aux" | "bets" | "ears" | "passport" | "twins" | "freq";
 const HREF: Record<GameKey, string> = { aux: "/quiz", bets: "/apuestas", ears: "/oidos", passport: "/pasaporte", twins: "/gemelos", freq: "/frecuencias" };
@@ -81,23 +80,26 @@ const ART: Record<GameKey, React.ReactNode> = {
 export function GameArt({ k }: { k: GameKey }) { return <span className={`game-art ga-${k}-art`}>{ART[k]}</span>; }
 
 /**
- * Tarjetas de los juegos en una rejilla «bento»: el primero (AUX Battle) es el destacado y ocupa más.
- * Idea de «Bento Grid» (@manuarora700) e «Interactive Tech Stack Bento Grid with Hover Effects» (@themeocean) de 21st.dev,
- * rehecha con el CSS fanzine del proyecto (app/styles/juegos.css). El foco de luz y la inclinación los pone GamesFx.
+ * Los juegos como una pared de carteles de conciertos pegados con cinta: el primero es el cabeza de cartel
+ * y ocupa todo el ancho; el resto, carteles impresos en tinta plana (risografía) con su entrada para cortar.
+ * Sin rejilla «bento», sin degradados ni focos de luz que siguen al cursor.
  */
 export function GameCards({ t, only }: { t: Dict; only?: GameKey[] }) {
   const keys = only ?? (Object.keys(HREF) as GameKey[]);
   return (
-    <div className="games bento" data-n={keys.length}>
-      {keys.map((k, i) => { const [title, line, cta] = t.play.games[k]; return (
-        <Link key={k} href={HREF[k]} className={`game g-${k} ${i === 0 ? "feat" : ""}`} style={{ ["--i" as string]: i }}>
-          {i === 0 && <span className="game-tag">{t.play.featured}</span>}
-          <span className="game-art">{ART[k]}</span>
-          <span className="game-txt"><b>{title}</b><small>{line}</small>{i === 0 && k === "aux" && <span className="game-rules">{t.quiz.rules.map((r) => <span key={r}>{r}</span>)}</span>}</span>
-          <span className="game-cta">{cta} <i aria-hidden="true">→</i></span>
+    <div className="cartel" data-n={keys.length}>
+      {keys.map((k, i) => { const [title, line, cta] = t.play.games[k]; const head = i === 0; return (
+        <Link key={k} href={HREF[k]} className={`cp cp-${k} ${head ? "cp-head" : ""}`} style={{ ["--i" as string]: i }}>
+          <span className="cp-top" aria-hidden="true"><span>Rela {t.play.presents}</span><span>Nº {String(i + 1).padStart(2, "0")}</span></span>
+          <span className="game-art cp-art">{ART[k]}</span>
+          <span className="cp-txt">
+            {head && <span className="cp-tag">{t.play.featured}</span>}
+            <b>{title}</b><small>{line}</small>
+            {head && k === "aux" && <span className="cp-rules">{t.quiz.rules.map((r) => <span key={r}>{r}</span>)}</span>}
+          </span>
+          <span className="cp-stub">{cta}</span>
         </Link>
       ); })}
-      <GamesFx />
     </div>
   );
 }

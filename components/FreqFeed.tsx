@@ -151,7 +151,7 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
               </button>
             ))}
           </div>
-          <Link className="btn fq-profile" href={`/u/${c.handle}`}>{t.freq.profile} →</Link>
+          <Link className="btn fq-profile" href={`/u/${c.handle}`}>{t.freq.profile}</Link>
         </div>
         {err && <p className="form-error" role="alert">{err}</p>}
         {toast && <p className="fq-toast" role="status">{toast}</p>}

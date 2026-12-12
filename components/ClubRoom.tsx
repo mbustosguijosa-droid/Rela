@@ -92,7 +92,7 @@ export function ClubRoom({ club, channel, initial, members, authors, me, isMembe
             <Link href={`/album/${album.id}`} className="club-album-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={album.cover ?? ""} alt="" />
-              <span><b>{album.title}</b><span className="muted">{album.artist}</span>{album.avg && <em>{t.clubs.clubAvg(album.avg, album.n)}</em>}<i>{t.clubs.rateIt} →</i></span>
+              <span><b>{album.title}</b><span className="muted">{album.artist}</span>{album.avg && <em>{t.clubs.clubAvg(album.avg, album.n)}</em>}<i>{t.clubs.rateIt}</i></span>
             </Link>
           ) : <p className="muted small">{t.clubs.noAlbum}</p>}
           {owner && <AlbumSetter clubId={club.id} />}

@@ -5,6 +5,7 @@ import "./styles/intro.css";
 import "./styles/juegos.css";
 import "./styles/cajas.css";
 import "./styles/nav.css";
+import "./styles/personalidad.css";
 import { Header, TabBar } from "@/components/Header";
 import { I18nProvider, LangSwitch } from "@/components/I18n";
 import { Analytics } from "@/components/Analytics";

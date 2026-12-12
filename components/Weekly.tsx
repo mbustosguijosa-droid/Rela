@@ -29,13 +29,13 @@ export function Weekly({ week, challenge, t }: { week: WeekRecord | null; challe
               <Link href={`/album/${week.rel.id}`} className="wk-title">{week.rel.title}</Link>
               <span className="wk-artist">{week.rel.artist_name}</span>
               <small className="wk-stats">{t.grow.weekStats(week.n, f1(week.avg))}</small>
-              <Link className="btn primary sm wk-cta" href={`/album/${week.rel.id}`}>{t.grow.weekOpen}<span aria-hidden="true">→</span></Link>
+              <Link className="btn primary sm wk-cta" href={`/album/${week.rel.id}`}>{t.grow.weekOpen}</Link>
             </>
           ) : (
             <>
               <b className="wk-title">{t.grow.weekEmptyTitle}</b>
               <p className="wk-empty">{t.grow.weekEmpty}</p>
-              <Link className="btn primary sm wk-cta" href="/buscar">{t.grow.weekCta}<span aria-hidden="true">→</span></Link>
+              <Link className="btn primary sm wk-cta" href="/buscar">{t.grow.weekCta}</Link>
             </>
           )}
           <small className="wk-sub">{t.grow.weekSub}</small>

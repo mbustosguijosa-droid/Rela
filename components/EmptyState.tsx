@@ -21,7 +21,7 @@ export function EmptyState({ icon = "disc", title, text, cta, compact = false }:
         <b className="es-title">{title}</b>
         {text && <p>{text}</p>}
       </div>
-      {cta && <Link className="btn primary sm es-cta" href={cta.href}>{cta.label}<span aria-hidden="true">→</span></Link>}
+      {cta && <Link className="btn primary sm es-cta" href={cta.href}>{cta.label}</Link>}
     </div>
   );
 }

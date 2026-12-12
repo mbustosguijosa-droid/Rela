@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useT } from "./I18n";
 import type { Period, Plan } from "@/lib/billing";
@@ -10,7 +10,8 @@ type Props = {
   notice: { kind: string; text: string } | null; focus: Plan | null;
 };
 
-const Check = () => <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10.5 3.2 3L15 6.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+/** Número de pista (A1, A2… / B1…) en lugar de una lista de ✓: cada plan es una cara del disco. */
+const Track = ({ n }: { n: string }) => <span className="trk" aria-hidden="true">{n}</span>;
 
 /** Página de planes: interruptor mensual/anual, dos tarjetas con luz que sigue al ratón, garantías y preguntas. */
 export function ProPlans({ prices, active, loggedIn, notice, focus }: Props) {
@@ -27,10 +28,10 @@ export function ProPlans({ prices, active, loggedIn, notice, focus }: Props) {
     const own = active.includes(plan);
     const href = loggedIn ? `/api/checkout?plan=${plan}&period=${period}` : `/entrar?next=${encodeURIComponent(`/pro?plan=${plan}`)}`;
     return (
-      <Tilt key={plan} className={`plan ${plan} ${focus === plan ? "focus" : ""} ${own ? "own" : ""}`}>
+      <article key={plan} className={`plan ${plan} ${focus === plan ? "focus" : ""} ${own ? "own" : ""}`}>
         <div className="plan-top">
           <span className="plan-for">{isPro ? t.pro.listener : t.pro.artist}</span>
-          {isPro && <span className="plan-pop">{t.pro.popular}</span>}
+          <span className="plan-side" aria-hidden="true">{t.pro.side} {isPro ? "A" : "B"}</span>
         </div>
         <h2 className="plan-name">{isPro ? t.pro.proName : t.pro.artistName}</h2>
         <p className="plan-pitch">{isPro ? t.pro.proPitch : t.pro.artistPitch}</p>
@@ -40,16 +41,16 @@ export function ProPlans({ prices, active, loggedIn, notice, focus }: Props) {
         <p className="plan-equiv">{period === "year" ? t.pro.equiv(money(Math.round((price / 12) * 100) / 100)) : " "}</p>
         {own ? (
           <>
-            <span className="plan-cta own-tag">✓ {t.pro.active}</span>
+            <span className="plan-cta own-tag">▶ {t.pro.active}</span>
             <a className="plan-manage" href="/api/billing">{t.pro.manage}</a>
           </>
         ) : (
-          <a className="plan-cta" href={href}>{loggedIn ? (isPro ? t.pro.buyPro : t.pro.buyArtist) : t.pro.loginFirst}<span aria-hidden="true">→</span></a>
+          <a className="plan-cta" href={href}>{loggedIn ? (isPro ? t.pro.buyPro : t.pro.buyArtist) : t.pro.loginFirst}</a>
         )}
         <ul className="plan-feats">
-          {feats.map(([f, soon]) => <li key={f}><Check /><span>{f}{soon && <em className="soon">{t.pro.soon}</em>}</span></li>)}
+          {feats.map(([f, soon], i) => <li key={f}><Track n={`${isPro ? "A" : "B"}${i + 1}`} /><span>{f}{soon && <em className="soon">{t.pro.soon}</em>}</span></li>)}
         </ul>
-      </Tilt>
+      </article>
     );
   };
 
@@ -77,10 +78,9 @@ export function ProPlans({ prices, active, loggedIn, notice, focus }: Props) {
       <section className="pro-extra">
         <div className="pro-free">
           <h3>{t.pro.freeTitle}</h3>
-          <ul>{t.pro.freeItems.map((f) => <li key={f}><Check />{f}</li>)}</ul>
+          <ul>{t.pro.freeItems.map((f, i) => <li key={f}><Track n={String(i + 1).padStart(2, "0")} />{f}</li>)}</ul>
         </div>
         <div className="pro-trust">
-          <span className="trust-ic" aria-hidden="true">⚖</span>
           <h3>{t.pro.trustTitle}</h3>
           <p>{t.pro.trustText}</p>
         </div>
@@ -95,17 +95,4 @@ export function ProPlans({ prices, active, loggedIn, notice, focus }: Props) {
       </section>
     </div>
   );
-}
-
-/** Tarjeta que se inclina un poco y tiene un foco de luz que sigue al ratón. */
-function Tilt({ className, children }: { className: string; children: React.ReactNode }) {
-  const el = useRef<HTMLElement>(null);
-  const move = (e: React.PointerEvent) => {
-    const n = el.current; if (!n || e.pointerType !== "mouse") return;
-    const r = n.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    n.style.setProperty("--mx", `${x * 100}%`); n.style.setProperty("--my", `${y * 100}%`);
-    n.style.setProperty("--tx", `${(0.5 - y) * 5}deg`); n.style.setProperty("--ty", `${(x - 0.5) * 7}deg`);
-  };
-  const leave = () => { const n = el.current; if (!n) return; n.style.setProperty("--tx", "0deg"); n.style.setProperty("--ty", "0deg"); };
-  return <article ref={el} className={className} onPointerMove={move} onPointerLeave={leave}>{children}</article>;
 }

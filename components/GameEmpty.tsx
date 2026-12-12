@@ -29,7 +29,7 @@ export function GameEmpty({ k, title, text, cta, alt, note, kicker, h1 = false, 
         <H>{title}</H>
         <p>{text}</p>
         {(cta || alt) && <div className="gx-acts">
-          {cta && <Link className="btn primary" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></Link>}
+          {cta && <Link className="btn primary" href={cta.href}>{cta.label}</Link>}
           {alt && <Link className="btn" href={alt.href}>{alt.label}</Link>}
         </div>}
         {note && <p className="gx-note"><code>{note}</code></p>}

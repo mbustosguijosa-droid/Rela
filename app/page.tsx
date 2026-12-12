@@ -145,14 +145,14 @@ export default async function Home() {
       </section>
 
       <section className="section">
-        <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore} →</Link></div>
+        <div className="sec-head"><div><h2>{t.home.fresh}</h2><span>{t.home.freshSub}</span></div><Link href="/buscar">{t.nav.explore}</Link></div>
         {fresh.length ? (
           <Row>{fresh.slice(0, 16).map((a) => <Poster key={a.id} a={a} meta={<div className="m">{fmtDate(a.release_date!, locale)}</div>} />)}</Row>
         ) : <p className="empty">{t.home.freshError}</p>}
       </section>
 
       <section className="section play-sec">
-        <div className="sec-head"><div><h2>{t.play.homeTitle}</h2><span>{t.play.homeSub}</span></div><Link href="/jugar">{t.play.nav} →</Link></div>
+        <div className="sec-head"><div><h2>{t.play.homeTitle}</h2><span>{t.play.homeSub}</span></div><Link href="/jugar">{t.play.nav}</Link></div>
         <ArtistSearch />
         <GameCards t={t} only={["aux", "bets", "ears", "passport"]} />
       </section>
@@ -163,7 +163,7 @@ export default async function Home() {
 
       {rising.length > 0 && (
         <section className="section early-sec">
-          <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta} →</Link></div>
+          <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta}</Link></div>
           <EarlyFinds finds={rising} t={t} locale={locale} limit={6} />
         </section>
       )}
