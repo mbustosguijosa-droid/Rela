@@ -93,9 +93,10 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
     };
     // La nota grande, con un poco de aire: en Fraunces 800 la cola de la coma toca la cifra siguiente.
     const bigNum = (txt: string, x: number, y: number) => {
-      const ls = (c as CanvasRenderingContext2D & { letterSpacing?: string });
-      const prev = ls.letterSpacing; ls.letterSpacing = "0.05em"; c.fillText(txt, x, y); if (prev !== undefined) ls.letterSpacing = prev;
+      c.save(); (c as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0.05em"; c.fillText(txt, x, y); c.restore();
     };
+    // Ancho de la nota grande con ese mismo aire (para colocar «/10» detrás).
+    const bigW = (txt: string) => c.measureText(txt).width + txt.length * 0.05 * parseFloat(c.font.split(" ")[1]);
     const rated = Object.entries(r.tracks).map(([i, v]) => [+i, v] as [number, number]);
     const favR: [number, number] | null = r.fav != null && r.tracks[r.fav] != null ? [r.fav, r.tracks[r.fav]] : null;
     const best = favR ?? (rated.length > 1 ? rated.reduce((m, x) => (x[1] > m[1] ? x : m)) : null);
@@ -154,7 +155,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
         c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; bigNum(f1(score), 412, 492);
-        const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
+        const sw = bigW(f1(score)); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         c.fillStyle = mute; c.font = `700 26px ${body}`; c.fillText(t.share.curveTitle, 80, 640);
         c.font = `500 26px ${body}`; c.fillText(t.share.curveHint, 80, 680);
         curveChart(124, 790, W - 204, 640);
@@ -169,7 +170,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
         c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; bigNum(f1(score), 412, 492);
-        const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
+        const sw = bigW(f1(score)); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         trackList(80, 560, W - 160, 1740 - 560, 1);
         await sign(80, 1790, 72, 32, 172, 1838);
         c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 80, 1838); c.textAlign = "left";
@@ -178,7 +179,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = ink; c.font = `800 76px ${disp}`; const y = wrap(c, album.title, 90, 1150, 900, 80, 2);
         c.fillStyle = mute; c.font = `500 40px ${body}`; c.fillText(fit(c, `${album.artist} · ${album.year}`, 900), 90, y + 10);
         c.fillStyle = scoreCol(score); c.font = `800 200px ${disp}`; bigNum(f1(score), 80, 1520);
-        const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText("/10", 80 + sw + 10, 1520);
+        const sw = bigW(f1(score)); c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText("/10", 80 + sw + 10, 1520);
         if (top.length && album.tracks.length > 1) {
           c.fillStyle = mute; c.font = `700 24px ${body}`; c.fillText(t.share.topTracks, 90, 1610);
           top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 34px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 740), 90, 1665 + k * 54); c.fillStyle = scoreCol(v); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 90, 1665 + k * 54); c.textAlign = "left"; });
@@ -224,10 +225,25 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
   }, [album, r, viewer, fmt, content, score, handle, t, lang]);
 
   useEffect(() => { draw(); }, [draw]);
+  // Ventana accesible: el foco entra al abrir, no se escapa con Tab y vuelve al botón que la abrió al cerrar.
+  const box = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    const opener = document.activeElement as HTMLElement | null;
+    const focusables = () => Array.from(box.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, select, [tabindex]:not([tabindex="-1"])') ?? []);
+    focusables()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { closeRef.current(); return; }
+      if (e.key !== "Tab") return;
+      const f = focusables(); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (e.shiftKey && (a === first || !box.current?.contains(a))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (a === last || !box.current?.contains(a))) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); if (opener?.isConnected) opener.focus(); };
+  }, []);
 
   const toFile = () => new Promise<File | null>((res) => cv.current!.toBlob((b) => res(b ? new File([b], `rela-${album.id}.png`, { type: "image/png" }) : null), "image/png"));
   const text = t.share.text(album.title, album.artist, f1(score));
@@ -261,8 +277,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="share-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="sheet share">
-        <canvas ref={cv} width={1080} height={1920} />
+      <div className="sheet share" ref={box}>
+        <canvas ref={cv} width={1080} height={1920} role="img" aria-label={`${album.title} · ${score == null ? "–" : f1(score)}/10`} />
         <div className="opts">
           <h2 id="share-title">{t.share.title}</h2>
           <p>{t.share.intro}</p>

@@ -209,3 +209,6 @@ body { background: transparent !important }
 /* Botones de estado («Escuchado», «Me gusta»): activos = hundidos y rellenos de tinta, no solo otro color. */
 .paper .btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg) }
 .paper .btn[aria-pressed="true"]:hover { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg) }
+
+/* Nota grande del panel: en mono la coma deja un hueco («7, 4»); se junta un poco. */
+.my-score .score:not(.s-none) { letter-spacing: -.08em }
