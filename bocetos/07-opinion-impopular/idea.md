@@ -18,7 +18,7 @@
 1. Mientras puntúas, no ves la media de Rela de esa canción.
 2. Al puntuar una canción, aparece al lado «Rela 7,6», con tu diferencia si es grande.
 3. Al acabar, el panel enseña «A contracorriente», con la canción en la que más te separas de la media (al menos 2,5 puntos y 5 notas ajenas).
-4. «Defender mi opinión» abre la tarjeta «Opinión impopular» (yo frente a Rela, % real y «¿Me equivoco?»).
+4. «Defender mi opinión» abre la tarjeta «Opinión impopular» (yo frente a Rela, % real y «¿Me equivoco?»). El porcentaje solo sale con 20 notas o más.
 5. El enlace lleva a la canción, donde otros pueden puntuar.
 
 ## Variantes
@@ -28,7 +28,7 @@ No hacen falta: es un añadido a pantallas que ya existen.
 - **Pantallas:** la tracklist del disco y el panel de «Tu nota», que lleva un bloque más.
 - **Componentes:** `TrackRater.tsx` (la media por canción tras puntuar y el bloque) y `ShareRating.tsx` (el contenido «opinión impopular»).
 - **Datos:**
-  - una vista `track_stats(release_id, track_idx, avg, n, pct_below_5)` calculada de `ratings.tracks`;
+  - una vista `track_stats(release_id, track_index, avg, n, pct_below_5)` calculada de la tabla `track_ratings(user_id, release_id, track_index, score)`;
   - se cachea por disco, igual que la media del disco.
 
 ## Esfuerzo, riesgos y qué necesito de ti
@@ -36,4 +36,4 @@ No hacen falta: es un añadido a pantallas que ya existen.
 - **Riesgos:**
   - Con pocos usuarios casi no habrá canciones con 5 notas. El bloque simplemente no saldrá, pero hay que asumirlo.
   - Enseñar la media después de puntuar puede hacer que la gente cambie su nota. Es aceptable; se puede medir.
-- **Necesito de ti:** aprobar el mínimo de 5 notas ajenas y los 2,5 puntos de diferencia.
+- **Necesito de ti:** aprobar los umbrales: 5 notas ajenas para enseñar la media, 20 para el porcentaje y 2,5 puntos de diferencia.

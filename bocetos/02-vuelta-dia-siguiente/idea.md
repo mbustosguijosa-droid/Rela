@@ -13,15 +13,15 @@
 - **Rela:** te propone un solo disco (o tres) a partir de lo que acabas de puntuar, cuenta tu semana sin castigarte y te da una tarjeta para compartirla.
 
 ## Recorrido
-1. Terminas un disco. Debajo del sello sale «Mañana: tu siguiente disco», con una sola propuesta.
+1. Terminas un disco. Debajo del sello sale «Mañana: tu siguiente disco», con una sola propuesta (o tres, en B).
 2. Eliges si quieres un aviso y a qué hora. Por defecto, las 19:00.
-3. Al día siguiente, el inicio abre con ese disco arriba y el botón «Puntuar ahora». En la cabecera, «Semana 3/7».
+3. Al día siguiente, el inicio abre con ese disco arriba y el botón «Puntuar ahora». En la cabecera, «3 de 7 días».
 4. El domingo por la tarde llega «Tu semana de escucha»: discos, media, mejor canción, la que sobra y días puntuados. Se comparte con un toque.
 5. El lunes empieza otra semana. No se pierde nada.
 
 ## Variantes
-- **A · Disco del día:** uno para toda la comunidad, el mismo día. Así hay debate y contador («412 personas lo puntúan hoy»). Necesita masa crítica.
-- **B · Tu cola de 3:** personal, sacada de tus notas altas (mismo artista, sello, género o gente con tu oído). Funciona desde el primer usuario.
+- **A · Disco del día:** uno para toda la comunidad, el mismo día. Así hay debate y un contador de cuánta gente lo puntúa, que solo se enseña a partir de 20 personas. Necesita masa crítica.
+- **B · Para mañana (3 discos):** personal, sacada de tus notas altas (mismo artista, sello, género o gente con tu oído). Funciona desde el primer usuario.
 - **Recomendación:** B ahora y A cuando haya unas 300 personas activas a la semana.
 
 ## Cambios
@@ -34,9 +34,9 @@
   - `app/page.tsx` (la cabecera con sesión);
   - `ShareWeek.tsx`, nuevo, con el mismo estilo de tarjeta.
 - **Datos:**
-  - la tabla `queue` (`user_id`, `release_id`, `pos`, `created_at`);
+  - la tabla `next_up` (`user_id`, `release_id`, `pos`, `created_at`), distinta de «Por escuchar» del boceto 10, que guarda lo que eliges tú;
   - el aviso con su hora, en `notify_prefs`;
-  - la tarjeta semanal, que se calcula de `ratings`.
+  - la tarjeta semanal, que se calcula de `ratings` y `track_ratings`.
 - **Medición (PostHog):** `next_album_shown` → `next_album_accepted` → `return_d1` → `album_rated` (del disco propuesto) → `weekly_card_shared`.
 
 ## Esfuerzo, riesgos y qué necesito de ti

@@ -6,7 +6,7 @@
 - **Para quién:**
   - quien juega a AUX Battle (es el juego que se entiende en 5 segundos);
   - sus amigos, que todavía no conocen Rela.
-- **El problema:** hoy la partida acaba en una pantalla de resultado sin salida social. El plan de marketing pone AUX Battle entre las 3 cosas más promocionables. Además es lo único que se juega sin cuenta, así que es la puerta de entrada natural.
+- **El problema:** hoy la partida acaba en una pantalla de resultado sin salida social. El plan de marketing pone AUX Battle entre las 3 cosas más promocionables. Además se juega sin cuenta, como puntuar, así que es una puerta de entrada natural.
 
 ## Competencia y cómo lo hacemos mejor
 - **Heardle y SongLe:** se comparten con cuadraditos de colores, pero no son un reto directo a una persona.

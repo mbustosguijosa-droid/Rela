@@ -37,7 +37,7 @@ for src in sorted(F.glob("[0-9]*.html")):
 # Galería: bocetos/index.html
 ITEMS = [
     ("01-tarjeta-debate", "Tarjeta de debate", "Story con tu curva y tu peor canción marcada: «¿Me equivoco?».", 5, "S-M", "Curva protagonista / Juicio a la peor"),
-    ("02-vuelta-dia-siguiente", "La vuelta del día siguiente", "Al terminar un disco, el de mañana te espera; el domingo, tu semana en una tarjeta.", 5, "M", "Disco del día / Tu cola de 3"),
+    ("02-vuelta-dia-siguiente", "La vuelta del día siguiente", "Al terminar un disco, el de mañana te espera; el domingo, tu semana en una tarjeta.", 5, "M", "Disco del día / Para mañana"),
     ("03-perfil-oido", "Perfil «Tu oído»", "El perfil abre con tu etiqueta de oyente, top 4 y cómo puntúas.", 5, "M", "Carné de socio / Portada de fanzine"),
     ("04-resumen-2026", "Mi 2026 en Rela", "Tu año en discos, con tu peor canción del año, para compartir.", 5, "L", "Tarjetas sueltas / Póster largo"),
     ("05-aux-battle-reto", "Reto de AUX Battle", "Tu resultado se convierte en un reto que tu amigo juega sin cuenta.", 4, "M", "Uno contra uno / Clasificación del día"),
@@ -45,7 +45,7 @@ ITEMS = [
     ("07-opinion-impopular", "Opinión impopular", "Tras puntuar, la media de Rela por canción y tu nota a contracorriente.", 4, "M", ""),
     ("08-reto-disco", "Reto del disco", "Retas a un amigo a puntuar un disco: curvas superpuestas y % de sintonía.", 4, "M-L", "Uno contra uno / Disco del club"),
     ("09-listas", "Listas", "Tus discos ordenados, con plantillas que se rellenan solas y tarjeta en cuadrícula.", 4, "L", "Listas libres / Plantillas guiadas"),
-    ("10-diario-cola", "Diario y «Por escuchar»", "Cola de discos, aviso de estrenos el viernes y un diario por meses.", 3, "M", "Cola privada / Cola pública"),
+    ("10-diario-cola", "Diario y «Por escuchar»", "Lista «Por escuchar», aviso de estrenos el viernes y un diario por meses.", 3, "M", "Lista privada / Lista pública"),
 ]
 cards = []
 for slug, name, one, imp, eff, var in ITEMS:

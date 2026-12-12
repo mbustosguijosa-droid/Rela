@@ -13,20 +13,20 @@
 - **Letterboxd:** la Watchlist y el Diary son dos de sus funciones más queridas.
 - **Musicboard:** tiene una lista de pendientes, pero sin avisos.
 - **Rela:**
-  - el aviso de estrenos del viernes cruza tu cola con los artistas que puntúas alto (de Deezer);
+  - el aviso de estrenos del viernes cruza tu lista «Por escuchar» con los artistas que puntúas alto (de Deezer);
   - el diario parece un cuaderno, con la nota en el margen;
   - la tarjeta mensual amplía el «Top del mes» que ya existe.
 
 ## Recorrido
-1. En cualquier disco, el botón «Por escuchar» (icono de cinta) lo guarda en tu cola. Un aviso lo confirma.
-2. El viernes a las 9:00, si hay algo tuyo, llega un aviso: «Hoy salen 2 discos de artistas que puntúas alto».
+1. En cualquier disco, el botón «Por escuchar» lo guarda en esa lista. Un aviso lo confirma. Se usa un solo nombre, «Por escuchar», en botón, pestaña y avisos.
+2. El viernes (por defecto a las 9:00, con la hora configurable y la opción de desactivarlo), si hay algo tuyo, llega un aviso: «Hoy salen 2 discos de artistas que puntúas alto».
 3. En el perfil, la pestaña «Diario» enseña los discos agrupados por mes, con el día y la nota en el margen.
 4. A fin de mes, «Mi diciembre en discos» genera una tarjeta.
-5. Al puntuar un disco de la cola, sale de la cola solo.
+5. Al puntuar un disco de «Por escuchar», sale de la lista solo.
 
 ## Variantes
-- **A · Cola privada:** solo la ves tú. Es más simple y no tiene presión social.
-- **B · Cola pública:** tus amigos la ven y pueden recomendarte uno. Es más social, pero hay que moderar.
+- **A · Lista privada:** solo la ves tú. Es más simple y no tiene presión social.
+- **B · Lista pública:** tus amigos la ven y pueden recomendarte uno. Es más social, pero hay que moderar.
 - **Recomendación:** A.
 
 ## Cambios
@@ -36,8 +36,8 @@
   - el aviso del viernes.
 - **Componentes:** `QueueButton`, `Diary` y `ShareMonth.tsx`.
 - **Datos:**
-  - la tabla `queue` (la misma del boceto 2);
-  - el diario sale de `ratings.created_at`, sin tablas nuevas;
+  - la tabla `listen_later` (`user_id`, `release_id`, `created_at`), distinta de «Para mañana» del boceto 2;
+  - el diario sale de `ratings`. Hoy solo tiene `updated_at`, así que al repuntuar un disco se movería de mes: hace falta añadir una columna `first_rated_at` (migración pequeña);
   - el aviso, de `artist_follows` o de las notas altas, más una consulta semanal a Deezer.
 
 ## Esfuerzo, riesgos y qué necesito de ti

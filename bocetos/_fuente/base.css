@@ -59,9 +59,9 @@ h1,h2,h3{font-family:var(--f-d);font-weight:800;line-height:1.05;margin:0 0 .4em
 .ann{font:500 11px/1.35 var(--f-m);background:var(--yellow);color:#1b1814;border:2px solid #1b1814;padding:4px 6px;transform:rotate(-1.5deg);display:inline-block}
 .stamp{display:inline-grid;place-items:center;font:800 16px/1 var(--f-d);color:var(--lo);border:3px double var(--lo);padding:6px 10px;transform:rotate(-8deg);text-transform:uppercase;letter-spacing:.06em}
 /* story 1080×1920 a escala */
-.story{width:280px;max-width:100%;aspect-ratio:9/16;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:34px 22px 46px;gap:10px;font-size:13px}
+.story{width:280px;max-width:100%;aspect-ratio:9/16;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:56px 22px 66px;gap:10px;font-size:13px}
 .story.safe::before,.story.safe::after{content:"";position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.12) 6px 12px);pointer-events:none}
-.story.safe::before{top:0;height:12%}.story.safe::after{bottom:0;height:13%}
+.story.safe::before{top:0;height:10.4%}.story.safe::after{bottom:0;height:12.5%}
 .post{width:280px;max-width:100%;aspect-ratio:1;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);overflow:hidden;padding:18px;display:flex;flex-direction:column;gap:8px}
 .arrow{font:800 28px var(--f-d);align-self:center;color:var(--accent)}
 .legend{max-width:1240px;margin:0 auto;padding:0 16px 40px;display:grid;gap:8px;font-size:14px}
@@ -75,3 +75,6 @@ h1,h2,h3{font-family:var(--f-d);font-weight:800;line-height:1.05;margin:0 0 .4em
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:500 10px var(--f-m);white-space:nowrap}
 .foot span:last-child{font-family:var(--f-b);color:var(--muted)}
 body[data-variante=A] [data-v=B],body[data-variante=B] [data-v=A],body:not([data-variante]) [data-v=B]{display:none!important}
+.tt-ui{position:absolute;inset:0;pointer-events:none}.tt-ui::before{content:"";position:absolute;top:0;bottom:0;right:0;width:11.2%;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.14) 6px 12px)}.tt-ui::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.14) 6px 12px)}
+.story.tt{padding-right:40px;padding-bottom:86px}
+.tier .chip{font-size:10px;padding:2px 5px}

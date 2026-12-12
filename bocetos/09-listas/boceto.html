@@ -60,9 +60,9 @@ h1,h2,h3{font-family:var(--f-d);font-weight:800;line-height:1.05;margin:0 0 .4em
 .ann{font:500 11px/1.35 var(--f-m);background:var(--yellow);color:#1b1814;border:2px solid #1b1814;padding:4px 6px;transform:rotate(-1.5deg);display:inline-block}
 .stamp{display:inline-grid;place-items:center;font:800 16px/1 var(--f-d);color:var(--lo);border:3px double var(--lo);padding:6px 10px;transform:rotate(-8deg);text-transform:uppercase;letter-spacing:.06em}
 /* story 1080×1920 a escala */
-.story{width:280px;max-width:100%;aspect-ratio:9/16;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:34px 22px 46px;gap:10px;font-size:13px}
+.story{width:280px;max-width:100%;aspect-ratio:9/16;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:56px 22px 66px;gap:10px;font-size:13px}
 .story.safe::before,.story.safe::after{content:"";position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.12) 6px 12px);pointer-events:none}
-.story.safe::before{top:0;height:12%}.story.safe::after{bottom:0;height:13%}
+.story.safe::before{top:0;height:10.4%}.story.safe::after{bottom:0;height:12.5%}
 .post{width:280px;max-width:100%;aspect-ratio:1;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);overflow:hidden;padding:18px;display:flex;flex-direction:column;gap:8px}
 .arrow{font:800 28px var(--f-d);align-self:center;color:var(--accent)}
 .legend{max-width:1240px;margin:0 auto;padding:0 16px 40px;display:grid;gap:8px;font-size:14px}
@@ -76,6 +76,9 @@ h1,h2,h3{font-family:var(--f-d);font-weight:800;line-height:1.05;margin:0 0 .4em
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:500 10px var(--f-m);white-space:nowrap}
 .foot span:last-child{font-family:var(--f-b);color:var(--muted)}
 body[data-variante=A] [data-v=B],body[data-variante=B] [data-v=A],body:not([data-variante]) [data-v=B]{display:none!important}
+.tt-ui{position:absolute;inset:0;pointer-events:none}.tt-ui::before{content:"";position:absolute;top:0;bottom:0;right:0;width:11.2%;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.14) 6px 12px)}.tt-ui::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.14) 6px 12px)}
+.story.tt{padding-right:40px;padding-bottom:86px}
+.tier .chip{font-size:10px;padding:2px 5px}
 </style></head>
 <body>
 <!-- titulo: Boceto 9 · Listas -->
@@ -91,8 +94,8 @@ body[data-variante=A] [data-v=B],body[data-variante=B] [data-v=A],body:not([data
         <div class="dim"></div>
         <div class="sheet" style="position:relative">
           <b style="font:800 18px var(--f-d)">Añadir a una lista</b>
-          <div class="track" style="grid-template-columns:1fr auto"><span>Mis 10 de 2026 <span class="muted small">· 7</span></span><span class="chip on">✓</span></div>
-          <div class="track" style="grid-template-columns:1fr auto"><span>Para el coche <span class="muted small">· 12</span></span><span class="chip">+</span></div>
+          <div class="track" style="grid-template-columns:1fr auto"><span>Mis 10 de 2026 <span class="muted small">· 7</span></span><span class="chip on" aria-pressed="true">Quitar</span></div>
+          <div class="track" style="grid-template-columns:1fr auto"><span>Para el coche <span class="muted small">· 12</span></span><span class="chip">Añadir</span></div>
           <a class="btn wide" href="#p2">+ Nueva lista</a>
         </div>
       </div>
@@ -154,18 +157,8 @@ body[data-variante=A] [data-v=B],body[data-variante=B] [data-v=A],body:not([data
       <div class="row"><span class="logo"><svg viewBox="0 0 34 34" width="22" height="22" aria-hidden="true"><path d="M21.6 4.2c0 4.6 7.2 6.1 7.2 12.2 0 1.6-.5 3-1.3 4.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M21.6 23.4V4.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="13.6" cy="23.4" r="8.4" fill="#ff6a3d" stroke="currentColor" stroke-width="2.2"/><circle cx="13.6" cy="23.4" r="2.6" fill="currentColor"/></svg>rela</span><span class="sp"></span><span class="small mono muted">LISTA</span></div>
       <b style="font:800 28px/1 var(--f-d);margin-top:8px">Mis 10 de 2026</b>
       <span class="small muted">de @lucia</span>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px">
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#2bb3a3,#1b1814)"></div><b class="chip on" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">1</b></div>
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#ffd23f,#ff6a3d)"></div><b class="chip on" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">2</b></div>
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#1b1814,#4a3f6b)"></div><b class="chip on" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">3</b></div>
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#7b5cff,#1b1814)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">4</b></div>
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#c63a3a,#1b1814)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">5</b></div>
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#f2ecdf,#a06400)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">6</b></div>
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#2bb3a3,#ffd23f)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">7</b></div>
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#1b1814,#c63a3a)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">8</b></div>
-        <div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#7b5cff,#ffd23f)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:1px 5px">9</b></div>
-      </div>
-      <div class="foot"><span>rela-pink.vercel.app/l/mis-10</span><span>¿Cuál quitarías?</span></div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px"><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#2bb3a3,#1b1814)"></div><b class="chip on" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">1</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#ffd23f,#ff6a3d)"></div><b class="chip on" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">2</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#1b1814,#4a3f6b)"></div><b class="chip on" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">3</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#7b5cff,#1b1814)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">4</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#c63a3a,#1b1814)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">5</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#f2ecdf,#a06400)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">6</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#2bb3a3,#ffd23f)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">7</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#1b1814,#c63a3a)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">8</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#7b5cff,#ffd23f)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">9</b></div><div style="position:relative"><div class="cover" style="background:linear-gradient(135deg,#ff6a3d,#1b1814)"></div><b class="chip" style="position:absolute;left:-4px;top:-4px;padding:0 4px;font-size:9px">10</b></div></div>
+      <div class="foot"><span>rela-pink.vercel.app</span><span>¿Cuál quitarías?</span></div>
     </div>
     <p class="note">Página pública /l/[slug] con la misma cuadrícula y, debajo, una frase por disco.</p>
   </section>

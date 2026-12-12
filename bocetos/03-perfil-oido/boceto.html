@@ -60,9 +60,9 @@ h1,h2,h3{font-family:var(--f-d);font-weight:800;line-height:1.05;margin:0 0 .4em
 .ann{font:500 11px/1.35 var(--f-m);background:var(--yellow);color:#1b1814;border:2px solid #1b1814;padding:4px 6px;transform:rotate(-1.5deg);display:inline-block}
 .stamp{display:inline-grid;place-items:center;font:800 16px/1 var(--f-d);color:var(--lo);border:3px double var(--lo);padding:6px 10px;transform:rotate(-8deg);text-transform:uppercase;letter-spacing:.06em}
 /* story 1080×1920 a escala */
-.story{width:280px;max-width:100%;aspect-ratio:9/16;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:34px 22px 46px;gap:10px;font-size:13px}
+.story{width:280px;max-width:100%;aspect-ratio:9/16;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:56px 22px 66px;gap:10px;font-size:13px}
 .story.safe::before,.story.safe::after{content:"";position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.12) 6px 12px);pointer-events:none}
-.story.safe::before{top:0;height:12%}.story.safe::after{bottom:0;height:13%}
+.story.safe::before{top:0;height:10.4%}.story.safe::after{bottom:0;height:12.5%}
 .post{width:280px;max-width:100%;aspect-ratio:1;border:3px solid var(--fg);background:var(--bg);box-shadow:6px 6px 0 var(--sh);overflow:hidden;padding:18px;display:flex;flex-direction:column;gap:8px}
 .arrow{font:800 28px var(--f-d);align-self:center;color:var(--accent)}
 .legend{max-width:1240px;margin:0 auto;padding:0 16px 40px;display:grid;gap:8px;font-size:14px}
@@ -76,6 +76,9 @@ h1,h2,h3{font-family:var(--f-d);font-weight:800;line-height:1.05;margin:0 0 .4em
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:500 10px var(--f-m);white-space:nowrap}
 .foot span:last-child{font-family:var(--f-b);color:var(--muted)}
 body[data-variante=A] [data-v=B],body[data-variante=B] [data-v=A],body:not([data-variante]) [data-v=B]{display:none!important}
+.tt-ui{position:absolute;inset:0;pointer-events:none}.tt-ui::before{content:"";position:absolute;top:0;bottom:0;right:0;width:11.2%;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.14) 6px 12px)}.tt-ui::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(198,58,58,.14) 6px 12px)}
+.story.tt{padding-right:40px;padding-bottom:86px}
+.tier .chip{font-size:10px;padding:2px 5px}
 </style></head>
 <body>
 <!-- titulo: Boceto 3 · Perfil «Tu oído» -->
@@ -90,11 +93,11 @@ body[data-variante=A] [data-v=B],body[data-variante=B] [data-v=A],body:not([data
         <div data-v="A" class="card col" style="gap:8px;background:var(--surface);transform:rotate(-1deg)">
           <div class="row"><span class="small mono muted">CARNÉ DE SOCIO Nº 0042</span><span class="sp"></span><span class="logo" style="font-size:13px"><svg viewBox="0 0 34 34" width="22" height="22" aria-hidden="true"><path d="M21.6 4.2c0 4.6 7.2 6.1 7.2 12.2 0 1.6-.5 3-1.3 4.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M21.6 23.4V4.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="13.6" cy="23.4" r="8.4" fill="#ff6a3d" stroke="currentColor" stroke-width="2.2"/><circle cx="13.6" cy="23.4" r="2.6" fill="currentColor"/></svg></span></div>
           <div class="row" style="gap:10px"><i style="width:54px;height:54px;border-radius:50%;background:var(--accent);border:2px solid var(--fg);display:inline-block"></i><div><b style="font:800 20px/1 var(--f-d)">Lucía M.</b><div class="small mono">@lucia</div></div></div>
-          <span class="stamp" style="justify-self:start;color:var(--brand);border-color:var(--brand)">Cazadora de culto</span>
+          <span class="stamp" style="justify-self:start;color:var(--fg);border-color:var(--fg)">Oído de culto</span>
         </div>
         <div data-v="B" class="col" style="gap:6px">
           <span class="kicker" style="justify-self:start">Nº 12 · Diciembre</span>
-          <b style="font:800 34px/.92 var(--f-d)">Lucía,<br>cazadora de culto</b>
+          <b style="font:800 34px/.92 var(--f-d)">Lucía,<br>oído de culto</b>
           <span class="small">El 41 % de lo que puntúa tenía menos de 10.000 oyentes.</span>
         </div>
         <span class="small mono muted">TOP 4</span>
@@ -111,7 +114,7 @@ body[data-variante=A] [data-v=B],body[data-variante=B] [data-v=A],body:not([data
       </div>
       <nav class="tabs"><span class=""><i></i>Inicio</span><span class=""><i></i>Buscar</span><span class=""><i></i>Jugar</span><span class=""><i></i>Amigos</span><span class="on"><i></i>Perfil</span></nav>
     </div>
-    <p class="note">La etiqueta sale de las insignias que ya existen; las cifras, de las notas.</p>
+    <p class="note">La etiqueta sale de las insignias que ya existen; las cifras, de las notas. Cifras de ejemplo.</p>
   </section>
 
   <span class="arrow" aria-hidden="true">→</span>
@@ -166,12 +169,12 @@ body[data-variante=A] [data-v=B],body[data-variante=B] [data-v=A],body:not([data
     <div class="cap">4 · Para compartir<b>«Mi oído en Rela»</b></div>
     <div class="story">
       <div class="row"><span class="logo"><svg viewBox="0 0 34 34" width="22" height="22" aria-hidden="true"><path d="M21.6 4.2c0 4.6 7.2 6.1 7.2 12.2 0 1.6-.5 3-1.3 4.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M21.6 23.4V4.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="13.6" cy="23.4" r="8.4" fill="#ff6a3d" stroke="currentColor" stroke-width="2.2"/><circle cx="13.6" cy="23.4" r="2.6" fill="currentColor"/></svg>rela</span><span class="sp"></span><span class="small mono muted">MI OÍDO</span></div>
-      <span class="stamp" style="justify-self:start;align-self:flex-start;margin-top:14px;font-size:18px;color:var(--brand);border-color:var(--brand)">Cazadora de culto</span>
+      <span class="stamp" style="justify-self:start;align-self:flex-start;margin-top:4px;font-size:18px;color:var(--accent);border-color:var(--accent)">Oído de culto</span>
       <b style="font:800 30px/1 var(--f-d);margin-top:6px">El 41 % de lo que puntúo no lo conoce nadie.</b>
       <div class="row" style="gap:6px"><div class="cover" style="flex:1;background:linear-gradient(135deg,#1b1814,#4a3f6b)"></div><div class="cover" style="flex:1;background:linear-gradient(135deg,#2bb3a3,#1b1814)"></div><div class="cover" style="flex:1;background:linear-gradient(135deg,#ffd23f,#ff6a3d)"></div><div class="cover" style="flex:1;background:linear-gradient(135deg,#7b5cff,#1b1814)"></div></div>
       <div class="row small"><span>86 discos</span><span class="sp"></span><span>media <b class="mono mid-t">6,8</b></span></div>
       <div style="--h:60px;display:grid"><div class="curve" aria-hidden="true"><i class="l" style="height:10%"></i><i class="l" style="height:20%"></i><i class="l" style="height:30%"></i><i class="l" style="height:50%"></i><i class="" style="height:70%"></i><i class="h" style="height:90%"></i><i class="h" style="height:80%"></i><i class="" style="height:60%"></i><i class="l" style="height:30%"></i><i class="l" style="height:10%"></i></div></div>
-      <span class="small muted">Puntúo exigente: casi nunca paso del 9.</span>
+      <span class="small muted">Soy exigente: casi nunca paso del 9.</span>
       <div class="foot"><span>rela-pink.vercel.app/u/lucia</span><span>¿Y tu oído?</span></div>
     </div>
     <p class="note">La frase cambia según el tipo de oyente. Nada de cifras inventadas: todo sale de tus notas.</p>

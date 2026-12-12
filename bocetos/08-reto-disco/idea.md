@@ -17,10 +17,10 @@
 ## Recorrido
 1. Al acabar de puntuar: «Retar a un amigo».
 2. Se crea `/album/[id]?reto=<código>` y se comparte por WhatsApp o como story.
-3. Tu amigo ve el disco y tu curva borrosa, con el sello «Oculta».
+3. Tu amigo ve el disco y tu curva tapada con barras grises iguales (no se adivina nada), con el sello «Oculta».
 4. Puntúa las canciones, sin cuenta.
 5. Se desbloquea el resultado: las dos curvas, el % de sintonía y «vuestra discusión pendiente» (la canción con más distancia).
-6. Comparte la tarjeta del resultado y puede devolver el reto con otro disco.
+6. Comparte la tarjeta del resultado (post 1080×1080; la versión story respeta las zonas seguras) y puede devolver el reto con otro disco.
 
 ## Variantes
 - **A · Uno contra uno:** es el caso base.
