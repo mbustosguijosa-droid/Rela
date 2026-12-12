@@ -130,7 +130,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
           </ol>
           {done && (
             <div className="rate-done" role="status">
-              <svg className="rd-stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="36" /><path d="M33 52 l11 11 l24 -26" /></svg>
+              <svg className="rd-stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="36" /><text x="50" y="66" textAnchor="middle">♫</text></svg>
               <div><b>{t.rater.doneTitle}</b><p>{t.rater.doneSub(f1(score))}</p></div>
               <button type="button" className="btn primary" onClick={() => setSharing(true)}>{t.rater.doneShare}</button>
               <span className="rd-notes" aria-hidden="true">{"♪♫♬♩♪♫".split("").map((n, z) => <i key={z} style={{ ["--z" as string]: z }}>{n}</i>)}</span>
@@ -151,7 +151,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             style={{ ["--p" as string]: score == null ? "0%" : pct(score) }}
             onChange={(e) => { const val = +e.target.value; update((x) => ({ ...x, listened: true, overall: val })); }} />
           <div className="actions">
-            <button className={`btn ${r.listened ? "on" : ""}`} onClick={() => update((x) => ({ ...x, listened: !x.listened }))}>{r.listened ? `✓ ${t.rater.listened}` : t.rater.listened}</button>
+            <button className={`btn ${r.listened ? "on" : ""}`} onClick={() => update((x) => ({ ...x, listened: !x.listened }))}>{t.rater.listened}</button>
             <button className={`btn like ${r.liked ? "on" : ""}`} onClick={() => update((x) => ({ ...x, liked: !x.liked }))}>{r.liked ? `♥ ${t.rater.liked}` : `♡ ${t.rater.liked}`}</button>
             {loggedIn && <>
               <button className={`btn ${top4 ? "on" : ""}`} onClick={() => start(async () => { const res = await toggleTop4(albumId); if (res.ok) { setTop4(!top4); flash(top4 ? t.rater.removedTop4 : t.rater.addedTop4); } else flash(res.error); })}>{top4 ? t.rater.inTop4 : t.rater.addTop4}</button>

@@ -55,7 +55,7 @@ export default async function Avisos() {
 
       {growing.length > 0 && (
         <section className="section early-sec">
-          <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta} →</Link></div>
+          <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta}</Link></div>
           <EarlyFinds finds={growing} t={t} locale={locale} limit={6} />
         </section>
       )}

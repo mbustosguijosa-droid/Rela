@@ -67,12 +67,12 @@ export default async function ArtistPage({ params, searchParams }: Props) {
         </div>
       </section>
       <div className="wrap">
-        {myBet && <section className="section bet-sec"><div className="sec-head"><h2>{t.bets.yourBet}</h2><Link href="/apuestas">{t.bets.title} →</Link></div><BetTicket b={myBet} t={t} locale={locale} /></section>}
+        {myBet && <section className="section bet-sec"><div className="sec-head"><h2>{t.bets.yourBet}</h2><Link href="/apuestas">{t.bets.title}</Link></div><BetTicket b={myBet} t={t} locale={locale} /></section>}
         <div className="teasers artist-teasers">
-          <Link href={`/quiz/${ar.id}`} className="teaser"><i aria-hidden="true" /><span><b>{t.quiz.invite(ar.name)}</b><small>{t.quiz.inviteSub}</small></span><em>→</em></Link>
-          <Link href={viewer.user ? "/pasaporte" : "/entrar?next=/pasaporte"} className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.seenLive(ar.name)}</b><small>{t.clubs.seenLiveSub}</small></span><em>→</em></Link>
+          <Link href={`/quiz/${ar.id}`} className="teaser"><i aria-hidden="true" /><span><b>{t.quiz.invite(ar.name)}</b><small>{t.quiz.inviteSub}</small></span></Link>
+          <Link href={viewer.user ? "/pasaporte" : "/entrar?next=/pasaporte"} className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.seenLive(ar.name)}</b><small>{t.clubs.seenLiveSub}</small></span></Link>
           {eligible && !myBet && (
-            <details className="invite" id="apostar" open={betOpen}><summary><i aria-hidden="true" /><span className="inv-txt"><b>{t.bets.place}</b><small>{t.bets.inviteLine(ar.name)}</small></span><em>→</em></summary>
+            <details className="invite" id="apostar" open={betOpen}><summary><i aria-hidden="true" /><span className="inv-txt"><b>{t.bets.place}</b><small>{t.bets.inviteLine(ar.name)}</small></span></summary>
               <BetPanel artist={{ id: ar.id, name: ar.name, fans }} loggedIn={!!viewer.user} maxStake={maxStake(xp?.xp ?? 0)} days={BET.days} eligible={eligible} enabled={!!supabaseAdmin()} /></details>
           )}
         </div>
