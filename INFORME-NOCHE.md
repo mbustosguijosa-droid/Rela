@@ -32,3 +32,5 @@ _(se completa al final)_
 
 ## Diario de la noche
 - Rama creada. Capturas de partida en `capturas/antes/` (25 pantallas × móvil y escritorio).
+- Lanzado el agente Opus investigador/crítico (competencia, auditoría, ideas, revisión de cada cambio).
+- A petición tuya a mitad de noche: lanzado un **segundo agente Opus de marketing y lanzamiento**. Trabaja en una copia aislada del repo (git worktree), en su propia rama `marketing-2026-12-12` y con la app en el puerto 3125, para no chocar con esta rama. Sus entregables van en `/marketing/` de su rama.
