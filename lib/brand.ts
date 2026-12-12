@@ -8,15 +8,14 @@ export const BRAND = {
   sub: "Music",         // segunda palabra que acompaña al logo
 };
 
-/** Dibuja la marca (cuadrado morado con los cascos) en un canvas, en (x, y) con lado `size`. */
+/** Dibuja la marca (el vinilo con la etiqueta naranja del logo actual) en un canvas, en (x, y) con lado `size`. */
 export function drawLogoTile(c: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  const k = size / 32;
-  c.save(); c.translate(x, y); c.scale(k, k);
-  const g = c.createLinearGradient(0, 0, 32, 32); g.addColorStop(0, "#a47dff"); g.addColorStop(1, "#5b2bd6");
-  c.fillStyle = g; c.beginPath(); c.roundRect(0, 0, 32, 32, 8.5); c.fill();
-  c.translate(0, -0.6); c.strokeStyle = "#fff"; c.fillStyle = "#fff"; c.lineCap = "round";
-  c.lineWidth = 2.3; c.stroke(new Path2D("M8.2 18.2a7.8 7.8 0 0 1 15.6 0"));
-  c.beginPath(); c.roundRect(5.4, 16.6, 4.8, 9.2, 2.4); c.roundRect(21.8, 16.6, 4.8, 9.2, 2.4); c.fill();
-  c.lineWidth = 1.9; c.stroke(new Path2D("M13.4 24.4v-2.6M16 24.4v-6M18.6 24.4v-3.8"));
+  const r = size / 2, cx = x + r, cy = y + r;
+  c.save();
+  c.fillStyle = "#1b1814"; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+  c.strokeStyle = "rgba(242,236,223,.22)"; c.lineWidth = Math.max(1, size / 60);
+  for (const k of [0.82, 0.68, 0.56]) { c.beginPath(); c.arc(cx, cy, r * k, 0, 7); c.stroke(); }
+  c.fillStyle = "#ff6a3d"; c.beginPath(); c.arc(cx, cy, r * 0.4, 0, 7); c.fill();
+  c.fillStyle = "#1b1814"; c.beginPath(); c.arc(cx, cy, r * 0.09, 0, 7); c.fill();
   c.restore();
 }

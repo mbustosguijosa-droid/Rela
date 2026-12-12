@@ -1,6 +1,5 @@
 "use client";
 
-import { drawLogoTile } from "@/lib/brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "./I18n";
 import type { RatingState } from "./TrackRater";
@@ -32,7 +31,8 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
   const { t } = useT();
   const cv = useRef<HTMLCanvasElement>(null);
   const [fmt, setFmt] = useState<Fmt>("story");
-  const [sty, setSty] = useState<Sty>("color");
+  // Un solo estilo, el de la web: papel con grano y tinta plana (antes había tres, con fondo desenfocado y degradados)
+  const sty = "paper" as Sty;
   const [content, setContent] = useState<"all" | "summary" | "curve">(album.tracks.length > 1 ? "all" : "summary");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -44,22 +44,34 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
 
   const draw = useCallback(async () => {
     const canvas = cv.current; if (!canvas) return;
-    await Promise.all(["700 60px 'Fraunces'", "500 30px 'Figtree'", "700 30px 'Figtree'", "600 40px 'Figtree'"].map((f) => document.fonts?.load(f).catch(() => null)));
+    await Promise.all(["700 60px 'Fraunces'", "800 60px 'Fraunces'", "500 30px 'Figtree'", "700 30px 'Figtree'", "600 40px 'Figtree'", "400 30px 'DM Mono'", "500 30px 'DM Mono'"].map((f) => document.fonts?.load(f).catch(() => null)));
     const W = 1080, H = fmt === "story" ? 1920 : 1080; canvas.width = W; canvas.height = H;
     const c = canvas.getContext("2d")!;
     const paper = sty === "paper", ink = paper ? "#17141c" : "#f4f0f7", mute = paper ? "#6b6577" : "#b7afc4";
-    const disp = "'Fraunces', Georgia, serif", body = "'Figtree', Arial, sans-serif", mono = "'Figtree', Arial, sans-serif";
+    const disp = "'Fraunces', Georgia, serif", body = "'Figtree', Arial, sans-serif", mono = "'DM Mono', ui-monospace, monospace";
     const cover = await loadImg(album.cover);
-    if (sty === "color" && cover) { c.save(); c.filter = "blur(60px) saturate(1.4)"; c.drawImage(cover, -200, -200, W + 400, H + 400); c.restore(); c.fillStyle = "rgba(12,10,16,.58)"; c.fillRect(0, 0, W, H); }
-    else { c.fillStyle = paper ? "#efece4" : "#121016"; c.fillRect(0, 0, W, H); }
+    c.fillStyle = paper ? "#f2ecdf" : "#1b1814"; c.fillRect(0, 0, W, H);
+    // Grano de papel impreso: puntos de tinta al azar, muy suaves
+    { const g = document.createElement("canvas"); g.width = g.height = 160; const gc = g.getContext("2d")!; const im = gc.createImageData(160, 160);
+      for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() * 16; }
+      gc.putImageData(im, 0, 0); c.fillStyle = c.createPattern(g, "repeat")!; c.fillRect(0, 0, W, H); }
+    // Portada con marco de tinta y sombra dura desplazada, como un recorte pegado
+    const coverAt = (x: number, y: number, s: number, off: number) => {
+      if (!cover) return;
+      c.fillStyle = "#1b1814"; c.fillRect(x + off, y + off, s, s);
+      c.drawImage(cover, x, y, s, s); c.strokeStyle = "#1b1814"; c.lineWidth = Math.max(3, s / 110); c.strokeRect(x, y, s, s);
+    };
     c.textBaseline = "alphabetic";
 
     const logo = (x: number, y: number, size: number) => {
-      drawLogoTile(c, x, y - size * 1.05, size * 1.25);
-      c.fillStyle = ink; c.font = `600 ${size}px ${disp}`; c.fillText("Rela", x + size * 1.55, y);
+      const r0 = size * 0.62, cx = x + r0, cy = y - size * 0.36;
+      c.fillStyle = "#1b1814"; c.beginPath(); c.arc(cx, cy, r0, 0, 7); c.fill();
+      c.fillStyle = "#ff6a3d"; c.beginPath(); c.arc(cx, cy, r0 * 0.42, 0, 7); c.fill();
+      c.fillStyle = "#1b1814"; c.beginPath(); c.arc(cx, cy, r0 * 0.1, 0, 7); c.fill();
+      c.fillStyle = ink; c.font = `800 ${size}px ${disp}`; c.fillText("rela", x + r0 * 2 + size * 0.3, y);
     };
     const avatar = async (x: number, y: number, size: number) => {
-      const accent = viewer?.accent ?? "#a77bff";
+      const accent = viewer?.accent ?? "#ff6a3d";
       c.save(); c.beginPath(); c.arc(x + size / 2, y + size / 2, size / 2, 0, 7); c.clip();
       const im = viewer?.avatar_url ? await loadImg(viewer.avatar_url) : null;
       if (im) c.drawImage(im, x, y, size, size);
@@ -83,10 +95,9 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
       c.textAlign = "left";
       album.tracks.forEach((_, i) => {
         const v = r.tracks[i] ?? null, x = x0 + i * (bw + gap), bh = v == null ? 8 : (v / 10) * h;
-        const g = c.createLinearGradient(0, base - bh, 0, base); const col = scoreCol(v, paper);
-        g.addColorStop(0, col); g.addColorStop(1, col + (paper ? "66" : "55"));
-        c.fillStyle = v == null ? (paper ? "rgba(23,20,28,.15)" : "rgba(255,255,255,.15)") : g;
-        roundRect(c, x, base - bh, bw, bh, Math.min(14, bw * 0.3, bh / 2)); c.fill();
+        c.fillStyle = v == null ? (paper ? "rgba(23,20,28,.15)" : "rgba(255,255,255,.15)") : scoreCol(v, paper);
+        roundRect(c, x, base - bh, bw, bh, Math.min(3, bh / 2)); c.fill();
+        if (v != null) { c.strokeStyle = "#1b1814"; c.lineWidth = 2; c.strokeRect(x, base - bh, bw, bh); }
         const isFav = (favR && favR[0] === i) || (!favR && best && best[0] === i);
         if (v != null && bw > 34) { c.fillStyle = ink; c.font = `700 ${Math.min(30, bw * 0.42)}px ${mono}`; c.textAlign = "center"; c.fillText(f1(v), x + bw / 2, base - bh - 14); }
         if (isFav) { c.fillStyle = scoreCol(10, paper); c.font = `700 ${Math.min(40, bw * 0.6)}px ${body}`; c.textAlign = "center"; c.fillText("★", x + bw / 2, base - bh - (bw > 34 ? 52 : 14)); }
@@ -101,8 +112,8 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
         const col = Math.floor(i / rows), x = x0 + col * (cw + gap), y = y0 + (i % rows) * rh, v = r.tracks[i] ?? null;
         const isBest = !!best && best[0] === i && (!!favR || best[1] !== worst?.[1]);
         const isWorst = !!worst && worst[0] === i && worst[0] !== best?.[0] && best?.[1] !== worst[1];
-        c.fillStyle = paper ? "rgba(23,20,28,.06)" : "rgba(255,255,255,.08)"; roundRect(c, x, y + 3, cw, rh - 6, 10); c.fill();
-        if (v != null) { c.fillStyle = scoreCol(v, paper) + (paper ? "38" : "45"); roundRect(c, x, y + 3, Math.max(20, (cw * v) / 10), rh - 6, 10); c.fill(); }
+        c.fillStyle = paper ? "rgba(23,20,28,.06)" : "rgba(255,255,255,.08)"; roundRect(c, x, y + 3, cw, rh - 6, 3); c.fill();
+        if (v != null) { c.fillStyle = scoreCol(v, paper) + (paper ? "38" : "45"); roundRect(c, x, y + 3, Math.max(20, (cw * v) / 10), rh - 6, 3); c.fill(); }
         const base = y + rh / 2 + fs * 0.36;
         c.fillStyle = mute; c.font = `500 ${fs * 0.72}px ${mono}`; c.fillText(String(i + 1).padStart(2, "0"), x + 14, base);
         const short = cw < 600;
@@ -120,7 +131,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
       logo(80, 130, 44);
       c.fillStyle = mute; c.font = `600 26px ${body}`; c.textAlign = "right"; c.fillText(full ? t.share.trackByTrack : t.share.myScore, W - 80, 122); c.textAlign = "left";
       if (curve) {
-        c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 40; c.shadowOffsetY = 18; if (cover) c.drawImage(cover, 80, 190, 310, 310); c.restore();
+        coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
         c.fillStyle = scoreCol(score, paper); c.font = `600 120px ${mono}`; c.fillText(f1(score), 412, 492);
@@ -135,7 +146,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
         await avatar(80, 1790, 72); c.fillStyle = ink; c.font = `700 32px ${body}`; c.fillText("@" + handle, 172, 1838);
         c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 80, 1838); c.textAlign = "left";
       } else if (full) {
-        c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 40; c.shadowOffsetY = 18; if (cover) c.drawImage(cover, 80, 190, 310, 310); c.restore();
+        coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
         c.fillStyle = scoreCol(score, paper); c.font = `600 120px ${mono}`; c.fillText(f1(score), 412, 492);
@@ -144,7 +155,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
         await avatar(80, 1790, 72); c.fillStyle = ink; c.font = `700 32px ${body}`; c.fillText("@" + handle, 172, 1838);
         c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 80, 1838); c.textAlign = "left";
       } else {
-        c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 60; c.shadowOffsetY = 30; if (cover) c.drawImage(cover, 140, 230, 800, 800); c.restore();
+        coverAt(140, 230, 800, 20);
         c.fillStyle = ink; c.font = `800 76px ${disp}`; const y = wrap(c, album.title, 90, 1150, 900, 80, 2);
         c.fillStyle = mute; c.font = `500 40px ${body}`; c.fillText(fit(c, `${album.artist} · ${album.year}`, 900), 90, y + 10);
         c.fillStyle = scoreCol(score, paper); c.font = `600 200px ${mono}`; c.fillText(f1(score), 80, 1520);
@@ -157,7 +168,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
         c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.ctaShort, W - 90, 1860); c.textAlign = "left";
       }
     } else if (curve) {
-      c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 30; c.shadowOffsetY = 14; if (cover) c.drawImage(cover, 60, 60, 210, 210); c.restore();
+      coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
       c.fillStyle = scoreCol(score, paper); c.font = `600 96px ${mono}`; c.textAlign = "right"; c.fillText(f1(score), W - 60, 190); c.textAlign = "left";
@@ -167,7 +178,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
       await avatar(60, 985, 60); c.fillStyle = ink; c.font = `700 28px ${body}`; c.fillText("@" + handle, 136, 1025);
       c.fillStyle = mute; c.font = `500 22px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 60, 1025); c.textAlign = "left";
     } else if (full) {
-      c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 30; c.shadowOffsetY = 14; if (cover) c.drawImage(cover, 60, 60, 210, 210); c.restore();
+      coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
       c.fillStyle = scoreCol(score, paper); c.font = `600 96px ${mono}`; c.textAlign = "right"; c.fillText(f1(score), W - 60, 190); c.textAlign = "left";
@@ -176,7 +187,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
       await avatar(60, 985, 60); c.fillStyle = ink; c.font = `700 28px ${body}`; c.fillText("@" + handle, 136, 1025);
       c.fillStyle = mute; c.font = `500 22px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 60, 1025); c.textAlign = "left";
     } else {
-      c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 40; c.shadowOffsetY = 20; if (cover) c.drawImage(cover, 80, 80, 520, 520); c.restore();
+      coverAt(80, 80, 520, 13);
       logo(660, 130, 34);
       c.fillStyle = ink; c.font = `800 54px ${disp}`; const y = wrap(c, album.title, 660, 250, 360, 58, 3);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 360), 660, y + 6);
@@ -236,7 +247,6 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
           {album.tracks.length > 1 && <div><div className="lbl">{t.share.content}</div><div className="seg">{chip(content, setContent, "all", t.share.allTracks)}{chip(content, setContent, "summary", t.share.summary)}{chip(content, setContent, "curve", t.share.curveOpt)}</div>
             {missing && content !== "summary" && <p style={{ fontSize: 12, marginTop: 8 }}>{t.share.missing}</p>}</div>}
           <div><div className="lbl">{t.share.format}</div><div className="seg">{chip(fmt, setFmt, "story", t.share.story)}{chip(fmt, setFmt, "post", t.share.post)}</div></div>
-          <div><div className="lbl">{t.share.style}</div><div className="seg">{chip(sty, setSty, "color", t.share.sColor)}{chip(sty, setSty, "dark", t.share.sDark)}{chip(sty, setSty, "paper", t.share.sPaper)}</div></div>
           <div className="share-to">
             <button type="button" className="btn primary wide" disabled={busy} onClick={() => shareTo("any")}>{t.share.share}</button>
             <button type="button" className="btn brand ig" disabled={busy} onClick={() => shareTo("instagram")}>{t.share.instagram}</button>

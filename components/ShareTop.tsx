@@ -8,7 +8,7 @@ import { f1 } from "@/lib/format";
 type Item = { id: number; title: string; artist: string; cover: string; score: number };
 const proxied = (u: string) => (u.startsWith("/") ? u : `/api/img?u=${encodeURIComponent(u)}`);
 const load = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = proxied(src); });
-const col = (s: number) => (s >= 8 ? "#5fd39b" : s >= 6 ? "#ffc04d" : "#ff7f7f");
+const col = (s: number) => (s >= 8 ? "#1d8a57" : s >= 6 ? "#a06400" : "#c63a3a");
 function fit(c: CanvasRenderingContext2D, text: string, maxW: number) { let t = text; while (c.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2); return t === text ? t : t + "…"; }
 
 /** "Tu top del mes" como story 9:16 lista para Instagram / TikTok. */
@@ -18,27 +18,30 @@ export function ShareTop({ items, month, handle }: { items: Item[]; month: strin
   async function make() {
     setBusy(true);
     try {
-      await Promise.all(["800 80px 'Fraunces'", "600 40px 'Figtree'"].map((f) => document.fonts?.load(f).catch(() => null)));
+      await Promise.all(["800 80px 'Fraunces'", "600 40px 'Figtree'", "500 40px 'DM Mono'"].map((f) => document.fonts?.load(f).catch(() => null)));
       const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       const c = cv.getContext("2d")!;
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#8b5cf6";
+      const ink = "#1b1814", mute = "#6b6458", disp = "'Fraunces', Georgia, serif", mono = "'DM Mono', ui-monospace, monospace", body = "'Figtree', Arial, sans-serif";
       const covers = await Promise.all(items.map((i) => load(i.cover)));
-      c.fillStyle = "#0e0b11"; c.fillRect(0, 0, W, H);
-      if (covers[0]) { c.save(); c.globalAlpha = 0.5; c.filter = "blur(80px) saturate(1.3)"; c.drawImage(covers[0], -300, -300, W + 600, 1100); c.restore(); }
-      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(14,11,17,.2)"); g.addColorStop(0.45, "rgba(14,11,17,.92)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-      drawLogoTile(c, 80, 84, 56); c.fillStyle = "#f4f0f7"; c.font = "600 44px 'Fraunces', Georgia, serif"; c.fillText("Rela", 154, 128);
-      c.fillStyle = accent; c.font = "700 28px 'Figtree', Arial"; c.fillText(t.grow.monthTopOf(month).toUpperCase(), 80, 250);
-      c.fillStyle = "#f4f0f7"; c.font = "800 92px 'Fraunces', Georgia, serif"; c.fillText("@" + handle, 80, 350);
-      const rowH = 250, y0 = 440;
+      // Papel con grano y tinta plana, como la web (antes: fondo oscuro, portada desenfocada y degradado)
+      c.fillStyle = "#f2ecdf"; c.fillRect(0, 0, W, H);
+      { const g = document.createElement("canvas"); g.width = g.height = 160; const gc = g.getContext("2d")!; const im = gc.createImageData(160, 160);
+        for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() * 16; }
+        gc.putImageData(im, 0, 0); c.fillStyle = c.createPattern(g, "repeat")!; c.fillRect(0, 0, W, H); }
+      drawLogoTile(c, 80, 84, 56); c.fillStyle = ink; c.font = `800 48px ${disp}`; c.fillText("rela", 154, 128);
+      c.fillStyle = "#ff6a3d"; c.fillRect(80, 214, 620, 50); c.fillStyle = ink; c.font = `500 28px ${mono}`; c.fillText(t.grow.monthTopOf(month).toUpperCase(), 96, 249);
+      c.fillStyle = ink; c.font = `800 92px ${disp}`; c.fillText(fit(c, "@" + handle, W - 160), 80, 360);
+      c.fillRect(80, 400, W - 160, 4);
+      const rowH = 250, y0 = 450;
       items.forEach((it, k) => {
         const y = y0 + k * rowH, im = covers[k];
-        c.fillStyle = "rgba(255,255,255,.35)"; c.font = "800 72px 'Fraunces', Georgia, serif"; c.fillText(String(k + 1), 80, y + 130);
-        if (im) { c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 30; c.shadowOffsetY = 12; c.drawImage(im, 170, y, 200, 200); c.restore(); }
-        c.fillStyle = "#f4f0f7"; c.font = "700 44px 'Figtree', Arial"; c.fillText(fit(c, it.title, 470), 410, y + 82);
-        c.fillStyle = "#b7afc4"; c.font = "500 34px 'Figtree', Arial"; c.fillText(fit(c, it.artist, 470), 410, y + 132);
-        c.fillStyle = col(it.score); c.font = "600 64px 'Figtree', Arial"; c.textAlign = "right"; c.fillText(f1(it.score), W - 80, y + 120); c.textAlign = "left";
+        c.fillStyle = ink; c.font = `800 72px ${disp}`; c.fillText(String(k + 1), 80, y + 130);
+        if (im) { c.fillStyle = ink; c.fillRect(182, y + 12, 200, 200); c.drawImage(im, 170, y, 200, 200); c.strokeStyle = ink; c.lineWidth = 4; c.strokeRect(170, y, 200, 200); }
+        c.fillStyle = ink; c.font = `700 44px ${body}`; c.fillText(fit(c, it.title, 450), 410, y + 82);
+        c.fillStyle = mute; c.font = `500 34px ${body}`; c.fillText(fit(c, it.artist, 450), 410, y + 132);
+        c.fillStyle = col(it.score); c.font = `500 64px ${mono}`; c.textAlign = "right"; c.fillText(f1(it.score), W - 80, y + 120); c.textAlign = "left";
       });
-      c.fillStyle = "#b7afc4"; c.font = "500 30px 'Figtree', Arial"; c.textAlign = "center"; c.fillText(t.grow.monthTopCta, W / 2, H - 90); c.textAlign = "left";
+      c.fillStyle = mute; c.font = `500 30px ${body}`; c.textAlign = "center"; c.fillText(t.grow.monthTopCta, W / 2, H - 90); c.textAlign = "left";
       const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, "image/png")); if (!blob) return;
       const file = new File([blob], `rela-top-${month}.png`, { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: `${t.grow.monthTopOf(month)} · @${handle}` }); } catch { /* cancelado */ } return; }
