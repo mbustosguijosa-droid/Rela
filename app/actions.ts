@@ -372,7 +372,7 @@ export async function placeBet(artistId: number, multiplier: number, stake: numb
   const { getXp } = await import("@/lib/xp");
   const { activePlans } = await import("@/lib/billing");
   const admin = supabaseAdmin();
-  if (!admin) return { ok: false, error: t.bets.off };
+  if (!admin) return { ok: false, error: process.env.NODE_ENV === "production" ? t.bets.offSoon : t.bets.off };
   if (![2, 3, 5].includes(multiplier)) return { ok: false, error: t.bets.bad };
   const ar = await getArtist(artistId);
   const fans = ar?.nb_fan ?? 0;

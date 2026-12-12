@@ -143,8 +143,8 @@ export default async function AlbumPage({ params, searchParams }: Props) {
           <section id="resenas">
             <header className="panel-head"><h2>{t.album.reviewsTitle}</h2><p>{t.album.reviewsIntro}</p></header>
             <ReviewComposer releaseId={releaseId} initial={myReview} viewer={viewer} />
-            <div className="sorttabs">{SORTS.map(([k]) => <Link key={k} className={`chip ${k === sort ? "on" : ""}`} href={`/album/${releaseId}?orden=${k}#resenas`} scroll={false}>{t.reviews.sorts[k]}</Link>)}</div>
-            <p className="sort-note">{t.reviews.notes[sort]}</p>
+            {(reviews.length >= 3 || sort !== "hot") && <><div className="sorttabs">{SORTS.map(([k]) => <Link key={k} className={`chip ${k === sort ? "on" : ""}`} href={`/album/${releaseId}?orden=${k}#resenas`} scroll={false}>{t.reviews.sorts[k]}</Link>)}</div>
+            <p className="sort-note">{t.reviews.notes[sort]}</p></>}
             {reviews.length ? reviews.map((rv) => <ReviewCard key={rv.id} rv={rv} viewer={viewer} />)
               : <EmptyState icon="review" title={t.empty.albumTitle} text={t.empty.albumText} />}
           </section>

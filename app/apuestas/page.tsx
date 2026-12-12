@@ -25,7 +25,7 @@ export default async function Apuestas() {
     <div className="wrap oidos">
       <EarsNav t={t} on="apuestas" />
       <section className="game-hero g-bets">
-        <div className="gh-txt"><span className="kicker">{t.early.nav}</span><h1>{t.bets.title}</h1><p>{t.bets.sub}</p><ArtistSearch mode="bet" /></div>
+        <div className="gh-txt"><span className="kicker">{t.play.kicker}</span><h1>{t.bets.title}</h1><p>{t.bets.sub}</p><ArtistSearch mode="bet" /></div>
         <GameArt k="bets" />
       </section>
       <HowSteps t={t} steps={t.how.bets} />

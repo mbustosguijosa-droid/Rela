@@ -61,7 +61,7 @@ export default async function Avisos() {
       )}
 
       <section className="section">
-        {list === null ? <p className="empty">{t.grow.notifsSetup}</p>
+        {list === null ? <p className="empty">{process.env.NODE_ENV === "production" ? t.grow.notifsSoon : t.grow.notifsSetup}</p>
           : list.length === 0 ? <p className="empty">{t.grow.notifsEmpty}</p>
           : (
             <ul className="notifs">

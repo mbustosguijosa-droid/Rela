@@ -54,7 +54,7 @@ export function BetPanel({ artist, loggedIn, maxStake, days, eligible, enabled }
         <span className="bp-main"><b>{artist.name}</b><small>{t.bets.stakeLbl}: {nf(stake)} XP · {t.bets.until(deadline)}</small><em key={stake * PAYOUT[mult]}>{t.bets.prize(nf(stake * PAYOUT[mult]))}</em></span>
       </div>
       {!loggedIn ? <Link className="btn primary wide" href={`/entrar?next=/artista/${artist.id}`}>{t.bets.login}</Link>
-        : !enabled ? <p className="muted bet-off">{t.bets.off}</p>
+        : !enabled ? <p className="muted bet-off">{process.env.NODE_ENV === "production" ? t.bets.offSoon : t.bets.off}</p>
         : <button type="button" className="btn primary wide bet-go" disabled={pending} onClick={go}>{pending ? t.bets.placing : t.bets.confirm(nf(stake))}</button>}
       {err && <p className="bet-err" role="alert">{err}</p>}
     </div>

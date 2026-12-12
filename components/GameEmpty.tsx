@@ -32,7 +32,8 @@ export function GameEmpty({ k, title, text, cta, alt, note, kicker, h1 = false, 
           {cta && <Link className="btn primary" href={cta.href}>{cta.label}</Link>}
           {alt && <Link className="btn" href={alt.href}>{alt.label}</Link>}
         </div>}
-        {note && <p className="gx-note"><code>{note}</code></p>}
+        {/* La nota técnica (migración SQL o clave que falta) es para quien mantiene la web, no para el público. */}
+        {note && process.env.NODE_ENV !== "production" && <p className="gx-note"><code>{note}</code></p>}
       </div>
     </section>
   );
