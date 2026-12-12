@@ -1,14 +1,14 @@
 "use client";
 
+import { drawLogoTile } from "@/lib/brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "./I18n";
 import type { RatingState } from "./TrackRater";
-import { f1 } from "@/lib/format";
+import { f1 as fmt1 } from "@/lib/format";
 
 type Album = { id: number; title: string; artist: string; year: string; cover: string; tracks: string[] };
 type Viewer = { handle: string; name: string; avatar_url: string | null; accent: string } | null;
 type Fmt = "story" | "post";
-type Sty = "color" | "dark" | "paper";
 
 const proxied = (u: string) => (u.startsWith("/") || u.startsWith("data:") ? u : `/api/img?u=${encodeURIComponent(u)}`);
 const cache = new Map<string, Promise<HTMLImageElement | null>>();
@@ -16,7 +16,15 @@ function loadImg(src: string) {
   if (!cache.has(src)) cache.set(src, new Promise((res) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = proxied(src); }));
   return cache.get(src)!;
 }
-const scoreCol = (s: number | null, paper: boolean) => s == null ? (paper ? "#6b6577" : "#9c95aa") : paper ? (s >= 8 ? "#1d8a57" : s >= 6 ? "#a06400" : "#c63a3a") : (s >= 8 ? "#5fd39b" : s >= 6 ? "#ffc04d" : "#ff7f7f");
+const scoreCol = (s: number | null) => s == null ? "#6b6458" : s >= 8 ? "#1d8a57" : s >= 6 ? "#a06400" : "#c63a3a";
+/** Grano de papel: se genera una vez y se reutiliza (si no, la vista previa «parpadea» al cambiar de opción). */
+let grainTile: HTMLCanvasElement | null = null;
+function grain() {
+  if (grainTile) return grainTile;
+  const g = document.createElement("canvas"); g.width = g.height = 160; const gc = g.getContext("2d")!; const im = gc.createImageData(160, 160);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() * 16; }
+  gc.putImageData(im, 0, 0); return (grainTile = g);
+}
 function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function fit(c: CanvasRenderingContext2D, text: string, maxW: number) { let t = text; while (c.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2); return t === text ? t : t + "…"; }
 function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, max = 2) {
@@ -28,11 +36,11 @@ function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, m
 }
 
 export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: RatingState; viewer: Viewer; onClose: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const f1 = (x: number | null | undefined) => fmt1(x, lang);
   const cv = useRef<HTMLCanvasElement>(null);
+  const drawSeq = useRef(0);
   const [fmt, setFmt] = useState<Fmt>("story");
-  // Un solo estilo, el de la web: papel con grano y tinta plana (antes había tres, con fondo desenfocado y degradados)
-  const sty = "paper" as Sty;
   const [content, setContent] = useState<"all" | "summary" | "curve">(album.tracks.length > 1 ? "all" : "summary");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,18 +51,21 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3500); };
 
   const draw = useCallback(async () => {
-    const canvas = cv.current; if (!canvas) return;
+    const target = cv.current; if (!target) return;
+    // Se dibuja fuera de pantalla y solo se copia si sigue siendo el último dibujo: al cambiar de opción
+    // rápido, dos dibujos a medias (esperan fuentes e imágenes) se mezclaban en el mismo canvas
+    const token = ++drawSeq.current; const canvas = document.createElement("canvas");
     await Promise.all(["700 60px 'Fraunces'", "800 60px 'Fraunces'", "500 30px 'Figtree'", "700 30px 'Figtree'", "600 40px 'Figtree'", "400 30px 'DM Mono'", "500 30px 'DM Mono'"].map((f) => document.fonts?.load(f).catch(() => null)));
     const W = 1080, H = fmt === "story" ? 1920 : 1080; canvas.width = W; canvas.height = H;
     const c = canvas.getContext("2d")!;
-    const paper = sty === "paper", ink = paper ? "#17141c" : "#f4f0f7", mute = paper ? "#6b6577" : "#b7afc4";
+    const ink = "#1b1814", mute = "#6b6458";
     const disp = "'Fraunces', Georgia, serif", body = "'Figtree', Arial, sans-serif", mono = "'DM Mono', ui-monospace, monospace";
     const cover = await loadImg(album.cover);
-    c.fillStyle = paper ? "#f2ecdf" : "#1b1814"; c.fillRect(0, 0, W, H);
-    // Grano de papel impreso: puntos de tinta al azar, muy suaves
-    { const g = document.createElement("canvas"); g.width = g.height = 160; const gc = g.getContext("2d")!; const im = gc.createImageData(160, 160);
-      for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() * 16; }
-      gc.putImageData(im, 0, 0); c.fillStyle = c.createPattern(g, "repeat")!; c.fillRect(0, 0, W, H); }
+    // Un solo estilo, el de la web: papel con grano y tinta plana
+    c.fillStyle = "#f2ecdf"; c.fillRect(0, 0, W, H);
+    c.fillStyle = c.createPattern(grain(), "repeat")!; c.fillRect(0, 0, W, H);
+    // Story: todo dentro de la zona segura de Instagram y TikTok (libres los ~200 px de arriba y ~240 de abajo)
+    if (fmt === "story") { c.save(); c.translate(92, 121); c.scale(0.83, 0.83); }
     // Portada con marco de tinta y sombra dura desplazada, como un recorte pegado
     const coverAt = (x: number, y: number, s: number, off: number) => {
       if (!cover) return;
@@ -64,11 +75,8 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
     c.textBaseline = "alphabetic";
 
     const logo = (x: number, y: number, size: number) => {
-      const r0 = size * 0.62, cx = x + r0, cy = y - size * 0.36;
-      c.fillStyle = "#1b1814"; c.beginPath(); c.arc(cx, cy, r0, 0, 7); c.fill();
-      c.fillStyle = "#ff6a3d"; c.beginPath(); c.arc(cx, cy, r0 * 0.42, 0, 7); c.fill();
-      c.fillStyle = "#1b1814"; c.beginPath(); c.arc(cx, cy, r0 * 0.1, 0, 7); c.fill();
-      c.fillStyle = ink; c.font = `800 ${size}px ${disp}`; c.fillText("rela", x + r0 * 2 + size * 0.3, y);
+drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
+      c.fillStyle = ink; c.font = `800 ${size}px ${disp}`; c.fillText("rela", x + size * 1.4, y);
     };
     const avatar = async (x: number, y: number, size: number) => {
       const accent = viewer?.accent ?? "#ff6a3d";
@@ -77,6 +85,10 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
       if (im) c.drawImage(im, x, y, size, size);
       else { c.fillStyle = accent; c.fillRect(x, y, size, size); c.fillStyle = "#1b1424"; c.font = `800 ${size * 0.5}px ${disp}`; c.textAlign = "center"; c.fillText((viewer?.name || handle)[0].toUpperCase(), x + size / 2, y + size * 0.68); c.textAlign = "left"; }
       c.restore(); c.strokeStyle = accent; c.lineWidth = size * 0.05; c.beginPath(); c.arc(x + size / 2, y + size / 2, size / 2 + size * 0.04, 0, 7); c.stroke();
+    };
+    const sign = async (x: number, y: number, size: number, fs: number, tx: number, ty: number) => {
+      if (viewer) { await avatar(x, y, size); c.fillStyle = ink; c.font = `700 ${fs}px ${body}`; c.fillText("@" + handle, tx, ty); return; }
+      c.fillStyle = ink; c.font = `500 ${fs * 0.85}px ${mono}`; c.fillText(window.location.host, x, ty);
     };
     const rated = Object.entries(r.tracks).map(([i, v]) => [+i, v] as [number, number]);
     const favR: [number, number] | null = r.fav != null && r.tracks[r.fav] != null ? [r.fav, r.tracks[r.fav]] : null;
@@ -89,41 +101,42 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
     /** La curva del disco: una barra por canción, alta según la nota, la favorita con estrella. */
     const curveChart = (x0: number, y0: number, w: number, h: number) => {
       const n = album.tracks.length, gap = Math.max(4, Math.min(16, (w / n) * 0.22)), bw = (w - gap * (n - 1)) / n, base = y0 + h;
-      c.strokeStyle = paper ? "rgba(23,20,28,.12)" : "rgba(255,255,255,.12)"; c.lineWidth = 2;
+      c.strokeStyle = "rgba(27,24,20,.14)"; c.lineWidth = 2;
       c.fillStyle = mute; c.font = `500 22px ${mono}`; c.textAlign = "right";
       [10, 8, 6, 4, 2].forEach((g) => { const y = base - (g / 10) * h; c.beginPath(); c.setLineDash([6, 10]); c.moveTo(x0, y); c.lineTo(x0 + w, y); c.stroke(); c.setLineDash([]); c.fillText(String(g), x0 - 14, y + 8); });
       c.textAlign = "left";
       album.tracks.forEach((_, i) => {
         const v = r.tracks[i] ?? null, x = x0 + i * (bw + gap), bh = v == null ? 8 : (v / 10) * h;
-        c.fillStyle = v == null ? (paper ? "rgba(23,20,28,.15)" : "rgba(255,255,255,.15)") : scoreCol(v, paper);
+        c.fillStyle = v == null ? "rgba(27,24,20,.15)" : scoreCol(v);
         roundRect(c, x, base - bh, bw, bh, Math.min(3, bh / 2)); c.fill();
         if (v != null) { c.strokeStyle = "#1b1814"; c.lineWidth = 2; c.strokeRect(x, base - bh, bw, bh); }
         const isFav = (favR && favR[0] === i) || (!favR && best && best[0] === i);
         if (v != null && bw > 34) { c.fillStyle = ink; c.font = `700 ${Math.min(30, bw * 0.42)}px ${mono}`; c.textAlign = "center"; c.fillText(f1(v), x + bw / 2, base - bh - 14); }
-        if (isFav) { c.fillStyle = scoreCol(10, paper); c.font = `700 ${Math.min(40, bw * 0.6)}px ${body}`; c.textAlign = "center"; c.fillText("★", x + bw / 2, base - bh - (bw > 34 ? 52 : 14)); }
+        if (isFav) { c.fillStyle = scoreCol(10); c.font = `700 ${Math.min(40, bw * 0.6)}px ${body}`; c.textAlign = "center"; c.fillText("★", x + bw / 2, base - bh - (bw > 34 ? 52 : 14)); }
         c.fillStyle = mute; c.font = `500 ${Math.min(24, bw * 0.45)}px ${mono}`; c.textAlign = "center"; c.fillText(String(i + 1), x + bw / 2, base + 34); c.textAlign = "left";
       });
     };
 
     const trackList = (x0: number, y0: number, w: number, h: number, cols: number) => {
       const n = album.tracks.length, rows = Math.ceil(n / cols), gap = 24, cw = (w - (cols - 1) * gap) / cols;
-      const rh = Math.min(72, h / rows), fs = Math.max(18, Math.min(32, rh * 0.44));
+      const rh = Math.min(86, h / rows), fs = Math.max(18, Math.min(32, rh * 0.44));
       album.tracks.forEach((tr, i) => {
         const col = Math.floor(i / rows), x = x0 + col * (cw + gap), y = y0 + (i % rows) * rh, v = r.tracks[i] ?? null;
         const isBest = !!best && best[0] === i && (!!favR || best[1] !== worst?.[1]);
         const isWorst = !!worst && worst[0] === i && worst[0] !== best?.[0] && best?.[1] !== worst[1];
-        c.fillStyle = paper ? "rgba(23,20,28,.06)" : "rgba(255,255,255,.08)"; roundRect(c, x, y + 3, cw, rh - 6, 3); c.fill();
-        if (v != null) { c.fillStyle = scoreCol(v, paper) + (paper ? "38" : "45"); roundRect(c, x, y + 3, Math.max(20, (cw * v) / 10), rh - 6, 3); c.fill(); }
+        c.fillStyle = "#fbf7ee"; c.fillRect(x, y + 3, cw, rh - 6); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(x, y + 3, cw, rh - 6);
+        if (v != null) { c.fillStyle = scoreCol(v); c.fillRect(x + 2, y + rh - 3 - Math.max(5, rh * 0.09) - 1, Math.max(8, ((cw - 4) * v) / 10), Math.max(5, rh * 0.09)); }
         const base = y + rh / 2 + fs * 0.36;
         c.fillStyle = mute; c.font = `500 ${fs * 0.72}px ${mono}`; c.fillText(String(i + 1).padStart(2, "0"), x + 14, base);
         const short = cw < 600;
         const tag = isBest ? (short ? "★" : favR ? t.share.fav : t.share.best) : isWorst ? (short ? "▼" : t.share.worst) : "";
         c.font = `700 ${fs * 0.6}px ${body}`; const tagW = tag ? c.measureText(tag).width + 18 : 0;
-        c.font = `600 ${fs}px ${mono}`; const scoreW = c.measureText("10.0").width;
+        c.font = `600 ${fs}px ${mono}`; const scoreW = c.measureText("10,0").width + 4;
         c.fillStyle = ink; c.font = `${isBest || isWorst ? 700 : 500} ${fs}px ${body}`;
         c.fillText(fit(c, tr, cw - fs * 2.6 - scoreW - tagW - 30), x + 14 + fs * 1.9, base);
-        if (tag) { c.font = `700 ${fs * 0.6}px ${body}`; c.fillStyle = isBest ? scoreCol(10, paper) : scoreCol(1, paper); c.textAlign = "right"; c.fillText(tag, x + cw - scoreW - 28, base - 1); }
-        c.textAlign = "right"; c.fillStyle = scoreCol(v, paper); c.font = `600 ${fs}px ${mono}`; c.fillText(v == null ? "–" : f1(v), x + cw - 14, base); c.textAlign = "left";
+        if (tag) { c.font = `700 ${fs * 0.6}px ${body}`; c.fillStyle = isBest ? scoreCol(10) : scoreCol(1); c.textAlign = "right"; c.fillText(tag, x + cw - scoreW - 28, base - 1); }
+        c.font = `500 ${fs}px ${mono}`; const sv = v == null ? "–" : f1(v), pw = c.measureText("10,0").width + 20; c.fillStyle = v == null ? "rgba(27,24,20,.12)" : scoreCol(v); c.fillRect(x + cw - pw - 8, y + rh * 0.18, pw, rh * 0.64 - 6);
+        c.textAlign = "center"; c.fillStyle = v == null ? mute : "#fbf7ee"; c.fillText(sv, x + cw - 8 - pw / 2, base); c.textAlign = "left";
       });
     };
 
@@ -134,72 +147,75 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
         coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
-        c.fillStyle = scoreCol(score, paper); c.font = `600 120px ${mono}`; c.fillText(f1(score), 412, 492);
+        c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; c.fillText(f1(score), 412, 492);
         const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         c.fillStyle = mute; c.font = `700 26px ${body}`; c.fillText(t.share.curveTitle, 80, 640);
         c.font = `500 26px ${body}`; c.fillText(t.share.curveHint, 80, 680);
         curveChart(124, 790, W - 204, 640);
         if (top.length) {
           c.fillStyle = mute; c.font = `700 24px ${body}`; c.fillText(t.share.topTracks, 80, 1560);
-          top.slice(0, 2).forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 32px ${body}`; c.fillText(fit(c, `${i + 1}. ${album.tracks[i]}`, 760), 80, 1610 + k * 50); c.fillStyle = scoreCol(v, paper); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 80, 1610 + k * 50); c.textAlign = "left"; });
+          top.slice(0, 2).forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 32px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 760), 80, 1610 + k * 50); c.fillStyle = scoreCol(v); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 80, 1610 + k * 50); c.textAlign = "left"; });
         }
-        await avatar(80, 1790, 72); c.fillStyle = ink; c.font = `700 32px ${body}`; c.fillText("@" + handle, 172, 1838);
+        await sign(80, 1790, 72, 32, 172, 1838);
         c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 80, 1838); c.textAlign = "left";
       } else if (full) {
         coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
-        c.fillStyle = scoreCol(score, paper); c.font = `600 120px ${mono}`; c.fillText(f1(score), 412, 492);
+        c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; c.fillText(f1(score), 412, 492);
         const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         trackList(80, 560, W - 160, 1740 - 560, 1);
-        await avatar(80, 1790, 72); c.fillStyle = ink; c.font = `700 32px ${body}`; c.fillText("@" + handle, 172, 1838);
+        await sign(80, 1790, 72, 32, 172, 1838);
         c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 80, 1838); c.textAlign = "left";
       } else {
         coverAt(140, 230, 800, 20);
         c.fillStyle = ink; c.font = `800 76px ${disp}`; const y = wrap(c, album.title, 90, 1150, 900, 80, 2);
         c.fillStyle = mute; c.font = `500 40px ${body}`; c.fillText(fit(c, `${album.artist} · ${album.year}`, 900), 90, y + 10);
-        c.fillStyle = scoreCol(score, paper); c.font = `600 200px ${mono}`; c.fillText(f1(score), 80, 1520);
+        c.fillStyle = scoreCol(score); c.font = `800 200px ${disp}`; c.fillText(f1(score), 80, 1520);
         const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText("/10", 80 + sw + 10, 1520);
         if (top.length && album.tracks.length > 1) {
           c.fillStyle = mute; c.font = `700 24px ${body}`; c.fillText(t.share.topTracks, 90, 1610);
-          top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 34px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 740), 90, 1665 + k * 54); c.fillStyle = scoreCol(v, paper); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 90, 1665 + k * 54); c.textAlign = "left"; });
+          top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 34px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 740), 90, 1665 + k * 54); c.fillStyle = scoreCol(v); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 90, 1665 + k * 54); c.textAlign = "left"; });
         }
-        await avatar(90, 1815, 70); c.fillStyle = ink; c.font = `700 32px ${body}`; c.fillText("@" + handle, 180, 1862);
+        await sign(90, 1815, 70, 32, 180, 1862);
         c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.ctaShort, W - 90, 1860); c.textAlign = "left";
       }
     } else if (curve) {
       coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
-      c.fillStyle = scoreCol(score, paper); c.font = `600 96px ${mono}`; c.textAlign = "right"; c.fillText(f1(score), W - 60, 190); c.textAlign = "left";
+      c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; c.fillText(f1(score), W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
       c.fillStyle = mute; c.font = `700 22px ${body}`; c.fillText(t.share.curveTitle, 60, 340);
       curveChart(100, 420, W - 160, 460);
-      await avatar(60, 985, 60); c.fillStyle = ink; c.font = `700 28px ${body}`; c.fillText("@" + handle, 136, 1025);
+      await sign(60, 985, 60, 28, 136, 1025);
       c.fillStyle = mute; c.font = `500 22px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 60, 1025); c.textAlign = "left";
     } else if (full) {
       coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
-      c.fillStyle = scoreCol(score, paper); c.font = `600 96px ${mono}`; c.textAlign = "right"; c.fillText(f1(score), W - 60, 190); c.textAlign = "left";
+      c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; c.fillText(f1(score), W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
       trackList(60, 300, W - 120, 960 - 300, album.tracks.length > 10 ? 2 : 1);
-      await avatar(60, 985, 60); c.fillStyle = ink; c.font = `700 28px ${body}`; c.fillText("@" + handle, 136, 1025);
+      await sign(60, 985, 60, 28, 136, 1025);
       c.fillStyle = mute; c.font = `500 22px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 60, 1025); c.textAlign = "left";
     } else {
       coverAt(80, 80, 520, 13);
       logo(660, 130, 34);
       c.fillStyle = ink; c.font = `800 54px ${disp}`; const y = wrap(c, album.title, 660, 250, 360, 58, 3);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 360), 660, y + 6);
-      c.fillStyle = scoreCol(score, paper); c.font = `600 132px ${mono}`; c.fillText(f1(score), 650, 580);
+      c.fillStyle = scoreCol(score); c.font = `800 132px ${disp}`; c.fillText(f1(score), 650, 580);
       if (top.length && album.tracks.length > 1) {
         c.fillStyle = mute; c.font = `700 22px ${body}`; c.fillText(t.share.topTracks, 80, 700);
-        top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 36px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 800), 80, 762 + k * 64); c.fillStyle = scoreCol(v, paper); c.font = `600 34px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 80, 762 + k * 64); c.textAlign = "left"; });
+        top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 36px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 800), 80, 762 + k * 64); c.fillStyle = scoreCol(v); c.font = `600 34px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 80, 762 + k * 64); c.textAlign = "left"; });
       }
-      await avatar(80, 965, 64); c.fillStyle = ink; c.font = `700 30px ${body}`; c.fillText("@" + handle, 164, 1008);
+      await sign(80, 965, 64, 30, 164, 1008);
       c.fillStyle = mute; c.font = `500 24px ${body}`; c.textAlign = "right"; c.fillText(t.share.ctaShort, W - 80, 1008); c.textAlign = "left";
     }
-  }, [album, r, viewer, fmt, sty, content, score, handle, t]);
+    if (fmt === "story") c.restore();
+    if (token !== drawSeq.current) return;
+    target.width = W; target.height = H; target.getContext("2d")!.drawImage(canvas, 0, 0);
+  }, [album, r, viewer, fmt, content, score, handle, t, lang]);
 
   useEffect(() => { draw(); }, [draw]);
   useEffect(() => {

@@ -104,7 +104,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
               <FollowArtistButton small artist={{ id: a.artist.id, name: a.artist.name, picture: artist?.picture_medium ?? null, fans: artist?.nb_fan ?? null }} initial={followedArtists.some((f) => Number(f.artist_id) === a.artist.id)} loggedIn={!!user} /></p>
             <div className="community">
               <div>
-                <div className="avg"><span className={`num score s-${cls(avg)}`}>{f1(avg)}</span><span className="of">/10</span></div>
+                <div className="avg"><span className={`num score s-${cls(avg)}`}>{f1(avg, lang)}</span><span className="of">/10</span></div>
                 <span className="muted" style={{ fontSize: 13 }}>{scores.length ? t.album.avgOf(scores.length.toLocaleString(locale), scores.length === 1) : t.album.nobody} · {t.common.songs(a.nb_tracks)}</span>
                 <div style={{ marginTop: 6 }}><a className="linkbtn" href="#resenas">💬 {t.album.reviewsN(reviews.length)}</a></div>
               </div>
@@ -155,7 +155,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
                 <Link key={f.profile.id} className="fs" href={`/u/${f.profile.handle}`}>
                   <Avatar p={f.profile} size={34} />
                   <span className="nm"><b>{f.profile.name || f.profile.handle}</b><small>@{f.profile.handle}</small>{f.liked && <span style={{ color: "var(--like)" }}> ♥</span>}</span>
-                  <span className={`score s-${cls(f.overall)}`}>{f1(f.overall)}</span>
+                  <span className={`score s-${cls(f.overall)}`}>{f1(f.overall, lang)}</span>
                 </Link>
               )) : <EmptyState icon="people" compact title={following.length ? t.empty.friendsRatedTitle : t.empty.friendsTitle} text={following.length ? t.album.noFriendRated : undefined} cta={following.length ? null : { href: "/amigos", label: t.home.findFriends }} />}
             </section>

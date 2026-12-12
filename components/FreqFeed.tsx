@@ -128,7 +128,7 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
                 <small>{t.freq.clash}</small>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.clash.cover ?? ""} alt="" loading="lazy" />
-                <span><b>{c.clash.title}</b><span className="fq-vs"><em>{t.freq.you} {c.clash.mine.toFixed(1)}</em><i>vs</i><em>{c.clash.theirs.toFixed(1)}</em></span></span>
+                <span><b>{c.clash.title}</b><span className="fq-vs"><em>{t.freq.you} {c.clash.mine.toFixed(1).replace(".", t.dec)}</em><i>vs</i><em>{c.clash.theirs.toFixed(1).replace(".", t.dec)}</em></span></span>
               </Link>
             )}
           </div>

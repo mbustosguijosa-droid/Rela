@@ -28,11 +28,11 @@ export function ShareBet({ b, handle }: { b: B; handle: string }) {
       const css = getComputedStyle(document.documentElement);
       const accent = css.getPropertyValue("--accent").trim() || "#ff6a3d";
       const ink = "#1b1814", paper = "#f2ecdf", disp = "Fraunces, Georgia, serif", mono = "'DM Mono', monospace", body = "'Figtree', sans-serif";
-      // Papel con trama
+      // Papel con grano (antes una trama de puntos)
       c.fillStyle = paper; c.fillRect(0, 0, W, H);
-      c.fillStyle = "rgba(27,24,20,.07)"; for (let y = 0; y < H; y += 12) for (let x = (y / 12) % 2 ? 6 : 0; x < W; x += 12) c.fillRect(x, y, 2, 2);
+      { const g = document.createElement("canvas"); g.width = g.height = 160; const gc = g.getContext("2d")!; const im = gc.createImageData(160, 160); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() * 16; } gc.putImageData(im, 0, 0); c.fillStyle = c.createPattern(g, "repeat")!; c.fillRect(0, 0, W, H); }
       // Cabecera
-      drawLogoTile(c, 80, 90, 60); c.fillStyle = ink; c.font = `800 50px ${disp}`; c.fillText("Rela", 158, 138);
+      drawLogoTile(c, 80, 90, 60); c.fillStyle = ink; c.font = `800 50px ${disp}`; c.fillText("rela", 158, 138);
       c.fillStyle = ink; c.fillRect(80, 210, 470, 60); c.fillStyle = paper; c.font = `700 30px ${mono}`; c.fillText(t.bets.card.kicker, 100, 251);
       // Boleto
       const bx = 80, by = 320, bw = W - 160, bh = 1250;

@@ -3,7 +3,7 @@ import { Icon } from "./Icon";
 import type { Dict } from "@/lib/i18n";
 import { timeAgoT } from "@/lib/i18n";
 import type { Play, Playlist, Snapshot, TopArtist } from "@/lib/music";
-import { cls, f1 } from "@/lib/format";
+import { cls, f1 as fmt1 } from "@/lib/format";
 
 /** A dónde lleva tocar una escucha: al disco en Rela, con la canción marcada para puntuarla. */
 export const playHref = (p: Pick<Play, "deezer" | "artist" | "album" | "track">) =>
@@ -29,7 +29,7 @@ export function PlayRow({ plays, t, scores, showTime = true }: { plays: Play[]; 
             <div className="m play-m">
               {showTime && p.at && <span>{timeAgoT(t, p.at)}</span>}
               {sc !== undefined
-                ? <span className={`score s-${cls(sc)}`} title={t.music.rated}>{f1(sc)}</span>
+                ? <span className={`score s-${cls(sc)}`} title={t.music.rated}>{fmt1(sc, t.dec === "." ? "en" : undefined)}</span>
                 : <span className="rate-chip"><Icon name="star" size={13} filled /> {t.music.rate}</span>}
             </div>
           </Link>

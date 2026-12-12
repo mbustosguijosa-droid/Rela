@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
             <OgBrand />
             <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, background: C.ink, color: C.paper, padding: "5px 12px", alignSelf: "flex-start", marginTop: 18 }}>{label.toUpperCase()}</div>
             <div style={{ display: "flex", alignItems: "baseline" }}>
-              <div style={{ ...H, fontSize: 150, fontWeight: 800, color: col, lineHeight: 1, letterSpacing: -6 }}>{score != null ? score.toFixed(1) : "?"}</div>
+              <div style={{ ...H, fontSize: 150, fontWeight: 800, color: col, lineHeight: 1, letterSpacing: -6 }}>{score != null ? (lang === "en" ? score.toFixed(1) : score.toFixed(1).replace(".", ",")) : "?"}</div>
               <div style={{ fontSize: 44, color: C.muted, marginLeft: 10 }}>/10</div>
             </div>
             <div style={{ ...H, fontSize: 50, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>{clip(a.title, 34)}</div>

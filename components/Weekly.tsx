@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
 import type { Challenge, WeekRecord } from "@/lib/community";
-import { cls, f1 } from "@/lib/format";
+import { cls, f1 as fmt1 } from "@/lib/format";
 
 /**
  * Disco de la semana de la comunidad + tu reto semanal: dos motivos para volver cada semana.
@@ -20,7 +20,7 @@ export function Weekly({ week, challenge, t }: { week: WeekRecord | null; challe
               <img src={week.rel.cover_url ?? ""} alt="" />
             </Link>
           ) : <span className="wk-sleeve wk-blank"><b>?</b></span>}
-          {week && <span className={`wk-stamp s-${cls(week.avg)}`}>{f1(week.avg)}</span>}
+          {week && <span className={`wk-stamp s-${cls(week.avg)}`}>{fmt1(week.avg, t.dec === "." ? "en" : undefined)}</span>}
         </div>
         <div className="wk-body">
           <div className="wk-label"><span className="wk-kicker">{week && <em>{t.grow.weekTop}</em>}{t.grow.week}</span></div>
@@ -28,7 +28,7 @@ export function Weekly({ week, challenge, t }: { week: WeekRecord | null; challe
             <>
               <Link href={`/album/${week.rel.id}`} className="wk-title">{week.rel.title}</Link>
               <span className="wk-artist">{week.rel.artist_name}</span>
-              <small className="wk-stats">{t.grow.weekStats(week.n, f1(week.avg))}</small>
+              <small className="wk-stats">{t.grow.weekStats(week.n, fmt1(week.avg, t.dec === "." ? "en" : undefined))}</small>
               <Link className="btn primary sm wk-cta" href={`/album/${week.rel.id}`}>{t.grow.weekOpen}</Link>
             </>
           ) : (

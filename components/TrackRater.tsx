@@ -4,7 +4,7 @@ import { PreviewButton } from "./Preview";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { saveRating, setLoop, toggleTop4 } from "@/app/actions";
-import { cls, f1 } from "@/lib/format";
+import { cls, f1 as fmt1 } from "@/lib/format";
 import { useT } from "./I18n";
 import { ShareRating } from "./ShareRating";
 import { AlbumCurve, ScoreStrip } from "./ScoreStrip";
@@ -30,7 +30,8 @@ type Props = {
 const norm = (s: string) => s.toLowerCase().replace(/\s*[\(\[].*?[\)\]]/g, "").replace(/\s+-\s+.*$/, "").replace(/[^\p{L}\p{N}]+/gu, "");
 
 export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, inLoop, album, viewer, children, focus }: Props) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const f1 = (x: number | null | undefined) => fmt1(x, lang);
   const key = `rela:rating:${albumId}`;
   const [r, setR] = useState<RatingState>(initial ?? empty);
   const [status, setStatus] = useState<"" | "saving" | "saved" | "error">("");

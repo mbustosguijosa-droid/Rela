@@ -12,6 +12,8 @@ export const LANG_NAMES: Record<Lang, string> = { es: "Español", en: "English",
 export const LOCALE: Record<Lang, string> = { es: "es-ES", en: "en-GB", fr: "fr-FR", pt: "pt-BR", it: "it-IT", de: "de-DE" };
 
 const es = {
+  /** Separador decimal de las notas (7,4 / 7.4). */
+  dec: "," as string,
   freq: {
     title: "Frecuencias", kicker: "Gente que suena como tú", open: "Escúchalos uno a uno en Frecuencias",
     sub: "Desliza. Cada página es alguien que puntúa parecido a ti. Escucha lo que tiene en bucle, reacciona o entra a su perfil.",
@@ -424,6 +426,7 @@ const es = {
 export type Dict = typeof es;
 
 const en: Dict = {
+  dec: ".",
   freq: {
     title: "Frequencies", kicker: "People who sound like you", open: "Hear them one by one in Frequencies",
     sub: "Scroll. Each page is someone who rates like you do. Hear what they have on repeat, react or visit their profile.",

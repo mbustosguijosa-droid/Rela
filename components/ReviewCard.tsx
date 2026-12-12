@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { addReply, toggleReaction } from "@/app/actions";
 import { ReportButton } from "./ReportButton";
 import { Avatar } from "./Avatar";
-import { cls, f1, nf } from "@/lib/format";
+import { cls, f1 as fmt1, nf } from "@/lib/format";
 import { timeAgoT, translateUrl } from "@/lib/i18n";
 import { useT } from "./I18n";
 import type { ReviewView } from "@/lib/reviews";
@@ -16,6 +16,7 @@ const REACTS: [keyof Pick<ReviewView, "likes" | "fuego" | "acuerdo" | "discrepo"
 
 export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView; viewer: { id: string; name: string; handle: string; avatar_url: string | null; accent: string } | null; showRelease?: boolean }) {
   const { t, lang } = useT();
+  const f1 = (x: number | null | undefined) => fmt1(x, lang);
   const [mine, setMine] = useState<string[]>(rv.mine);
   const [counts, setCounts] = useState({ likes: rv.likes, fuego: rv.fuego, acuerdo: rv.acuerdo, discrepo: rv.discrepo });
   const [replies, setReplies] = useState(rv.replies);

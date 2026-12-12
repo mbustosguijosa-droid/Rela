@@ -38,7 +38,7 @@ import { Row } from "@/components/Row";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [{ sb, user, profile }, { t, locale }] = await Promise.all([getViewer(), getT()]);
+  const [{ sb, user, profile }, { t, locale, lang }] = await Promise.all([getViewer(), getT()]);
   // Todo lo que depende solo de quién eres va a la vez (antes eran viajes uno tras otro)
   const [following, followedArtists, { data: snapRow }, unread] = sb ? await Promise.all([
     getFollowing(sb, user?.id), getFollowedArtists(sb, user?.id),
@@ -210,7 +210,7 @@ export default async function Home() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <span className="pf"><img className="cover" src={f.rel.cover_url ?? ""} alt={t.common.coverOf(f.rel.title)} loading="lazy" /></span>
                 <div className="t">{f.rel.title}</div>
-                <div className="m" style={{ display: "flex", alignItems: "center", gap: 6 }}><Avatar p={f.who} size={20} /><span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.who.handle}</span>{f.liked && <span style={{ color: "var(--like)" }}>♥</span>}<span className={`score s-${cls(f.overall)}`} style={{ marginLeft: "auto" }}>{f1(f.overall)}</span></div>
+                <div className="m" style={{ display: "flex", alignItems: "center", gap: 6 }}><Avatar p={f.who} size={20} /><span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.who.handle}</span>{f.liked && <span style={{ color: "var(--like)" }}>♥</span>}<span className={`score s-${cls(f.overall)}`} style={{ marginLeft: "auto" }}>{f1(f.overall, lang)}</span></div>
               </Link>
             ))}</Row>
           ) : <EmptyState icon="people" title={following.length ? t.home.friendsNothing : t.empty.friendsTitle} cta={{ href: "/amigos", label: following.length ? t.home.manageFriends : t.home.findFriends }} compact />}

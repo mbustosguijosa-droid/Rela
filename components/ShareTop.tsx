@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { drawLogoTile } from "@/lib/brand";
 import { useT } from "./I18n";
-import { f1 } from "@/lib/format";
+import { f1 as fmt1 } from "@/lib/format";
 
 type Item = { id: number; title: string; artist: string; cover: string; score: number };
 const proxied = (u: string) => (u.startsWith("/") ? u : `/api/img?u=${encodeURIComponent(u)}`);
@@ -13,7 +13,8 @@ function fit(c: CanvasRenderingContext2D, text: string, maxW: number) { let t = 
 
 /** "Tu top del mes" como story 9:16 lista para Instagram / TikTok. */
 export function ShareTop({ items, month, handle }: { items: Item[]; month: string; handle: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const f1 = (x: number | null | undefined) => fmt1(x, lang);
   const [busy, setBusy] = useState(false);
   async function make() {
     setBusy(true);

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> { c
 export default async function ClubPage({ params, searchParams }: Props) {
   const [{ slug }, { c }] = await Promise.all([params, searchParams]);
   const channel = c === "disco" || c === "recos" ? c : "general";
-  const [{ sb, user }] = await Promise.all([getViewer(), getT()]);
+  const [{ sb, user }, { lang }] = await Promise.all([getViewer(), getT()]);
   if (!sb) notFound();
   const { data: club } = await sb.from("clubs").select("*").eq("slug", slug).maybeSingle();
   if (!club) notFound();
@@ -28,7 +28,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     const rel = (await releasesByIds(sb, [Number(club.album_id)])).get(Number(club.album_id));
     const { data: rs } = memberIds.size ? await sb.from("ratings").select("overall").eq("release_id", club.album_id).in("user_id", [...memberIds]).not("overall", "is", null) : { data: [] };
     const vals = (rs ?? []).map((r) => Number(r.overall));
-    if (rel) album = { id: rel.id, title: rel.title, artist: rel.artist_name, cover: rel.cover_url, avg: vals.length ? f1(vals.reduce((a, b) => a + b, 0) / vals.length) : null, n: vals.length };
+    if (rel) album = { id: rel.id, title: rel.title, artist: rel.artist_name, cover: rel.cover_url, avg: vals.length ? f1(vals.reduce((a, b) => a + b, 0) / vals.length, lang) : null, n: vals.length };
   }
   return (
     <div className="wrap">
