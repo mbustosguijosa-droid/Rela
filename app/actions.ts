@@ -22,44 +22,63 @@ async function viewerOrNull() {
 }
 
 /* ---------- Notas ---------- */
-export async function saveRating(releaseId: number, r: { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean }): Promise<Result> {
+type RatingIn = { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean };
+type Viewer = NonNullable<Awaited<ReturnType<typeof viewerOrNull>>>;
+
+export async function saveRating(releaseId: number, r: RatingIn): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
+  const res = await saveRatingFor(v, releaseId, r);
+  if (res.ok) revalidatePath(`/album/${releaseId}`);
+  return res;
+}
+
+/** Guarda la nota de un disco para una persona ya autenticada. Solo acepta canciones que existen en el disco. */
+async function saveRatingFor(v: Viewer, releaseId: number, r: RatingIn): Promise<Result> {
   const rel = await ensureRelease(v.sb, releaseId); if (!rel) return { ok: false, error: (await E()).noRecord };
-  const vals = Object.values(r.tracks).filter((x) => x >= 1 && x <= 10);
+  const n = rel.tracks?.length || 200;
+  const okIdx = (i: number) => Number.isInteger(i) && i >= 0 && i < n;
+  const entries = Object.entries(r.tracks ?? {}).map(([i, s]) => [+i, s] as [number, number]).filter(([i, s]) => okIdx(i) && typeof s === "number" && s >= 1 && s <= 10);
+  const vals = entries.map(([, s]) => s);
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-  const final = r.overall ?? avg;
+  const overall = typeof r.overall === "number" && r.overall >= 1 && r.overall <= 10 ? r.overall : null;
+  const final = overall ?? avg;
   const { error } = await v.sb.from("ratings").upsert({
     user_id: v.user.id, release_id: releaseId, overall: final == null ? null : Math.round(final * 10) / 10,
-    manual: r.overall != null, fav_track: r.fav, listened: r.listened, liked: r.liked, updated_at: new Date().toISOString(),
+    manual: overall != null, fav_track: r.fav != null && okIdx(r.fav) ? r.fav : null, listened: !!r.listened, liked: !!r.liked, updated_at: new Date().toISOString(),
   });
   if (error) return { ok: false, error: await errText(error) };
   await v.sb.from("track_ratings").delete().eq("user_id", v.user.id).eq("release_id", releaseId);
-  const rows = Object.entries(r.tracks).filter(([, s]) => s >= 1 && s <= 10).map(([i, s]) => ({ user_id: v.user.id, release_id: releaseId, track_index: +i, score: s }));
+  const rows = entries.map(([i, s]) => ({ user_id: v.user.id, release_id: releaseId, track_index: i, score: s }));
   if (rows.length) { const { error: e2 } = await v.sb.from("track_ratings").insert(rows); if (e2) return { ok: false, error: e2.message }; }
-  revalidatePath(`/album/${releaseId}`);
   return { ok: true };
 }
 
-/** Notas puestas sin cuenta (guardadas en el navegador): al entrar pasan al perfil.
- *  Nunca pisan una nota que ya exista en la cuenta para ese disco. Devuelve los discos importados. */
-export async function importLocalRatings(items: { id: number; r: { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean } }[]): Promise<{ ok: true; imported: number[] } | { ok: false; error: string }> {
+/** Notas puestas sin cuenta (guardadas en el navegador): al entrar, y solo si la persona acepta, pasan al perfil.
+ *  Nunca pisan una nota que ya exista en la cuenta. Devuelve los discos importados y los descartados
+ *  (ya puntuados, vacíos o que ya no están en el catálogo) para que el navegador borre ambos. */
+export async function importLocalRatings(items: { id: number; r: RatingIn }[]): Promise<{ ok: true; imported: number[]; skipped: number[] } | { ok: false; error: string }> {
   const v = await viewerOrNull(); if (!v) return needLogin();
-  const list = (Array.isArray(items) ? items : []).filter((x) => Number.isInteger(x?.id) && x.id > 0 && x.r && typeof x.r.tracks === "object").slice(0, 60);
-  if (!list.length) return { ok: true, imported: [] };
+  const list = (Array.isArray(items) ? items : []).filter((x) => Number.isInteger(x?.id) && x.id > 0 && x.r && typeof x.r.tracks === "object").slice(0, 30);
+  if (!list.length) return { ok: true, imported: [], skipped: [] };
   const { data: have, error } = await v.sb.from("ratings").select("release_id").eq("user_id", v.user.id).in("release_id", list.map((x) => x.id));
   if (error) return { ok: false, error: await errText(error) };
   const taken = new Set((have ?? []).map((x: { release_id: number }) => Number(x.release_id)));
-  const imported: number[] = [];
-  for (const { id, r } of list) {
-    if (taken.has(id)) continue;
-    const clean = { tracks: Object.fromEntries(Object.entries(r.tracks).filter(([i, s]) => /^\d+$/.test(i) && typeof s === "number" && s >= 1 && s <= 10)),
-      overall: typeof r.overall === "number" && r.overall >= 1 && r.overall <= 10 ? r.overall : null,
-      fav: Number.isInteger(r.fav) ? r.fav : null, listened: !!r.listened, liked: !!r.liked };
-    if (!Object.keys(clean.tracks).length && clean.overall == null) continue;
-    const res = await saveRating(id, clean);
-    if (res.ok) imported.push(id);
+  const imported: number[] = [], skipped: number[] = [];
+  const gone = (await E()).noRecord;
+  const todo = list.filter(({ id, r }) => {
+    const empty = !Object.values(r.tracks).some((s) => typeof s === "number" && s >= 1 && s <= 10) && !(typeof r.overall === "number");
+    if (taken.has(id) || empty) { skipped.push(id); return false; }
+    return true;
+  });
+  // En tandas de 5, para no pasarse del tiempo máximo de la función
+  for (let k = 0; k < todo.length; k += 5) {
+    const batch = todo.slice(k, k + 5);
+    const res = await Promise.all(batch.map(({ id, r }) => saveRatingFor(v, id, r).catch(() => ({ ok: false as const, error: "" }))));
+    // Si falla por otra cosa (red, límite anti-spam) no se marca: se queda en el navegador para otra vez
+    res.forEach((x, j) => { if (x.ok) imported.push(batch[j].id); else if (x.error === gone) skipped.push(batch[j].id); });
   }
-  return { ok: true, imported };
+  if (imported.length) revalidatePath("/perfil");
+  return { ok: true, imported, skipped };
 }
 
 /* ---------- Top 4 y "en bucle" ---------- */
