@@ -40,6 +40,28 @@ export async function saveRating(releaseId: number, r: { tracks: Record<number, 
   return { ok: true };
 }
 
+/** Notas puestas sin cuenta (guardadas en el navegador): al entrar pasan al perfil.
+ *  Nunca pisan una nota que ya exista en la cuenta para ese disco. Devuelve los discos importados. */
+export async function importLocalRatings(items: { id: number; r: { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean } }[]): Promise<{ ok: true; imported: number[] } | { ok: false; error: string }> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const list = (Array.isArray(items) ? items : []).filter((x) => Number.isInteger(x?.id) && x.id > 0 && x.r && typeof x.r.tracks === "object").slice(0, 60);
+  if (!list.length) return { ok: true, imported: [] };
+  const { data: have, error } = await v.sb.from("ratings").select("release_id").eq("user_id", v.user.id).in("release_id", list.map((x) => x.id));
+  if (error) return { ok: false, error: await errText(error) };
+  const taken = new Set((have ?? []).map((x: { release_id: number }) => Number(x.release_id)));
+  const imported: number[] = [];
+  for (const { id, r } of list) {
+    if (taken.has(id)) continue;
+    const clean = { tracks: Object.fromEntries(Object.entries(r.tracks).filter(([i, s]) => /^\d+$/.test(i) && typeof s === "number" && s >= 1 && s <= 10)),
+      overall: typeof r.overall === "number" && r.overall >= 1 && r.overall <= 10 ? r.overall : null,
+      fav: Number.isInteger(r.fav) ? r.fav : null, listened: !!r.listened, liked: !!r.liked };
+    if (!Object.keys(clean.tracks).length && clean.overall == null) continue;
+    const res = await saveRating(id, clean);
+    if (res.ok) imported.push(id);
+  }
+  return { ok: true, imported };
+}
+
 /* ---------- Top 4 y "en bucle" ---------- */
 export async function toggleTop4(releaseId: number): Promise<Result> {
   const v = await viewerOrNull(); if (!v || !v.profile) return needLogin();

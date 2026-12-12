@@ -277,6 +277,7 @@ const es = {
   },
   rater: {
     listen: (t: string) => `Escuchar 30 s de ${t}`, rateTracks: "Puntúa canción a canción", rateTracksSub: "Toca o arrastra en la barra para poner nota del 1 al 10. Marca tu favorita con la estrella.", tapToRate: "Toca para puntuar", clearScore: "Quitar la nota", curve: "La curva del disco",
+    imported: (n: number) => (n === 1 ? "Hemos pasado a tu perfil la nota que pusiste sin cuenta." : `Hemos pasado a tu perfil las ${n} notas que pusiste sin cuenta.`),
     rateTrack: "Puntúa la canción", rateTrackSub: "Desliza para poner nota del 1 al 10.",
     progress: (n: number, total: number) => `${n} de ${total} puntuadas`, doneTitle: "Disco puntuado entero", doneSub: (sc: string) => `Tu nota final: ${sc}. Ya tienes la curva completa del disco.`, doneShare: "Compartir mi curva",
     lyricsOf: (t: string) => `Letra de ${t} en Genius`, lyrics: "Letra en Genius", favOf: (t: string) => `Marcar ${t} como favorita`, scoreOf: (t: string) => `Nota de ${t}`,
@@ -686,6 +687,7 @@ const en: Dict = {
   },
   rater: {
     listen: (t) => `Play 30 s of ${t}`, rateTracks: "Rate it track by track", rateTracksSub: "Tap or drag on the bar to score from 1 to 10. Star your favourite.", tapToRate: "Tap to rate", clearScore: "Remove score", curve: "The album curve",
+    imported: (n) => (n === 1 ? "We moved the score you gave without an account to your profile." : `We moved the ${n} scores you gave without an account to your profile.`),
     rateTrack: "Rate the song", rateTrackSub: "Slide to score from 1 to 10.",
     progress: (n, total) => `${n} of ${total} rated`, doneTitle: "Whole album rated", doneSub: (sc) => `Your final score: ${sc}. The album curve is complete.`, doneShare: "Share my curve",
     lyricsOf: (t) => `Lyrics of ${t} on Genius`, lyrics: "Lyrics on Genius", favOf: (t) => `Mark ${t} as favourite`, scoreOf: (t) => `Score for ${t}`,
