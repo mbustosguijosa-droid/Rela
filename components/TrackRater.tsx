@@ -43,11 +43,14 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const [, start] = useTransition();
   const dirty = useRef(false);
   const myRef = useRef<HTMLDivElement>(null);
-  const [panelSeen, setPanelSeen] = useState(false); // el panel «Tu nota» está en pantalla: la barra fija sobra
+  const [panelSeen, setPanelSeen] = useState(false); // el panel «Tu nota» está a la vista o ya lo has pasado: la barra fija sobra
   useEffect(() => {
-    const el = myRef.current; if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setPanelSeen(e.isIntersecting), { threshold: 0.15 });
-    io.observe(el); return () => io.disconnect();
+    // Con un salto de scroll el panel puede pasar de «debajo» a «encima» sin cruzar la pantalla: se mide en cada scroll
+    let raf = 0;
+    const check = () => { raf = 0; const el = myRef.current; if (el) setPanelSeen(el.getBoundingClientRect().top < window.innerHeight * 0.85); };
+    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
   }, []);
   const focusIdx = focus ? tracks.findIndex((x) => norm(x.title) === norm(focus) || (norm(focus).length > 3 && norm(x.title).startsWith(norm(focus)))) : -1;
   useEffect(() => {
@@ -137,7 +140,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
         {children}
       </div>
       <aside className="col-side">
-        <div className="my" ref={myRef} id="tu-nota">
+        <div className="my" ref={myRef} id="tu-nota" tabIndex={-1}>
           <span className="lbl">{t.rater.yourScore}</span>
           <div className="my-score"><span className={`score s-${cls(score)}`}>{f1(score)}</span><span className="of">/10</span></div>
           <p className="sub">{vals.length ? <>{t.rater.avgOf(vals.length, tracks.length)} <b>{f1(avg)}</b></> : t.rater.rateToAvg}

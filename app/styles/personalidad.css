@@ -160,7 +160,10 @@ body { background: transparent !important }
 /* ---------- 9. Puntuar en el móvil ---------- */
 /* El panel «Tu nota» va justo después de las canciones, no debajo de las reseñas */
 @media (max-width: 900px) {
-  .album-body { display: flex; flex-direction: column }
+  .album-body { display: flex; flex-direction: column; gap: 0 }
+  .album-body .col-side { margin-top: 32px }
+  .album-body .col-main > :not(section:first-child) { margin-top: 32px }
+  .album-body #tu-nota:focus { outline: none }
   .album-body .col-main { display: contents }
   .album-body .col-main > * { order: 2 }
   .album-body .col-main > section:first-child { order: 0 }
@@ -183,3 +186,7 @@ body { background: transparent !important }
 @keyframes dock-in { from { translate: 0 14px; opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .rate-dock { animation: none } }
 @media (max-width: 900px) { .rate-dock ~ .toast { bottom: calc(146px + env(safe-area-inset-bottom, 0px)) } }
+/* Que la barra fija no tape el foco del teclado ni el teclado del móvil */
+@media (max-width: 900px) { html:has(.rate-dock) { scroll-padding-bottom: 96px } }
+@media (max-width: 760px) { html:has(.rate-dock) { scroll-padding-bottom: 156px } }
+@media (max-width: 900px) { body:has(textarea:focus, input[type="text"]:focus, input[type="search"]:focus) .rate-dock { display: none } }
