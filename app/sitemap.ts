@@ -7,7 +7,7 @@ export const revalidate = 21600; // cada 6 horas
 
 /** Mapa del sitio: páginas fijas, discos puntuados en Rela, sus artistas y los perfiles públicos. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fixed = ["", "/buscar", "/oidos", "/apuestas", "/quiz", "/clubes", "/pro", "/privacidad"].map((p) => ({ url: `${SITE}${p}`, changeFrequency: "daily" as const, priority: p ? 0.6 : 1 }));
+  const fixed = ["", "/buscar", "/oidos", "/apuestas", "/quiz", "/clubes", "/pro", "/privacidad", "/terminos", "/cookies", "/aviso-legal"].map((p) => ({ url: `${SITE}${p}`, changeFrequency: "daily" as const, priority: p ? 0.6 : 1 }));
   const env = supabaseEnv(); if (!env) return fixed;
   const sb = createClient(env.url, env.key, { auth: { persistSession: false } });
   const [{ data: rels }, { data: people }] = await Promise.all([

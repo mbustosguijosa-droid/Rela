@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { getViewer, type Profile } from "@/lib/auth";
 import { getFollowing } from "@/lib/reviews";
 import { releasesByIds } from "@/lib/releases";
@@ -9,7 +10,7 @@ import { CopyInvite } from "@/components/CopyInvite";
 import { getT } from "@/lib/i18n-server";
 import { EmptyState } from "@/components/EmptyState";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.friends.title }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.friends.title, description: metaDesc(lang, "amigos") }; }
 
 type Props = { searchParams: Promise<{ q?: string }> };
 

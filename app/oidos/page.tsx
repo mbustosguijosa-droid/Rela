@@ -2,6 +2,7 @@ import Link from "next/link";
 import { GameArt } from "@/components/GameCards";
 import { ArtistSearch } from "@/components/ArtistSearch";
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getEarRanking } from "@/lib/early";
@@ -12,7 +13,7 @@ import { HowSteps } from "@/components/HowSteps";
 import { EarsNav } from "@/components/EarsNav";
 import { GameEmpty } from "@/components/GameEmpty";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.early.rankTitle }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.early.rankTitle, description: metaDesc(lang, "oidos") }; }
 
 /** Los mejores oídos: quién llega antes a los artistas que despegan, y los artistas que despegan. */
 export default async function Oidos() {

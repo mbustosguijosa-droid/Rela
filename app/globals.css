@@ -2397,3 +2397,8 @@ input[type=range].unset::-moz-range-thumb { background: var(--surface); box-shad
 @media (prefers-reduced-motion: reduce) {
   .dcar-prog { display: none }
 }
+.legal mark.rf { background: #ffe066; color: #1b1814; padding: 0 4px; border-radius: 4px; font-weight: 700 }
+.legal table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 14px; margin: 8px 0 }
+.legal th, .legal td { border: 1px solid var(--soft, #ccc); padding: 6px 8px; text-align: left; vertical-align: top }
+.legal .tbl { overflow-x: auto }
+.legal a { text-decoration: underline; text-underline-offset: 2px }

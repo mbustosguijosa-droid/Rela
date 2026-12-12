@@ -47,6 +47,8 @@ export function LoginForm({ next = "/" }: { next?: string }) {
       )}
       {error && <p className="form-error" role="alert">{error}</p>}
       <p className="muted" style={{ fontSize: 12, margin: 0 }}>{t.login.noPasswords}</p>
+      {/* Información básica de privacidad junto al formulario (RGPD art. 13) */}
+      <p className="muted login-legal">{t.login.legal[0]} <a href="/terminos">{t.login.legal[1]}</a> {t.login.legal[2]} <a href="/privacidad">{t.login.legal[3]}</a>{/^[.,;!]/.test(t.login.legal[4]) ? "" : " "}{t.login.legal[4]}</p>
     </div>
   );
 }

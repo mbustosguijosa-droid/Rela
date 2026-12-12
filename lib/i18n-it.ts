@@ -47,7 +47,7 @@ export const it: DeepPartial<Dict> = {
     cancelled: "Pagamento annullato. Non ti è stato addebitato nulla.", errorPay: "Non siamo riusciti ad aprire il pagamento. Riprova tra un momento.",
     secure: "Pagamento sicuro con Stripe · Disdici quando vuoi · IVA inclusa", qPro: "Passa a Pro",
   },
-  footer: { beta: "Rela Music · for real music lovers · Beta · Catalogo Deezer", privacy: "Privacy", terms: "Termini", language: "Lingua" },
+  footer: { beta: "Rela Music · for real music lovers · Beta · Catalogo Deezer", privacy: "Privacy", terms: "Termini", cookies: "Cookie", legal: "Note legali", language: "Lingua" },
   kind: { album: "Album", single: "Singolo", ep: "EP", compile: "Raccolta", disc: "Disco" },
   tier: { under: "Underground", culto: "Di culto", conocido: "Conosciuto", main: "Mainstream" },
   common: {
@@ -116,7 +116,7 @@ export const it: DeepPartial<Dict> = {
     follow: "+ Segui artista", following: "✓ Segui già", followed: (n) => `Segui ${n}. Ti consiglieremo musica della sua nicchia nella home.`, unfollowed: (n) => `Non segui più ${n}.`,
   },
   follow: { follow: "Segui", following: "✓ Segui già" },
-  login: {
+  login: { legal: ["Accedendo accetti i", "Termini", "e confermi di aver letto la", "privacy policy", "."] as [string, string, string, string, string],
     title: "Accedi", heading: "Accedi a Rela Music", intro: "Salva i tuoi voti, scrivi recensioni, segui gli amici e personalizza il profilo.",
     google: "Continua con Google", orEmail: "o con la tua email", sent: (e) => `Abbiamo inviato un link a ${e}. Aprilo in questo stesso browser per accedere. Controlla anche lo spam.`,
     email: "Email", sending: "Invio…", sendLink: "Ricevi un link di accesso", noPasswords: "Niente password: ricevi un link ed è fatta. Se è la prima volta, creiamo il tuo account.",

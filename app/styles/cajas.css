@@ -301,3 +301,4 @@ a.wk-title:hover { text-decoration-color: var(--accent) }
   .es-c, .wk-blank b, .react.on > span, .paper .star.on { animation: none !important }
   .poster:hover .pf .cover, .paper .poster:hover .pf .cover { scale: 1 }
 }
+.login-legal { font-size: 12px; margin: 0 } .login-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { GENRES, getChartAlbums, getChartArtists, getLatestFrom, searchAlbums, searchArtists, tier } from "@/lib/deezer";
 import { SEED_ARTISTS } from "@/lib/seed";
 import { fmtDate } from "@/components/Poster";
@@ -9,7 +10,7 @@ import { getT } from "@/lib/i18n-server";
 import { EmptyState } from "@/components/EmptyState";
 import { Row } from "@/components/Row";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.search.title }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.search.title, description: metaDesc(lang, "buscar") }; }
 
 type Props = { searchParams: Promise<{ q?: string; tipo?: string; genero?: string; nivel?: string }> };
 

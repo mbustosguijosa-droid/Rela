@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { HowSteps } from "@/components/HowSteps";
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { releasesByIds } from "@/lib/releases";
 import { CreateClub } from "@/components/CreateClub";
 import { EmptyState } from "@/components/EmptyState";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.clubs.title }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.clubs.title, description: metaDesc(lang, "clubes") }; }
 
 type Club = { id: string; slug: string; name: string; description: string; album_id: number | null; created_at: string };
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { GameArt } from "@/components/GameCards";
 import { ArtistSearch } from "@/components/ArtistSearch";
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getBetsBoard, getUserBets, type BetView } from "@/lib/bets";
@@ -11,7 +12,7 @@ import { HowSteps } from "@/components/HowSteps";
 import { Avatar } from "@/components/Avatar";
 import { GameEmpty } from "@/components/GameEmpty";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.bets.title }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.bets.title, description: metaDesc(lang, "apuestas") }; }
 
 export default async function Apuestas() {
   const [{ sb, user }, { t, locale }] = await Promise.all([getViewer(), getT()]);

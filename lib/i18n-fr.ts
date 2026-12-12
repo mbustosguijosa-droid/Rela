@@ -47,7 +47,7 @@ export const fr: DeepPartial<Dict> = {
     cancelled: "Paiement annulé. Tu n'as pas été débité.", errorPay: "Impossible d'ouvrir le paiement. Réessaie dans un instant.",
     secure: "Paiement sécurisé par Stripe · Résiliable à tout moment · TVA incluse", qPro: "Passer Pro",
   },
-  footer: { beta: "Rela Music · for real music lovers · Bêta · Catalogue Deezer", privacy: "Confidentialité", terms: "Conditions", language: "Langue" },
+  footer: { beta: "Rela Music · for real music lovers · Bêta · Catalogue Deezer", privacy: "Confidentialité", terms: "Conditions", cookies: "Cookies", legal: "Mentions légales", language: "Langue" },
   kind: { album: "Album", single: "Single", ep: "EP", compile: "Compilation", disc: "Disque" },
   tier: { under: "Underground", culto: "Culte", conocido: "Connu", main: "Grand public" },
   common: {
@@ -116,7 +116,7 @@ export const fr: DeepPartial<Dict> = {
     follow: "+ Suivre l'artiste", following: "✓ Suivi", followed: (n) => `Tu suis ${n}. On te recommandera de la musique de sa niche sur ton accueil.`, unfollowed: (n) => `Tu ne suis plus ${n}.`,
   },
   follow: { follow: "Suivre", following: "✓ Suivi" },
-  login: {
+  login: { legal: ["En te connectant, tu acceptes les", "Conditions", "et confirmes avoir lu la", "politique de confidentialité", "."] as [string, string, string, string, string],
     title: "Se connecter", heading: "Connecte-toi à Rela Music", intro: "Enregistre tes notes, écris des critiques, suis tes amis et personnalise ton profil.",
     google: "Continuer avec Google", orEmail: "ou avec ton e-mail", sent: (e) => `On a envoyé un lien à ${e}. Ouvre-le dans ce même navigateur pour te connecter. Regarde aussi tes spams.`,
     email: "E-mail", sending: "Envoi…", sendLink: "Recevoir un lien de connexion", noPasswords: "Pas de mot de passe : tu reçois un lien et c'est fait. Si c'est ta première fois, on crée ton compte.",

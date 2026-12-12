@@ -1,31 +1,92 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n-server";
+import { LegalDoc, RF } from "@/components/LegalDoc";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.footer.privacy }; }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getT();
+  return { title: t.footer.privacy, description: lang === "es" ? "Qué datos guarda Rela, para qué, durante cuánto tiempo y cómo ejercer tus derechos (RGPD y LOPDGDD)." : "What data Rela stores, why, for how long and how to exercise your rights (GDPR)." };
+}
 
+const EMAIL = RF("email de contacto para privacidad");
 const C = {
   es: {
-    title: "Política de privacidad", updated: "Última actualización: noviembre de 2026",
-    s: [
-      ["Qué datos guardamos", ["<b>Cuenta:</b> tu email y, si entras con Google, tu nombre y foto de Google.", "<b>Perfil:</b> lo que tú escribas o subas (nombre, usuario, bio, ciudad, foto, cabecera, color).", "<b>Actividad:</b> tus notas, reseñas, reacciones, respuestas, a quién sigues y qué artistas sigues."]],
-      ["Para qué los usamos", "Solo para que Rela funcione: mostrar tu perfil, tus notas y reseñas, tus amigos y recomendarte música. No vendemos tus datos ni los usamos para publicidad."],
-      ["Qué es público", "Tu perfil, tus notas, reseñas, respuestas y a quién sigues son visibles para cualquiera que visite Rela. Tu email no es público."],
-      ["Dónde se guardan", "En Supabase (base de datos y autenticación) y Vercel (alojamiento de la web). El catálogo de música viene de la API pública de Deezer; no compartimos tus datos con Deezer. Si están activados: los pagos los procesa Stripe, el correo semanal lo envía Resend, la analítica de uso es de PostHog (anónima, sin cookies ni grabación de sesiones) y la revisión automática de reseñas y respuestas públicas la hace Claude, de Anthropic."],
-      ["Tus derechos", "Puedes editar tu perfil cuando quieras y pedir que borremos tu cuenta y todos tus datos. También puedes pedir una copia de tus datos."],
-      ["Edad mínima", "Para usar Rela debes tener al menos 14 años."],
-      ["Cookies", "Solo usamos las cookies necesarias para mantener tu sesión iniciada y recordar tu idioma. No usamos cookies de publicidad ni de seguimiento."],
+    title: "Política de privacidad", updated: "Última actualización: diciembre de 2026",
+    sections: [
+      ["Quién es el responsable", `${RF("nombre y apellidos o razón social")}, con NIF ${RF("NIF")} y domicilio en ${RF("dirección postal")}. Puedes escribirnos sobre privacidad a ${EMAIL}. Más datos en el <a href="/aviso-legal">Aviso legal</a>.`],
+      ["Qué datos guardamos", [
+        "<b>Cuenta:</b> tu email y, si entras con Google, tu nombre y foto de Google.",
+        "<b>Perfil:</b> lo que tú escribas o subas (nombre, usuario, bio, ciudad, foto, cabecera, color).",
+        "<b>Actividad:</b> tus notas, reseñas, reacciones, respuestas, mensajes, clubes, a quién sigues, qué artistas sigues, tu XP y tus apuestas de XP.",
+        "<b>Si conectas Spotify o Last.fm:</b> tu nombre en ese servicio y lo que has escuchado, tus temas y artistas top.",
+        "<b>Si eres Pro o Artista:</b> el plan, su estado y el identificador de cliente de Stripe. Los datos de la tarjeta los gestiona Stripe; nosotros nunca los vemos.",
+        "<b>Avisos:</b> si activas los avisos push, la suscripción de tu navegador.",
+      ]],
+      ["Para qué y con qué base legal", [
+        "<b>Darte el servicio</b> (cuenta, perfil, notas, reseñas, amigos, juegos, recomendaciones): ejecución del contrato que aceptas con los <a href=\"/terminos\">Términos</a> (art. 6.1.b RGPD).",
+        "<b>Cobrar los planes de pago</b> y cumplir con Hacienda: ejecución del contrato y obligación legal (art. 6.1.b y 6.1.c).",
+        "<b>Moderar el contenido público</b> (revisión automática de reseñas y respuestas, denuncias) y evitar abusos: interés legítimo en que Rela sea un sitio seguro (art. 6.1.f).",
+        "<b>Analítica de uso anónima</b>, sin cookies, para saber qué funciona: interés legítimo (art. 6.1.f).",
+        "<b>Resumen semanal por correo y avisos push</b>: tu consentimiento, que puedes retirar cuando quieras desde tu perfil (art. 6.1.a).",
+        "<b>Conectar Spotify o Last.fm</b>: tu consentimiento al conectarlo; puedes desconectarlo cuando quieras.",
+        "No vendemos tus datos, no los usamos para publicidad y no tomamos decisiones automatizadas con efectos legales sobre ti.",
+      ]],
+      ["Qué es público", "Tu perfil, tus notas, reseñas, respuestas y a quién sigues son visibles para cualquiera que visite Rela y pueden aparecer en buscadores. Tu email y tus mensajes privados no son públicos."],
+      ["Cuánto tiempo los guardamos", "Mientras tengas la cuenta. Si la borras, eliminamos tus datos en un plazo máximo de 30 días, salvo los que la ley nos obliga a conservar (por ejemplo, los datos de facturación, durante 6 años por el Código de Comercio). Las copias de seguridad se sobrescriben en un máximo de 30 días más."],
+      ["Con quién los compartimos", [
+        "<b>Supabase</b> (base de datos, autenticación y archivos) " + RF("región del proyecto de Supabase, p. ej. UE (Fráncfort)") + ".",
+        "<b>Vercel</b> (alojamiento de la web), con sede en EE. UU.",
+        "<b>Stripe</b> (pagos), solo si contratas un plan.",
+        "<b>Resend</b> (envío del correo semanal), con sede en EE. UU.",
+        "<b>PostHog</b> (analítica anónima), servidores en la UE.",
+        "<b>Anthropic</b> (revisión automática de reseñas y respuestas públicas con Claude), con sede en EE. UU.",
+        "<b>Google</b>, solo si eliges entrar con Google; <b>Spotify</b> o <b>Last.fm</b>, solo si los conectas.",
+        "Todos actúan como encargados del tratamiento o servicios que tú eliges conectar. Cuando los datos salen del Espacio Económico Europeo, la transferencia se ampara en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.",
+        "El catálogo de música viene de la API pública de Deezer: no compartimos tus datos con Deezer.",
+      ]],
+      ["Tus derechos", `Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación del tratamiento y la portabilidad de tus datos, y retirar tu consentimiento cuando quieras, escribiendo a ${EMAIL}. Muchas cosas las puedes hacer tú desde tu perfil. Te contestamos en un mes como máximo. Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>).`],
+      ["Edad mínima", "Para usar Rela debes tener al menos 14 años (art. 7 LOPDGDD)."],
+      ["Cookies", "Solo usamos cookies y almacenamiento técnicos o de preferencias. Tienes la lista completa en la <a href=\"/cookies\">Política de cookies</a>."],
+      ["Cambios", "Si cambiamos esta política de forma importante, te avisaremos en Rela antes de que entre en vigor."],
     ],
   },
   en: {
-    title: "Privacy policy", updated: "Last updated: November 2026",
-    s: [
-      ["What data we store", ["<b>Account:</b> your email and, if you sign in with Google, your Google name and photo.", "<b>Profile:</b> whatever you write or upload (name, username, bio, city, photo, header, colour).", "<b>Activity:</b> your scores, reviews, reactions, replies, who you follow and which artists you follow."]],
-      ["What we use it for", "Only to make Rela work: showing your profile, scores and reviews, your friends, and recommending music. We don't sell your data or use it for advertising."],
-      ["What is public", "Your profile, scores, reviews, replies and who you follow are visible to anyone visiting Rela. Your email is not public."],
-      ["Where it's stored", "In Supabase (database and authentication) and Vercel (website hosting). The music catalogue comes from Deezer's public API; we don't share your data with Deezer. When enabled: payments are handled by Stripe, the weekly email is sent by Resend, usage analytics come from PostHog (anonymous, no cookies or session recording) and public reviews and replies are checked automatically by Claude, from Anthropic."],
-      ["Your rights", "You can edit your profile at any time and ask us to delete your account and all your data. You can also ask for a copy of your data."],
+    title: "Privacy policy", updated: "Last updated: December 2026",
+    sections: [
+      ["Who is responsible", `${RF("full name or company name")}, tax ID ${RF("NIF")}, address ${RF("postal address")}. Write to us about privacy at ${EMAIL}. More details in the <a href="/aviso-legal">Legal notice</a>.`],
+      ["What data we store", [
+        "<b>Account:</b> your email and, if you sign in with Google, your Google name and photo.",
+        "<b>Profile:</b> whatever you write or upload (name, username, bio, city, photo, header, colour).",
+        "<b>Activity:</b> your scores, reviews, reactions, replies, messages, clubs, who and which artists you follow, your XP and your XP bets.",
+        "<b>If you connect Spotify or Last.fm:</b> your name on that service and your listening history, top tracks and artists.",
+        "<b>If you're Pro or Artist:</b> your plan, its status and your Stripe customer ID. Card details are handled by Stripe; we never see them.",
+        "<b>Notifications:</b> if you turn on push notifications, your browser's subscription.",
+      ]],
+      ["Why, and on what legal basis", [
+        "<b>Providing the service</b> (account, profile, scores, reviews, friends, games, recommendations): performance of the contract you accept with the <a href=\"/terminos\">Terms</a> (art. 6.1.b GDPR).",
+        "<b>Charging for paid plans</b> and meeting tax obligations: contract and legal obligation (art. 6.1.b and 6.1.c).",
+        "<b>Moderating public content</b> (automatic review of reviews and replies, reports) and preventing abuse: legitimate interest in keeping Rela safe (art. 6.1.f).",
+        "<b>Anonymous, cookie-free usage analytics</b>: legitimate interest (art. 6.1.f).",
+        "<b>Weekly email and push notifications</b>: your consent, which you can withdraw from your profile at any time (art. 6.1.a).",
+        "<b>Connecting Spotify or Last.fm</b>: your consent when you connect; you can disconnect at any time.",
+        "We don't sell your data, use it for advertising or make automated decisions with legal effects on you.",
+      ]],
+      ["What is public", "Your profile, scores, reviews, replies and who you follow are visible to anyone visiting Rela and may appear in search engines. Your email and private messages are not public."],
+      ["How long we keep it", "While you have an account. If you delete it, we erase your data within 30 days, except what the law requires us to keep (for example billing records, for 6 years). Backups are overwritten within a further 30 days."],
+      ["Who we share it with", [
+        "<b>Supabase</b> (database, authentication and files) " + RF("Supabase project region, e.g. EU (Frankfurt)") + ".",
+        "<b>Vercel</b> (website hosting), based in the US.",
+        "<b>Stripe</b> (payments), only if you buy a plan.",
+        "<b>Resend</b> (weekly email), based in the US.",
+        "<b>PostHog</b> (anonymous analytics), EU servers.",
+        "<b>Anthropic</b> (automatic review of public reviews and replies with Claude), based in the US.",
+        "<b>Google</b>, only if you choose to sign in with Google; <b>Spotify</b> or <b>Last.fm</b>, only if you connect them.",
+        "All of them act as processors or are services you choose to connect. Transfers outside the European Economic Area rely on the EU-US Data Privacy Framework or the European Commission's standard contractual clauses.",
+        "The music catalogue comes from Deezer's public API: we don't share your data with Deezer.",
+      ]],
+      ["Your rights", `You can ask for access, rectification, erasure, objection, restriction and portability of your data, and withdraw consent at any time, by writing to ${EMAIL}. You can do many of these yourself from your profile. We reply within one month. If you think we haven't handled your data properly, you can complain to the Spanish Data Protection Agency (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>) or your local authority.`],
       ["Minimum age", "You must be at least 14 to use Rela."],
-      ["Cookies", "We only use the cookies needed to keep you signed in and remember your language. We don't use advertising or tracking cookies."],
+      ["Cookies", "We only use technical and preference cookies and storage. The full list is in the <a href=\"/cookies\">Cookie policy</a>."],
+      ["Changes", "If we change this policy in an important way, we'll let you know on Rela before it takes effect."],
     ],
   },
 } as const;
@@ -33,16 +94,5 @@ const C = {
 export default async function Privacidad() {
   const { lang } = await getT();
   const c = lang === "es" ? C.es : C.en;
-  return (
-    <div className="wrap legal">
-      <section className="hello"><h1>{c.title}</h1><p>{c.updated}</p></section>
-      <section className="section">
-        {c.s.map(([h, body]) => (
-          <div key={h}><h2>{h}</h2>
-            {Array.isArray(body) ? <ul>{(body as readonly string[]).map((li) => <li key={li} dangerouslySetInnerHTML={{ __html: li }} />)}</ul> : <p>{body as string}</p>}
-          </div>
-        ))}
-      </section>
-    </div>
-  );
+  return <LegalDoc title={c.title} updated={c.updated} sections={c.sections} />;
 }

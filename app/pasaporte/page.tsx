@@ -2,6 +2,7 @@ import { GameArt } from "@/components/GameCards";
 import { EarsNav } from "@/components/EarsNav";
 import { HowSteps } from "@/components/HowSteps";
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getConcerts, smallRoom } from "@/lib/passport";
@@ -9,7 +10,7 @@ import { PassportForm } from "@/components/PassportForm";
 import { Stamps } from "@/components/Stamps";
 import { GameEmpty } from "@/components/GameEmpty";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.passport.title }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.passport.title, description: metaDesc(lang, "pasaporte") }; }
 
 export default async function Pasaporte() {
   const [{ sb, user }, { t, locale }] = await Promise.all([getViewer(), getT()]);

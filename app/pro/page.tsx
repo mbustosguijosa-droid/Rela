@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { PRICES, activePlans, confirmCheckout, isPlan } from "@/lib/billing";
 import { ProPlans } from "@/components/ProPlans";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.pro.metaTitle }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.pro.metaTitle, description: metaDesc(lang, "pro") }; }
 
 type Props = { searchParams: Promise<{ gracias?: string; session_id?: string; lista?: string; cancelado?: string; error?: string; plan?: string }> };
 

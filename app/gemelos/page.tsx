@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getTwins, type Twin } from "@/lib/twins";
@@ -11,7 +12,7 @@ import { EarsNav } from "@/components/EarsNav";
 import { GameArt } from "@/components/GameCards";
 import { GameEmpty } from "@/components/GameEmpty";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.twins.title }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.twins.title, description: metaDesc(lang, "gemelos") }; }
 
 export default async function Gemelos() {
   const [{ sb, user }, { t }] = await Promise.all([getViewer(), getT()]);

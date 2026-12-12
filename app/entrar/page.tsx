@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metaDesc } from "@/lib/meta";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/LoginForm";
 import { LogoMark } from "@/components/Logo";
@@ -6,7 +7,7 @@ import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import type { Dict } from "@/lib/i18n";
 
-export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.login.title }; }
+export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.login.title, description: metaDesc(lang, "entrar") }; }
 
 type Props = { searchParams: Promise<{ next?: string; error?: string; msg?: string }> };
 

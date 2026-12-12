@@ -220,7 +220,7 @@ const es = {
     } as Record<string, string>,
     motto: "for real music lovers", track: "Pista", keys: "↑ ↓ moverse · ↵ abrir · / buscar · Esc cerrar",
   },
-  footer: { beta: "Rela Music · for real music lovers · Versión beta · Catálogo de Deezer", privacy: "Privacidad", terms: "Términos", language: "Idioma" },
+  footer: { beta: "Rela Music · for real music lovers · Versión beta · Catálogo de Deezer", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", legal: "Aviso legal", language: "Idioma" },
   kind: { album: "Álbum", single: "Single", ep: "EP", compile: "Recopilatorio", disc: "Disco" } as Record<string, string>,
   tier: { under: "Underground", culto: "De culto", conocido: "Conocido", main: "Mainstream" } as Record<string, string>,
   common: {
@@ -309,7 +309,7 @@ const es = {
     follow: "+ Seguir artista", following: "✓ Siguiendo", followed: (n: string) => `Sigues a ${n}. Te recomendaremos música de su nicho en el inicio.`, unfollowed: (n: string) => `Has dejado de seguir a ${n}.`,
   },
   follow: { follow: "Seguir", following: "✓ Siguiendo" },
-  login: {
+  login: { legal: ["Al entrar aceptas los", "Términos", "y confirmas que has leído la", "Política de privacidad", "."] as [string, string, string, string, string],
     title: "Entrar", heading: "Entra en Rela Music", intro: "Guarda tus notas, escribe reseñas, sigue a tus amigos y personaliza tu perfil.",
     failed: "No se ha podido iniciar sesión", retry: "Vuelve a intentarlo. Si usaste el email, abre el enlace en este mismo navegador.", tech: "Mensaje técnico:",
     errVerifier: "Abriste el enlace en otro navegador o app. Pide un enlace nuevo y ábrelo en este mismo navegador.",
@@ -629,7 +629,7 @@ const en: Dict = {
     },
     motto: "for real music lovers", track: "Track", keys: "↑ ↓ move · ↵ open · / search · Esc close",
   },
-  footer: { beta: "Rela Music · for real music lovers · Beta · Catalogue by Deezer", privacy: "Privacy", terms: "Terms", language: "Language" },
+  footer: { beta: "Rela Music · for real music lovers · Beta · Catalogue by Deezer", privacy: "Privacy", terms: "Terms", cookies: "Cookies", legal: "Legal notice", language: "Language" },
   kind: { album: "Album", single: "Single", ep: "EP", compile: "Compilation", disc: "Record" },
   tier: { under: "Underground", culto: "Cult", conocido: "Known", main: "Mainstream" },
   common: {
@@ -718,7 +718,7 @@ const en: Dict = {
     follow: "+ Follow artist", following: "✓ Following", followed: (n) => `You follow ${n}. We'll recommend music from their niche on your home page.`, unfollowed: (n) => `You unfollowed ${n}.`,
   },
   follow: { follow: "Follow", following: "✓ Following" },
-  login: {
+  login: { legal: ["By signing in you accept the", "Terms", "and confirm you have read the", "Privacy policy", "."] as [string, string, string, string, string],
     title: "Sign in", heading: "Sign in to Rela Music", intro: "Save your scores, write reviews, follow your friends and customise your profile.",
     failed: "Couldn't sign in", retry: "Try again. If you used email, open the link in this same browser.", tech: "Technical message:",
     errVerifier: "You opened the link in another browser or app. Request a new link and open it in this same browser.",

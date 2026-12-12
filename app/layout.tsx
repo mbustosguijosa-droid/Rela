@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "./styles/fonts.css";
 import "./globals.css";
 import "./styles/intro.css";
 import "./styles/juegos.css";
@@ -39,10 +40,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Sin elección guardada, el estilo sigue al sistema. Va antes de pintar para que no haya destello claro. */}
         {theme == null && <script dangerouslySetInnerHTML={{ __html: `try{if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("noche")}catch(e){}` }} />}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,50..100;1,9..144,400..700,50..100&family=Figtree:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" />
+        {/* Tipografías propias (sin Google): se precargan las dos que se ven nada más entrar */}
+        <link rel="preload" href="/fonts/Fraunces-latin-a97ecb.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/Figtree-latin-dab710.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>
         <a className="skip" href="#contenido">{t.nav.skip}</a>
@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Analytics />
           <footer className="wrap site-foot">
             <div className="foot-row">
-              <span>{t.footer.beta}</span><a href="/privacidad">{t.footer.privacy}</a><a href="/terminos">{t.footer.terms}</a>
+              <span>{t.footer.beta}</span><a href="/privacidad">{t.footer.privacy}</a><a href="/terminos">{t.footer.terms}</a><a href="/cookies">{t.footer.cookies}</a><a href="/aviso-legal">{t.footer.legal}</a>
               <span style={{ marginLeft: "auto" }}><LangSwitch /></span>
             </div>
             {/* Logo gigante a puntos de trama (idea de «Halftone Wordmark Footer» de 21st.dev) */}
