@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "./I18n";
 import type { RatingState } from "./TrackRater";
 import { f1 as fmt1 } from "@/lib/format";
+import { SITE } from "@/lib/site";
 
 type Album = { id: number; title: string; artist: string; year: string; cover: string; tracks: string[] };
 type Viewer = { handle: string; name: string; avatar_url: string | null; accent: string } | null;
@@ -65,7 +66,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
     c.fillStyle = "#f2ecdf"; c.fillRect(0, 0, W, H);
     c.fillStyle = c.createPattern(grain(), "repeat")!; c.fillRect(0, 0, W, H);
     // Story: todo dentro de la zona segura de Instagram y TikTok (libres los ~200 px de arriba y ~240 de abajo)
-    if (fmt === "story") { c.save(); c.translate(92, 121); c.scale(0.83, 0.83); }
+    if (fmt === "story") { c.save(); c.translate(81, 100); c.scale(0.85, 0.85); }
     // Portada con marco de tinta y sombra dura desplazada, como un recorte pegado
     const coverAt = (x: number, y: number, s: number, off: number) => {
       if (!cover) return;
@@ -88,7 +89,12 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
     };
     const sign = async (x: number, y: number, size: number, fs: number, tx: number, ty: number) => {
       if (viewer) { await avatar(x, y, size); c.fillStyle = ink; c.font = `700 ${fs}px ${body}`; c.fillText("@" + handle, tx, ty); return; }
-      c.fillStyle = ink; c.font = `500 ${fs * 0.85}px ${mono}`; c.fillText(window.location.host, x, ty);
+      c.fillStyle = ink; c.font = `500 ${fs * 0.85}px ${mono}`; c.fillText(SITE.replace(/^https?:\/\//, ""), x, ty);
+    };
+    // La nota grande, con un poco de aire: en Fraunces 800 la cola de la coma toca la cifra siguiente.
+    const bigNum = (txt: string, x: number, y: number) => {
+      const ls = (c as CanvasRenderingContext2D & { letterSpacing?: string });
+      const prev = ls.letterSpacing; ls.letterSpacing = "0.05em"; c.fillText(txt, x, y); if (prev !== undefined) ls.letterSpacing = prev;
     };
     const rated = Object.entries(r.tracks).map(([i, v]) => [+i, v] as [number, number]);
     const favR: [number, number] | null = r.fav != null && r.tracks[r.fav] != null ? [r.fav, r.tracks[r.fav]] : null;
@@ -147,7 +153,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
-        c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; c.fillText(f1(score), 412, 492);
+        c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; bigNum(f1(score), 412, 492);
         const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         c.fillStyle = mute; c.font = `700 26px ${body}`; c.fillText(t.share.curveTitle, 80, 640);
         c.font = `500 26px ${body}`; c.fillText(t.share.curveHint, 80, 680);
@@ -162,7 +168,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
-        c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; c.fillText(f1(score), 412, 492);
+        c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; bigNum(f1(score), 412, 492);
         const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         trackList(80, 560, W - 160, 1740 - 560, 1);
         await sign(80, 1790, 72, 32, 172, 1838);
@@ -171,7 +177,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         coverAt(140, 230, 800, 20);
         c.fillStyle = ink; c.font = `800 76px ${disp}`; const y = wrap(c, album.title, 90, 1150, 900, 80, 2);
         c.fillStyle = mute; c.font = `500 40px ${body}`; c.fillText(fit(c, `${album.artist} · ${album.year}`, 900), 90, y + 10);
-        c.fillStyle = scoreCol(score); c.font = `800 200px ${disp}`; c.fillText(f1(score), 80, 1520);
+        c.fillStyle = scoreCol(score); c.font = `800 200px ${disp}`; bigNum(f1(score), 80, 1520);
         const sw = c.measureText(f1(score)).width; c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText("/10", 80 + sw + 10, 1520);
         if (top.length && album.tracks.length > 1) {
           c.fillStyle = mute; c.font = `700 24px ${body}`; c.fillText(t.share.topTracks, 90, 1610);
@@ -184,7 +190,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
-      c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; c.fillText(f1(score), W - 60, 190); c.textAlign = "left";
+      c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(f1(score), W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
       c.fillStyle = mute; c.font = `700 22px ${body}`; c.fillText(t.share.curveTitle, 60, 340);
       curveChart(100, 420, W - 160, 460);
@@ -194,7 +200,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
-      c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; c.fillText(f1(score), W - 60, 190); c.textAlign = "left";
+      c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(f1(score), W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
       trackList(60, 300, W - 120, 960 - 300, album.tracks.length > 10 ? 2 : 1);
       await sign(60, 985, 60, 28, 136, 1025);
@@ -204,7 +210,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       logo(660, 130, 34);
       c.fillStyle = ink; c.font = `800 54px ${disp}`; const y = wrap(c, album.title, 660, 250, 360, 58, 3);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 360), 660, y + 6);
-      c.fillStyle = scoreCol(score); c.font = `800 132px ${disp}`; c.fillText(f1(score), 650, 580);
+      c.fillStyle = scoreCol(score); c.font = `800 132px ${disp}`; bigNum(f1(score), 650, 580);
       if (top.length && album.tracks.length > 1) {
         c.fillStyle = mute; c.font = `700 22px ${body}`; c.fillText(t.share.topTracks, 80, 700);
         top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 36px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 800), 80, 762 + k * 64); c.fillStyle = scoreCol(v); c.font = `600 34px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 80, 762 + k * 64); c.textAlign = "left"; });

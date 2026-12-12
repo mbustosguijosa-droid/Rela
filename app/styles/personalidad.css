@@ -201,6 +201,11 @@ body { background: transparent !important }
 @media (max-width: 760px) { .local-import { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) } }
 
 /* Sello de «disco completo»: una nota musical en vez de la ✓ */
-.rd-stamp text { fill: var(--accent); stroke: none; font: 700 44px/1 var(--f-display) }
+.rd-stamp .rd-mark { stroke-width: 2.6 }
+.rd-stamp .rd-disc { fill: var(--accent); stroke: none }
 /* Accesos tipo «teaser»: tarjeta de papel lisa, sin degradado; ya no llevan flecha */
 .paper .teaser, .paper .invite > summary { background: var(--grain), var(--surface) }
+
+/* Botones de estado («Escuchado», «Me gusta»): activos = hundidos y rellenos de tinta, no solo otro color. */
+.paper .btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg) }
+.paper .btn[aria-pressed="true"]:hover { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg) }

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { cls, f1 } from "@/lib/format";
+import { useT } from "./I18n";
 
 /**
  * Barra de 10 segmentos para puntuar: tocas (o arrastras) donde quieres la nota, con medios puntos.
@@ -10,6 +11,7 @@ import { cls, f1 } from "@/lib/format";
 export function ScoreStrip({ value, onChange, label, hint, clearLabel }: {
   value: number | null; onChange: (v: number | null) => void; label: string; hint: string; clearLabel: string;
 }) {
+  const { lang } = useT();
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef(false);
   const fromX = (clientX: number) => {
@@ -27,7 +29,7 @@ export function ScoreStrip({ value, onChange, label, hint, clearLabel }: {
   return (
     <div className="strip-wrap">
       <div ref={ref} className={`strip ${value == null ? "empty" : `t-${tier}`}`} role="slider" tabIndex={0}
-        aria-label={label} aria-valuemin={1} aria-valuemax={10} aria-valuenow={value ?? undefined} aria-valuetext={value == null ? hint : f1(value)}
+        aria-label={label} aria-valuemin={1} aria-valuemax={10} aria-valuenow={value ?? undefined} aria-valuetext={value == null ? hint : f1(value, lang)}
         onPointerDown={(e) => { drag.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); set(fromX(e.clientX)); }}
         onPointerMove={(e) => { if (drag.current) set(fromX(e.clientX)); }}
         onPointerUp={() => { drag.current = false; }} onPointerCancel={() => { drag.current = false; }}

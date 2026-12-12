@@ -131,7 +131,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
           </ol>
           {done && (
             <div className="rate-done" role="status">
-              <svg className="rd-stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="36" /><text x="50" y="66" textAnchor="middle">♫</text></svg>
+              <svg className="rd-stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="36" /><g className="rd-mark" transform="translate(26 24) scale(1.45)"><path d="M21.6 4.2c0 4.6 7.2 6.1 7.2 12.2 0 1.6-.5 3-1.3 4.1" /><path d="M21.6 23.4V4.2" /><circle cx="13.6" cy="23.4" r="7" className="rd-disc" /></g></svg>
               <div><b>{t.rater.doneTitle}</b><p>{t.rater.doneSub(f1(score))}</p></div>
               <button type="button" className="btn primary" onClick={() => setSharing(true)}>{t.rater.doneShare}</button>
               <span className="rd-notes" aria-hidden="true">{"♪♫♬♩♪♫".split("").map((n, z) => <i key={z} style={{ ["--z" as string]: z }}>{n}</i>)}</span>
@@ -152,8 +152,8 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             style={{ ["--p" as string]: score == null ? "0%" : pct(score) }}
             onChange={(e) => { const val = +e.target.value; update((x) => ({ ...x, listened: true, overall: val })); }} />
           <div className="actions">
-            <button className={`btn ${r.listened ? "on" : ""}`} onClick={() => update((x) => ({ ...x, listened: !x.listened }))}>{t.rater.listened}</button>
-            <button className={`btn like ${r.liked ? "on" : ""}`} onClick={() => update((x) => ({ ...x, liked: !x.liked }))}>{r.liked ? `♥ ${t.rater.liked}` : `♡ ${t.rater.liked}`}</button>
+            <button className={`btn ${r.listened ? "on" : ""}`} aria-pressed={r.listened} onClick={() => update((x) => ({ ...x, listened: !x.listened }))}>{t.rater.listened}</button>
+            <button className={`btn like ${r.liked ? "on" : ""}`} aria-pressed={r.liked} onClick={() => update((x) => ({ ...x, liked: !x.liked }))}>{r.liked ? `♥ ${t.rater.liked}` : `♡ ${t.rater.liked}`}</button>
             {loggedIn && <>
               <button className={`btn ${top4 ? "on" : ""}`} onClick={() => start(async () => { const res = await toggleTop4(albumId); if (res.ok) { setTop4(!top4); flash(top4 ? t.rater.removedTop4 : t.rater.addedTop4); } else flash(res.error); })}>{top4 ? t.rater.inTop4 : t.rater.addTop4}</button>
               <button className={`btn ${loop ? "on" : ""}`} onClick={() => start(async () => { const res = await setLoop(loop ? null : albumId); if (res.ok) { setLoopState(!loop); flash(loop ? t.rater.removedLoop : t.rater.addedLoop); } else flash(res.error); })}>{loop ? t.rater.inLoop : t.rater.setLoop}</button>
