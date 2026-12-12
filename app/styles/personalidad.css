@@ -212,3 +212,7 @@ body { background: transparent !important }
 
 /* Nota grande del panel: en mono la coma deja un hueco («7, 4»); se junta un poco. */
 .my-score .score:not(.s-none) { letter-spacing: -.08em }
+
+/* A12 · Contraste: la estrella sin marcar llega a 3:1 (objeto gráfico) y la pista de teclas del quiz a 4,5:1. */
+.paper .star:not(.on):not(:hover) { color: color-mix(in srgb, var(--fg) 58%, transparent) }
+.aux-keys { color: var(--muted) !important }
