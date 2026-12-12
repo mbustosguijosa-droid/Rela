@@ -25,7 +25,7 @@ async function viewerOrNull() {
 export async function saveRating(releaseId: number, r: { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean }): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   const rel = await ensureRelease(v.sb, releaseId); if (!rel) return { ok: false, error: (await E()).noRecord };
-  const vals = Object.values(r.tracks).filter((x) => x >= 1 && x <= 10);
+  const vals = Object.entries(r.tracks).filter(([i, x]) => Number.isInteger(+i) && +i >= 0 && +i < rel.tracks.length && x >= 1 && x <= 10).map(([, x]) => x);
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   const final = r.overall ?? avg;
   const { error } = await v.sb.from("ratings").upsert({
@@ -34,7 +34,8 @@ export async function saveRating(releaseId: number, r: { tracks: Record<number, 
   });
   if (error) return { ok: false, error: await errText(error) };
   await v.sb.from("track_ratings").delete().eq("user_id", v.user.id).eq("release_id", releaseId);
-  const rows = Object.entries(r.tracks).filter(([, s]) => s >= 1 && s <= 10).map(([i, s]) => ({ user_id: v.user.id, release_id: releaseId, track_index: +i, score: s }));
+  const nTracks = rel.tracks.length;
+  const rows = Object.entries(r.tracks).filter(([i, s]) => Number.isInteger(+i) && +i >= 0 && +i < nTracks && s >= 1 && s <= 10).map(([i, s]) => ({ user_id: v.user.id, release_id: releaseId, track_index: +i, score: s }));
   if (rows.length) { const { error: e2 } = await v.sb.from("track_ratings").insert(rows); if (e2) return { ok: false, error: e2.message }; }
   revalidatePath(`/album/${releaseId}`);
   return { ok: true };
@@ -80,9 +81,11 @@ export async function saveReview(releaseId: number, body: string): Promise<Resul
   } else {
     if (text.length > 5000) return { ok: false, error: (await E()).reviewLong };
     await ensureRelease(v.sb, releaseId);
+    const { data: prev } = await v.sb.from("reviews").select("body").eq("user_id", v.user.id).eq("release_id", releaseId).maybeSingle<{ body: string }>();
     const { data: saved, error } = await v.sb.from("reviews").upsert({ user_id: v.user.id, release_id: releaseId, body: text, updated_at: new Date().toISOString() }, { onConflict: "user_id,release_id" }).select("id").single();
     if (error) return { ok: false, error: await errText(error) };
-    if (saved) after(() => screen("review", saved.id, text));
+    // Solo se vuelve a moderar si el texto ha cambiado (guardar sin cambios no gasta una llamada a Claude).
+    if (saved && prev?.body !== text) after(() => screen("review", saved.id, text, v.user.id));
   }
   revalidatePath(`/album/${releaseId}`);
   return { ok: true };
@@ -106,7 +109,7 @@ export async function addReply(reviewId: string, body: string): Promise<{ ok: tr
   if (text.length > 1000) return { ok: false, error: (await E()).replyLong };
   const { data, error } = await v.sb.from("replies").insert({ review_id: reviewId, user_id: v.user.id, body: text }).select("id, body, created_at").single();
   if (error || !data) return { ok: false, error: await errText(error, (await E()).cantPublish) };
-  after(() => screen("reply", data.id, text));
+  after(() => screen("reply", data.id, text, v.user.id));
   return { ok: true, reply: data };
 }
 

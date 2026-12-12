@@ -10,7 +10,10 @@ import { supabaseAdmin } from "./supabase/admin";
  */
 export const moderationConfigured = () => !!process.env.ANTHROPIC_API_KEY;
 
-const MODEL = process.env.MODERATION_MODEL || "claude-opus-5-5";
+// Haiku basta para clasificar textos cortos y cuesta una fracción de Opus. Se puede cambiar con MODERATION_MODEL.
+const MODEL = process.env.MODERATION_MODEL || "claude-haiku-5-5";
+// Tope de textos revisados por Claude por persona y día (controla el gasto si alguien publica en bucle).
+const DAILY_LIMIT = Number(process.env.MODERATION_DAILY_LIMIT) || 40;
 const REASONS = ["spam", "odio", "sexual", "otro"] as const;
 type Verdict = { flag: boolean; reason: (typeof REASONS)[number]; note: string };
 
@@ -39,15 +42,18 @@ export async function judge(text: string): Promise<Verdict | null> {
   if (!moderationConfigured()) return null;
   const client = new Anthropic();
   try {
-    const res = await client.beta.messages.create({
+    const params = {
       model: MODEL,
-      max_tokens: 2000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      // La respuesta es un JSON corto; el resto deja sitio al razonamiento, que cuenta dentro de max_tokens.
+      max_tokens: 1024,
       system: SYSTEM,
-      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      messages: [{ role: "user", content: `<texto>\n${text.slice(0, 5000)}\n</texto>` }],
-    });
+      output_config: { effort: "low" as const, format: { type: "json_schema" as const, schema: SCHEMA } },
+      messages: [{ role: "user" as const, content: `<texto>\n${text.slice(0, 5000)}\n</texto>` }],
+    };
+    // Haiku no tiene modelo de reserva en el servidor; los demás sí, por si el primero rechaza la petición.
+    const res = MODEL.startsWith("claude-haiku")
+      ? await client.messages.create(params)
+      : await client.beta.messages.create({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
     if (res.stop_reason !== "end_turn") return null;
     const out = res.content.find((b) => b.type === "text");
     if (!out || out.type !== "text") return null;
@@ -62,9 +68,19 @@ export async function judge(text: string): Promise<Verdict | null> {
 }
 
 /** Revisa un texto ya publicado; si hay que ocultarlo, lo oculta y lo deja en la cola de moderación. */
-export async function screen(targetType: "review" | "reply", targetId: string, text: string) {
+export async function screen(targetType: "review" | "reply", targetId: string, text: string, userId: string) {
   if (!moderationConfigured() || text.trim().length < 12) return;
   const admin = supabaseAdmin(); if (!admin) return;
+  const since = new Date(Date.now() - 864e5).toISOString();
+  const [{ count: nRev }, { count: nRep }] = await Promise.all([
+    admin.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("updated_at", since),
+    admin.from("replies").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since),
+  ]);
+  if ((nRev ?? 0) + (nRep ?? 0) > DAILY_LIMIT) {
+    // Demasiados textos en 24 h: no se gasta más en Claude; queda en la cola para que lo mire una persona.
+    await admin.from("reports").insert({ reporter_id: null, target_type: targetType, target_id: targetId, reason: "spam", status: "open", note: `Más de ${DAILY_LIMIT} textos en 24 h: revisar a mano` });
+    return;
+  }
   const v = await judge(text);
   if (!v?.flag) return;
   await admin.from(targetType === "review" ? "reviews" : "replies").update({ hidden: true }).eq("id", targetId);
