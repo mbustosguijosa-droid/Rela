@@ -84,7 +84,17 @@ main { min-height: 70vh }
 /* Álbum / artista */
 .album-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line) }
 .wash { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(48px) saturate(1.3); opacity: .5 }
-.wash::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 10%, var(--bg) 92%) }
+.wash::after { content: ""; position: absolute; inset: 0;
+  /* fundido con curva (varias paradas) en vez de 2 puntos lineales: sin borde ni bandas */
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--bg) 0%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 10%, transparent) 22%,
+    color-mix(in srgb, var(--bg) 32%, transparent) 42%,
+    color-mix(in srgb, var(--bg) 62%, transparent) 62%,
+    color-mix(in srgb, var(--bg) 88%, transparent) 80%,
+    var(--bg) 94%) }
+/* Sobre papel, una portada oscura difuminada deja una nube gris: se queda en un velo de color suave */
+.paper .wash { opacity: .34; filter: blur(48px) saturate(1.6) }
 .album-head { position: relative; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; padding-block: 44px 32px; align-items: end }
 @media (max-width: 760px) { .album-head { grid-template-columns: 1fr; gap: 20px; padding-block: 24px } .album-head > img { max-width: 220px } }
 .album-head .cover { box-shadow: var(--shadow) }
