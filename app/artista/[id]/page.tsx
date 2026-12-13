@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import { getArtist, getArtistReleases, tier } from "@/lib/deezer";
 import { Poster } from "@/components/Poster";
@@ -21,7 +22,14 @@ type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ apostar
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [ar, { t }] = await Promise.all([getArtist(id), getT()]);
-  return { title: ar?.name ?? t.artist.label };
+  if (!ar) return { title: t.artist.label };
+  const img = ar.picture_big ? [{ url: ar.picture_big, width: 500, height: 500, alt: ar.name }] : undefined;
+  const description = t.artist.metaDesc(ar.name);
+  return {
+    title: ar.name, description,
+    openGraph: { siteName: BRAND.name, type: "profile", title: `${ar.name} · ${BRAND.name}`, description, ...(img ? { images: img } : {}) },
+    twitter: { card: img ? "summary" : "summary_large_image" },
+  };
 }
 
 export default async function ArtistPage({ params, searchParams }: Props) {

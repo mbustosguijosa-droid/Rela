@@ -310,7 +310,7 @@ const es = {
     published: "Reseña publicada. Si recibe reacciones, subirá en Destacadas.", deleted: "Reseña borrada.",
   },
   artist: {
-    label: "Artista", followersRela: (n: string, one: boolean) => `${n} ${one ? "seguidor" : "seguidores"} en Rela`,
+    label: "Artista", metaDesc: (a: string) => `Los discos de ${a}, puntuados canción a canción por la gente de Rela. Puntúa los tuyos.`, followersRela: (n: string, one: boolean) => `${n} ${one ? "seguidor" : "seguidores"} en Rela`,
     albumsN: (n: number) => `${n} álbumes`, singlesN: (n: number) => `${n} singles y EPs`, albums: "Álbumes", noAlbums: "Sin álbumes en el catálogo.",
     singles: "Singles y EPs", niche: "Artistas de su nicho", ifYouLike: (n: string) => `Si te gusta ${n}`,
     follow: "+ Seguir artista", following: "Siguiendo", followed: (n: string) => `Sigues a ${n}. Te recomendaremos música de su nicho en el inicio.`, unfollowed: (n: string) => `Has dejado de seguir a ${n}.`,
@@ -725,7 +725,7 @@ const en: Dict = {
     published: "Review posted. If it gets reactions, it'll climb in Featured.", deleted: "Review deleted.",
   },
   artist: {
-    label: "Artist", followersRela: (n, one) => `${n} ${one ? "follower" : "followers"} on Rela`,
+    label: "Artist", metaDesc: (a) => `${a}'s records, rated track by track by people on Rela. Rate yours.`, followersRela: (n, one) => `${n} ${one ? "follower" : "followers"} on Rela`,
     albumsN: (n) => `${n} albums`, singlesN: (n) => `${n} singles & EPs`, albums: "Albums", noAlbums: "No albums in the catalogue.",
     singles: "Singles & EPs", niche: "Artists in their niche", ifYouLike: (n) => `If you like ${n}`,
     follow: "+ Follow artist", following: "Following", followed: (n) => `You follow ${n}. We'll recommend music from their niche on your home page.`, unfollowed: (n) => `You unfollowed ${n}.`,
