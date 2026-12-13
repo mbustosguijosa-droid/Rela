@@ -347,10 +347,10 @@
 .ticket-who { display: flex; flex-direction: column; min-width: 0 }
 .ticket-who b { font-family: var(--f-display); font-size: 21px; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .ticket-bar { position: relative; height: 14px; border-radius: 99px }
-.ticket-bar i { width: var(--w); border-radius: 99px; background: repeating-linear-gradient(-45deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 78%, black) 6px 12px); background-size: 17px 17px; animation: tk-fill 1s var(--ease-out) both, tk-run 1.2s linear infinite }
+.ticket-bar i { width: var(--w); transform-origin: left; border-radius: 99px; background: repeating-linear-gradient(-45deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 78%, black) 6px 12px); background-size: 17px 17px; animation: tk-fill 1s var(--ease-out) both, tk-run 1.2s linear infinite }
 .ticket.won .ticket-bar i { background: var(--hi); animation: tk-fill 1s var(--ease-out) both } .ticket.lost .ticket-bar i { background: var(--lo); animation: tk-fill 1s var(--ease-out) both }
 .ticket-bar em { position: absolute; right: 6px; top: 50%; translate: 0 -50%; font: 700 9px var(--f-mono); font-style: normal; color: var(--fg) }
-@keyframes tk-fill { from { width: 0 } }
+@keyframes tk-fill { from { transform: scaleX(0) } }
 @keyframes tk-run { to { background-position: 17px 0 } }
 .ticket-foot b { font-size: 13px }
 /* Sello de goma con tinta irregular */

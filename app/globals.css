@@ -364,7 +364,7 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 /* El raíl: ranura negra con marcas como una mesa de mezclas y el relleno del color de la casa */
 .vr-track { position: absolute; left: 50%; top: calc(var(--kh) / 2); bottom: calc(var(--kh) / 2); width: var(--tw); margin-left: calc(var(--tw) / -2); border: 2.5px solid var(--ii); border-radius: 99px; background: #fbf7ee; overflow: hidden; box-shadow: 3px 3px 0 var(--ii) }
 .vr-track::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to top, rgba(27,24,20,.28) 0 2px, transparent 2px 22px) }
-.vr-fill { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--lv, 0) * 100%); background: linear-gradient(to top, var(--ic), #ffb43d 70%, #ff3d77); transition: height .06s linear }
+.vr-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform: scaleY(var(--lv, 0)); transform-origin: bottom; background: linear-gradient(to top, var(--ic), #ffb43d 70%, #ff3d77); transition: transform .06s linear }
 .vrail.hot .vr-fill { animation: fill-hot .35s steps(2) infinite }
 @keyframes fill-hot { 50% { filter: brightness(1.25) saturate(1.3) } }
 .vr-goal, .vr-min { position: absolute; left: 50%; transform: translateX(-50%); font: 800 10px/1 var(--f-mono); letter-spacing: .12em; padding: 3px 6px; border-radius: 6px; border: 2px solid var(--ii); background: #fbf7ee; color: var(--ii); white-space: nowrap; pointer-events: none }
@@ -635,7 +635,7 @@ body { background:
   animation: fan-float 6s ease-in-out infinite; animation-delay: calc(var(--i) * .4s) }
 .fan img:nth-child(3) { z-index: 3 } .fan img:nth-child(2), .fan img:nth-child(4) { z-index: 2 }
 .fan:hover img { transform: translate(-50%, -50%) translateX(calc(var(--i) * 96px)) translateY(calc(var(--i) * var(--i) * 10px)) rotate(calc(var(--i) * 12deg)) }
-@keyframes fan-float { 50% { margin-top: -8px } }
+@keyframes fan-float { 50% { translate: 0 -8px } }
 @media (prefers-reduced-motion: reduce) { .fan img { animation: none } }
 
 /* Cabeceras de sección más editoriales */
@@ -681,6 +681,7 @@ body { background:
 @keyframes stage-float { 0%, 100% { translate: 0 0; rotate: y -5deg } 25% { translate: 6px -7px } 50% { translate: 0 -11px; rotate: y 5deg } 75% { translate: -6px -7px } }
 @keyframes sleeve-bob { 0%, 100% { translate: 0 0 } 50% { translate: 0 -7px } }
 .sleeve { animation: sleeve-bob 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.6s) }
+@media (prefers-reduced-motion: reduce) { .fan3d-stage, .sleeve, .fan img, .eq b, .eq-big i, .mixer-track.on .eq i, .fq-sound.on .eq i { animation: none } }
 .sleeve { position: absolute; left: 50%; top: 46%; width: clamp(150px, 15vw, 200px); aspect-ratio: 1; transform-style: preserve-3d;
   transform: translate(-50%, -50%) translateX(calc(var(--i) * clamp(58px, 6vw, 84px))) translateY(var(--lift, 0px)) translateZ(calc(var(--i) * var(--i) * -10px + var(--pop, 0px))) rotateY(calc(var(--i) * -12deg * var(--turn, 1))) rotateZ(calc(var(--i) * 2.5deg * var(--turn, 1)));
   transition: transform .45s cubic-bezier(.2,.8,.2,1); z-index: calc(10 - var(--i) * var(--i)) }
@@ -745,9 +746,9 @@ body { background:
 .fnow-track span, .fnow-txt small { color: var(--muted) }
 .live-dot { color: #2fbf71; font-weight: 600 }
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-right: 5px; vertical-align: -1px }
-.eq b { width: 3px; background: #2fbf71; border-radius: 1px; animation: eq 1s ease-in-out infinite }
+.eq b { width: 3px; height: 12px; background: #2fbf71; border-radius: 1px; transform-origin: bottom; animation: eq 1s ease-in-out infinite }
 .eq b:nth-child(2) { animation-delay: -.35s } .eq b:nth-child(3) { animation-delay: -.7s }
-@keyframes eq { 0%, 100% { height: 3px } 50% { height: 12px } }
+@keyframes eq { 0%, 100% { transform: scaleY(.25) } 50% { transform: scaleY(1) } }
 @media (prefers-reduced-motion: reduce) { .eq b { animation: none; height: 8px } }
 
 /* Tarjeta "sonando ahora" del perfil */
@@ -825,8 +826,8 @@ input, textarea { caret-color: var(--accent) }
 .cover.ph .ic, .ph .ic { color: var(--muted) }
 .rate-chip .ic { width: 12px; height: 12px }
 .modal { overscroll-behavior: contain }
-.skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 600; transition: top .2s var(--ease-out) }
-.skip:focus-visible { top: 12px }
+.skip { position: fixed; left: 12px; top: 12px; translate: 0 -72px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 600; transition: translate .2s var(--ease-out) }
+.skip:focus-visible { translate: 0 0 }
 /* Pulsación: 160 ms con salida fuerte, hundimiento sutil */
 .btn:active, .q:active, .tab:active, .nav-link:active, .icon-btn:active { transform: scale(.97); transition: transform 160ms var(--ease-out) }
 .poster:active .cover, .artist-card:active img, .fnow-card:active { transform: scale(.98); transition: transform 160ms var(--ease-out) }
@@ -1810,9 +1811,9 @@ main { overflow-x: clip }
 .fq-sound .eq i { width: 3px; height: 4px; background: currentColor; border-radius: 1px }
 .fq-sound .eq i:nth-child(2) { height: 9px } .fq-sound .eq i:nth-child(3) { height: 6px }
 .fq-sound.on { background: var(--accent); color: var(--accent-ink) }
-.fq-sound.on .eq i { animation: fq-eq .9s ease-in-out infinite alternate }
+.fq-sound.on .eq i { height: 12px; transform-origin: bottom; animation: fq-eq .9s ease-in-out infinite alternate }
 .fq-sound.on .eq i:nth-child(2) { animation-delay: -.3s } .fq-sound.on .eq i:nth-child(3) { animation-delay: -.6s }
-@keyframes fq-eq { from { height: 3px } to { height: 12px } }
+@keyframes fq-eq { from { transform: scaleY(.25) } to { transform: scaleY(1) } }
 
 .fq-rail { position: absolute; z-index: 3; right: max(10px, calc((100% - var(--maxw)) / 2 - 18px)); top: 50%; transform: translateY(-50%); display: grid; gap: 7px; list-style: none; margin: 0; padding: 0 }
 .fq-rail li { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--fg); transition: height .3s var(--ease-out, ease), background-color .3s }
