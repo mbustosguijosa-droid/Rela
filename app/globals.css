@@ -1291,6 +1291,13 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .paper .period { background: var(--surface); border: var(--ink); box-shadow: 3px 3px 0 var(--sh) }
 .paper .period button.on { color: var(--accent-ink) }
 .paper .period-thumb { background: var(--accent); box-shadow: none; border: 1.5px solid var(--fg) }
+/* El texto de los botones nunca salta de línea: en pantallas estrechas el descuento pasa a pegatina */
+.period button, .period button small { white-space: nowrap }
+@media (max-width: 400px) {
+  .period button { padding: 0 10px }
+  .period button small { position: absolute; top: -11px; right: 6px; border: 1.5px solid var(--fg); background: var(--surface); color: var(--fg); rotate: 3deg }
+  .period button.on small { background: var(--surface); color: var(--fg) }
+}
 .paper .plan-badge { background: var(--accent); color: var(--accent-ink); border: 1.5px solid var(--fg); box-shadow: 2px 2px 0 var(--sh) }
 .paper .plan-badge.artist { background: #ffc94a; color: var(--fg) }
 .paper .pro-trust { background: var(--surface) }
