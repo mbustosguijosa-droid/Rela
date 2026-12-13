@@ -1070,7 +1070,7 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .period button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border: 0; background: none; color: var(--muted); font: 600 14px var(--f-body); cursor: pointer; transition: color .25s var(--ease-out, ease) }
 .period button.on { color: var(--accent-ink) }
 .period button small { font: 700 10.5px var(--f-body); padding: 2px 7px; border-radius: 99px; background: color-mix(in srgb, var(--hi) 22%, transparent); color: var(--hi) }
-.period button.on small { background: rgba(0,0,0,.18); color: inherit }
+.period button.on small { background: color-mix(in srgb, var(--accent) 62%, var(--sombra, #000)); color: inherit }
 .period-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: linear-gradient(var(--key-a), var(--key-b)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px -8px var(--accent); transition: transform .35s var(--ease-out, cubic-bezier(.23,1,.32,1)) }
 .period[data-p="year"] .period-thumb { transform: translateX(100%) }
 
@@ -1158,6 +1158,7 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
    "Noche" es este mismo estilo en oscuro (html.paper.noche), más abajo.
    ===================================================================== */
 .paper {
+  --sombra: #1b1814; /* color de sombra: tinta cálida, nunca negro puro */
   --bg: #f2ecdf; --surface: #fbf7ee; --surface-2: #e8e0cf; --line: #1b1814; --soft: rgba(27,24,20,.16);
   --fg: #1b1814; --muted: #6a6158; --hi: #1c8a50; --mid: #b26a00; --lo: #d0392b;
   --t-under: #3b8a10; --t-culto: #1d6cb5; --t-conocido: #6a49cf; --t-main: #6a6158;
@@ -1170,6 +1171,7 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
    Ni negro puro ni blanco puro (menos deslumbramiento), colores algo más suaves
    y sombras duras en tinta clara atenuada, porque una sombra negra desaparece sobre fondo oscuro. */
 .paper.noche {
+  --sombra: #080605;
   --bg: #15120f; --surface: #1e1a16; --surface-2: #2a241e; --line: #d8cdb9; --soft: rgba(241,232,214,.14);
   --fg: #f1e8d6; --muted: #a99e8e; --hi: #62d39a; --mid: #f6bd4f; --lo: #ff8676;
   --t-under: #a6d95a; --t-culto: #72b8f2; --t-conocido: #b59cff; --t-main: #a99e8e;
@@ -1197,6 +1199,7 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .paper .nav-link.on, .paper .nav-link:hover { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 60%, transparent) 58% 88%, transparent 88%) }
 .paper .search input, .paper .field-input, .paper .login-email input, .paper .field input, .paper .field textarea, .paper .reply-form input, .paper textarea {
   background: var(--surface); border: var(--ink); border-radius: 6px; color: var(--fg) }
+.paper .search input { box-shadow: inset 0 2px 4px color-mix(in srgb, var(--sombra) 14%, transparent) }
 .paper .search input::placeholder, .paper .hero-search input::placeholder { color: var(--muted) }
 
 /* Botones de tinta con sombra dura: se "imprimen" al pulsarlos */
