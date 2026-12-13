@@ -1843,6 +1843,7 @@ main { overflow-x: clip }
 .fq-rail li.on { height: 22px; border-radius: 99px; background: var(--pa, var(--accent)) }
 
 .fq-scroll { height: var(--fq-h); overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none }
+.fq-scroll:focus-visible { outline: 2.5px solid var(--brand); outline-offset: -4px }
 .fq-scroll::-webkit-scrollbar { display: none }
 .fq-snap { height: var(--fq-h); scroll-snap-align: start; scroll-snap-stop: always }
 .fq-page { position: relative; height: 100%; overflow: hidden; display: grid; isolation: isolate; border-bottom: var(--ink, 1px solid var(--line)) }

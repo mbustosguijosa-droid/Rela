@@ -278,7 +278,7 @@ a.wk-title:hover { text-decoration-color: var(--accent) }
 /* Foco visible y del mismo color en todo lo que se puede tocar */
 .paper :is(.btn, .chip, .q, .react, .linkbtn, .sec-head a, .teaser, .club-card, .pcard a, .row-nav, .star, .wk-title, .es-cta):focus-visible { outline: 2.5px solid var(--brand); outline-offset: 3px }
 /* Campos: el foco se ve (sombra violeta de tinta), no solo el cursor */
-.paper :is(.field input, .field textarea, .login-email input, .reply-form input, .composer textarea, .chat-form input, .club-compose input):focus { outline: none; border-color: var(--fg);
+.paper :is(.search input, .field input, .field textarea, .login-email input, .reply-form input, .composer textarea, .chat-form input, .club-compose input):focus { outline: none; border-color: var(--fg);
   box-shadow: 3px 3px 0 var(--brand), 0 0 0 4px color-mix(in srgb, var(--brand) 20%, transparent) }
 .paper :is(.field input, .login-email input, .reply-form input, .composer textarea) { transition: box-shadow .18s var(--ease-out), border-color .18s }
 .paper .hero-search:focus-within { box-shadow: 5px 5px 0 var(--brand), 0 0 0 5px color-mix(in srgb, var(--brand) 18%, transparent) }
