@@ -27,7 +27,7 @@ function grain() {
   gc.putImageData(im, 0, 0); return (grainTile = g);
 }
 function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function fit(c: CanvasRenderingContext2D, text: string, maxW: number) { let t = text; while (c.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2); return t === text ? t : t + "…"; }
+function fit(c: CanvasRenderingContext2D, text: string, maxW: number) { if (c.measureText(text).width <= maxW) return text; let t = text; while (c.measureText(t + "…").width > maxW && t.length > 3) t = t.slice(0, -1); return t.trimEnd() + "…"; }
 function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, max = 2) {
   const words = text.split(" "); let line = ""; const lines: string[] = [];
   for (const w of words) { const tt = line ? line + " " + w : w; if (c.measureText(tt).width > maxW && line) { lines.push(line); line = w; } else line = tt; }
@@ -87,10 +87,29 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       else { c.fillStyle = accent; c.fillRect(x, y, size, size); c.fillStyle = "#1b1424"; c.font = `800 ${size * 0.5}px ${disp}`; c.textAlign = "center"; c.fillText((viewer?.name || handle)[0].toUpperCase(), x + size / 2, y + size * 0.68); c.textAlign = "left"; }
       c.restore(); c.strokeStyle = accent; c.lineWidth = size * 0.05; c.beginPath(); c.arc(x + size / 2, y + size / 2, size / 2 + size * 0.04, 0, 7); c.stroke();
     };
-    const sign = async (x: number, y: number, size: number, fs: number, tx: number, ty: number) => {
-      if (viewer) { await avatar(x, y, size); c.fillStyle = ink; c.font = `700 ${fs}px ${body}`; c.fillText("@" + handle, tx, ty); return; }
-      c.fillStyle = ink; c.font = `500 ${fs * 0.85}px ${mono}`; c.fillText(SITE.replace(/^https?:\/\//, ""), x, ty);
+    const site = SITE.replace(/^https?:\/\//, "");
+    // `right` es donde empieza la llamada de la derecha: un @usuario largo encoge un poco y, si aún no cabe, se corta
+    const sign = async (x: number, y: number, size: number, fs: number, tx: number, ty: number, right: number) => {
+      if (viewer) {
+        await avatar(x, y, size); const room = right - 28 - tx;
+        c.fillStyle = ink; c.font = `700 ${fs}px ${body}`;
+        c.font = `700 ${fs * Math.max(0.75, Math.min(1, room / c.measureText("@" + handle).width))}px ${body}`;
+        c.fillText(fit(c, "@" + handle, room), tx, ty); return;
+      }
+      c.fillStyle = ink; c.font = `500 ${fs * 0.85}px ${mono}`; c.fillText(site, x, ty);
     };
+    // Llamada de la derecha. Con sesión, a la izquierda va el @usuario: la dirección de la web tiene que salir aquí.
+    const call = (txt: string, x: number, y: number, fs: number) => {
+      c.textAlign = "right"; c.fillStyle = mute; c.font = `500 ${fs}px ${body}`; c.fillText(txt, x, viewer ? y - fs * 1.35 : y);
+      if (viewer) { c.fillStyle = ink; c.font = `700 ${fs * 1.1}px ${body}`; c.fillText(site, x, y); }
+      c.textAlign = "left";
+    };
+    /** Dónde empieza (por la izquierda) lo que pinta `call`. */
+    const callLeft = (txt: string, x: number, fs: number) => {
+      c.font = `500 ${fs}px ${body}`; const a = c.measureText(txt).width;
+      c.font = `700 ${fs * 1.1}px ${body}`; return x - Math.max(a, c.measureText(site).width);
+    };
+    const total = done ? f1(score) : "?", totalCol = done ? scoreCol(score) : mute;
     // La nota grande, con un poco de aire: en Fraunces 800 la cola de la coma toca la cifra siguiente.
     const bigNum = (txt: string, x: number, y: number) => {
       c.save(); (c as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0.05em"; c.fillText(txt, x, y); c.restore();
@@ -141,8 +160,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.font = `600 ${fs}px ${mono}`; const scoreW = c.measureText("10,0").width + 4;
         c.fillStyle = ink; c.font = `${isBest || isWorst ? 700 : 500} ${fs}px ${body}`;
         c.fillText(fit(c, tr, cw - fs * 2.6 - scoreW - tagW - 30), x + 14 + fs * 1.9, base);
-        if (tag) { c.font = `700 ${fs * 0.6}px ${body}`; c.fillStyle = isBest ? scoreCol(10) : scoreCol(1); c.textAlign = "right"; c.fillText(tag, x + cw - scoreW - 28, base - 1); }
-        c.font = `500 ${fs}px ${mono}`; const sv = v == null ? "–" : f1(v), pw = c.measureText("10,0").width + 20; c.fillStyle = v == null ? "rgba(27,24,20,.12)" : scoreCol(v); c.fillRect(x + cw - pw - 8, y + rh * 0.18, pw, rh * 0.64 - 6);
+        if (tag) { c.font = `700 ${fs * 0.6}px ${body}`; c.fillStyle = isBest ? scoreCol(10) : scoreCol(1); c.textAlign = "right"; c.fillText(tag, x + cw - scoreW - 36, base - 1); }
+        c.font = `500 ${fs}px ${mono}`; const sv = v == null ? "–" : f1(v), pw = c.measureText("10,0").width + 20; c.fillStyle = v == null ? "rgba(27,24,20,.12)" : scoreCol(v); c.fillRect(x + cw - pw - 8, y + rh * 0.18, pw, Math.max(rh * 0.64 - 6, base + fs * 0.26 - y - rh * 0.18));
         c.textAlign = "center"; c.fillStyle = v == null ? mute : "#fbf7ee"; c.fillText(sv, x + cw - 8 - pw / 2, base); c.textAlign = "left";
       });
     };
@@ -163,8 +182,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
           c.fillStyle = mute; c.font = `700 24px ${body}`; c.fillText(t.share.topTracks, 80, 1560);
           top.slice(0, 2).forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 32px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 760), 80, 1610 + k * 50); c.fillStyle = scoreCol(v); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 80, 1610 + k * 50); c.textAlign = "left"; });
         }
-        await sign(80, 1790, 72, 32, 172, 1838);
-        c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 80, 1838); c.textAlign = "left";
+        await sign(80, 1790, 72, 32, 172, 1838, callLeft(t.share.cta, W - 80, 26));
+        call(t.share.cta, W - 80, 1838, 26);
       } else if (full) {
         coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
@@ -172,8 +191,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; bigNum(f1(score), 412, 492);
         const sw = bigW(f1(score)); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         trackList(80, 560, W - 160, 1740 - 560, 1);
-        await sign(80, 1790, 72, 32, 172, 1838);
-        c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 80, 1838); c.textAlign = "left";
+        await sign(80, 1790, 72, 32, 172, 1838, callLeft(t.share.cta, W - 80, 26));
+        call(t.share.cta, W - 80, 1838, 26);
       } else {
         coverAt(140, 230, 800, 20);
         c.fillStyle = ink; c.font = `800 76px ${disp}`; const y = wrap(c, album.title, 90, 1150, 900, 80, 2);
@@ -184,8 +203,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
           c.fillStyle = mute; c.font = `700 24px ${body}`; c.fillText(t.share.topTracks, 90, 1610);
           top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 34px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 740), 90, 1665 + k * 54); c.fillStyle = scoreCol(v); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 90, 1665 + k * 54); c.textAlign = "left"; });
         }
-        await sign(90, 1815, 70, 32, 180, 1862);
-        c.fillStyle = mute; c.font = `500 26px ${body}`; c.textAlign = "right"; c.fillText(t.share.ctaShort, W - 90, 1860); c.textAlign = "left";
+        await sign(90, 1815, 70, 32, 180, 1862, callLeft(t.share.ctaShort, W - 90, 26));
+        call(t.share.ctaShort, W - 90, 1860, 26);
       }
     } else if (curve) {
       coverAt(60, 60, 210, 10);
@@ -194,9 +213,9 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(f1(score), W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
       c.fillStyle = mute; c.font = `700 22px ${body}`; c.fillText(t.share.curveTitle, 60, 340);
-      curveChart(100, 420, W - 160, 460);
-      await sign(60, 985, 60, 28, 136, 1025);
-      c.fillStyle = mute; c.font = `500 22px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 60, 1025); c.textAlign = "left";
+      curveChart(100, 456, W - 160, 424);
+      await sign(60, 985, 60, 28, 136, 1025, callLeft(t.share.cta, W - 60, 22));
+      call(t.share.cta, W - 60, 1025, 22);
     } else if (full) {
       coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
@@ -204,8 +223,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(f1(score), W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
       trackList(60, 300, W - 120, 960 - 300, album.tracks.length > 10 ? 2 : 1);
-      await sign(60, 985, 60, 28, 136, 1025);
-      c.fillStyle = mute; c.font = `500 22px ${body}`; c.textAlign = "right"; c.fillText(t.share.cta, W - 60, 1025); c.textAlign = "left";
+      await sign(60, 985, 60, 28, 136, 1025, callLeft(t.share.cta, W - 60, 22));
+      call(t.share.cta, W - 60, 1025, 22);
     } else {
       coverAt(80, 80, 520, 13);
       logo(660, 130, 34);
@@ -216,8 +235,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = mute; c.font = `700 22px ${body}`; c.fillText(t.share.topTracks, 80, 700);
         top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 36px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 800), 80, 762 + k * 64); c.fillStyle = scoreCol(v); c.font = `600 34px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 80, 762 + k * 64); c.textAlign = "left"; });
       }
-      await sign(80, 965, 64, 30, 164, 1008);
-      c.fillStyle = mute; c.font = `500 24px ${body}`; c.textAlign = "right"; c.fillText(t.share.ctaShort, W - 80, 1008); c.textAlign = "left";
+      await sign(80, 965, 64, 30, 164, 1008, callLeft(t.share.ctaShort, W - 80, 24));
+      call(t.share.ctaShort, W - 80, 1008, 24);
     }
     if (fmt === "story") c.restore();
     if (token !== drawSeq.current) return;
