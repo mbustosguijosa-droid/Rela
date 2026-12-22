@@ -580,9 +580,9 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 .bubble-row { display: flex; align-items: flex-end; gap: 8px; max-width: 100% }
 .bubble-row.mine { justify-content: flex-end }
 .bubble-av { width: 28px; flex: none }
-.bubble { position: relative; max-width: min(520px, 78%); padding: 9px 14px 20px; border-radius: 18px 18px 18px 6px; background: var(--surface-2); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line }
+.bubble { position: relative; min-width: 116px; max-width: min(520px, 78%); padding: 9px 14px 20px; border-radius: 18px 18px 18px 6px; background: var(--surface-2); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line }
 .mine .bubble { background: var(--accent); color: var(--accent-ink); border-radius: 18px 18px 6px 18px }
-.bubble-time { position: absolute; right: 12px; bottom: 4px; font-size: 10px; opacity: .65; font-family: var(--f-mono) }
+.bubble-time { white-space: nowrap; position: absolute; right: 12px; bottom: 4px; font-size: 10px; opacity: .65; font-family: var(--f-mono) }
 .seen { align-self: flex-end; font-size: 11px; color: var(--muted); margin-top: -2px }
 .chat-form { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line) }
 @media (max-width: 760px) { .chat-form { bottom: 64px } }
@@ -631,7 +631,7 @@ body { background:
 
 /* Inicio: héroe */
 .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 32px; align-items: center; padding-block: 44px 12px }
-@media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-block: 26px 4px } .fan { display: none } }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-block: 26px 4px } .fan { display: none } }
 .hero h1 { font-size: clamp(34px, 5.6vw, 64px); font-weight: 800; line-height: .98; letter-spacing: -.045em; max-width: 15ch }
 .hero h1 em { font-style: italic; font-weight: 400; color: var(--accent-text); letter-spacing: -.03em }
 .hero-kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 5px 14px 5px 5px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 14px }
@@ -931,7 +931,7 @@ body { position: relative; isolation: isolate }
 }
 
 /* Página del disco: barra de 10 segmentos, curva del disco y orden en móvil */
-.track { grid-template-columns: 28px minmax(0, 1fr) 34px 34px minmax(150px, 230px) 46px }
+.track { grid-template-columns: 28px minmax(0, 1fr) 34px 34px minmax(150px, 230px) 60px }
 .strip-wrap { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0 }
 .strip { position: relative; flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; height: 30px; padding: 7px 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 6px }
 .strip .seg { position: relative; display: block; border-radius: 3px; background: #09070b; box-shadow: inset 0 1px 2px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.04); overflow: hidden }
@@ -971,11 +971,11 @@ body { position: relative; isolation: isolate }
 .accent-pick { position: relative; flex: none }
 .accent-btn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: #09070b; border: 1px solid #2a2331; box-shadow: inset 0 2px 5px rgba(0,0,0,.7); padding: 0 }
 .accent-dot { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 10px -1px var(--accent), inset 0 1px 0 rgba(255,255,255,.35) }
-.accent-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: 236px; padding: 14px; border-radius: 14px; background: linear-gradient(#1d1722, #151119); border: 1px solid #000;
+.accent-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: 288px; padding: 14px; border-radius: 14px; background: linear-gradient(#1d1722, #151119); border: 1px solid #000;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 50px -16px rgba(0,0,0,.85); display: grid; gap: 12px; transform-origin: top right; animation: pop-in 180ms var(--ease-out) }
 .accent-pop b { font-size: 13px }
-.accent-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
-.accent-sw { aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(0,0,0,.6); transition: transform 160ms var(--ease-out) }
+.accent-grid { display: grid; grid-template-columns: repeat(6, 36px); justify-content: space-between; gap: 10px 0 }
+.accent-sw { position: relative; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(0,0,0,.6); transition: transform 160ms var(--ease-out) }
 .accent-sw:active { transform: scale(.92) }
 .accent-sw.on { box-shadow: 0 0 0 2px #151119, 0 0 0 4px var(--fg) }
 .accent-custom { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer }
@@ -983,7 +983,7 @@ body { position: relative; isolation: isolate }
 .accent-reset { justify-self: start; font-size: 13px }
 @keyframes pop-in { from { opacity: 0; transform: scale(.96) translateY(-4px) } }
 @media (prefers-reduced-motion: reduce) { .accent-pop { animation: none } }
-@media (max-width: 760px) { .accent-btn { width: 32px; height: 32px } .accent-pop { right: -60px } }
+@media (max-width: 760px) { .accent-btn { width: 32px; height: 32px } .accent-pick { position: static } .accent-pop { right: 12px; top: calc(100% + 8px); max-height: calc(100svh - 150px); overflow: auto } }
 /* Quién está conectado */
 .online-wrap { position: relative; display: inline-block }
 button.online-now { cursor: pointer; color: var(--fg); font: inherit; font-size: 13px; background: linear-gradient(#211b27, #18131d); border: 1px solid #000; box-shadow: inset 0 1px 0 var(--key-top), inset 0 -2px 0 var(--key-bottom) }
@@ -1229,6 +1229,8 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
   transition: transform .12s var(--ease-out, ease), box-shadow .12s var(--ease-out, ease) }
 .paper .btn:hover, .paper .q:hover, .paper .chip:hover, .paper .lv:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--sh); border-color: var(--fg) }
 .paper .btn:active, .paper .q:active, .paper .chip:active, .paper .lv:active, .paper .plan-cta:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg) }
+/* Los botones de cada app llevan su color de letra también sobre papel y en Noche */
+.paper .btn.brand:is(.ig, .tt) { color: #fff } .paper .btn.brand.wa { color: #06290f }
 .paper .btn.primary, .paper .q.q-accent, .paper .chip.on, .paper .lv.on { background: var(--accent); color: var(--accent-ink); border-color: var(--fg) }
 .paper .q .qi { background: var(--fg); color: var(--bg); border-radius: 4px; box-shadow: none }
 .paper .q.q-accent .qi { background: var(--accent-ink); color: var(--accent) }
@@ -1293,8 +1295,8 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 
 /* Selector de color y estilo */
 .paper .accent-pop b { color: var(--fg) }
-.theme-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 14px }
-.theme-opt { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 8px; justify-content: center; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: 600 13px var(--f-body); cursor: pointer }
+.theme-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 4px }
+.theme-opt { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 58px; padding: 0 4px; justify-content: center; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: 600 13px var(--f-body); cursor: pointer }
 .theme-opt span { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid currentColor }
 .theme-opt.paper span { background: #f2ecdf } .theme-opt.noche span { background: #15120f } .theme-opt.auto span { background: linear-gradient(135deg, #f2ecdf 50%, #15120f 50%) }
 .theme-opt.on { outline: 2px solid var(--accent); outline-offset: 1px }

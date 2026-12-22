@@ -172,5 +172,5 @@ export const pt: DeepPartial<Dict> = {
   notFound: { title: "Não encontramos esta página", text: "Talvez o disco não esteja mais no catálogo.", other: "Buscar outro" },
   time: { now: "agora", m: (n) => `há ${n} min`, h: (n) => `há ${n} h`, d: (n) => `há ${n} d`, mo: (n) => `há ${n} m`, y: (n) => `há ${n} a` },
   play: { setupTitle: "Este jogo ainda não está ligado", setupText: "Estamos preparando. Enquanto isso, experimente outro jogo ou desafie alguém para uma AUX Battle.", otherGames: "Ver todos os jogos" },
-  errors: { later: "Isto não está disponível agora. Tente de novo daqui a pouco.", login: "Entre para fazer isso.", noRecord: "Não encontramos este disco.", selfFollow: "Você não pode seguir a si mesmo.", handleTaken: "Esse nome de usuário já está em uso.", cantPublish: "Não foi possível publicar." },
+  errors: { later: "Isto não está disponível agora. Tente de novo daqui a pouco.", offline: "Não foi possível conectar. Verifique sua conexão e tente de novo.", login: "Entre para fazer isso.", noRecord: "Não encontramos este disco.", selfFollow: "Você não pode seguir a si mesmo.", handleTaken: "Esse nome de usuário já está em uso.", cantPublish: "Não foi possível publicar." },
 };

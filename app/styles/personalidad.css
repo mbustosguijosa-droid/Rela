@@ -183,6 +183,7 @@ body { background: transparent !important }
   .rate-dock .btn { height: 42px; padding: 0 16px; flex: none }
 }
 @media (max-width: 760px) { .rate-dock { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) } }
+@media (max-width: 360px) { .rate-dock .rd-sum { flex-direction: column; align-items: flex-start; gap: 2px } .rate-dock small { letter-spacing: 0 } .rate-dock .btn { padding: 0 12px } }
 @keyframes dock-in { from { translate: 0 14px; opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .rate-dock { animation: none } }
 /* Que la barra fija no tape el foco del teclado ni el teclado del móvil */

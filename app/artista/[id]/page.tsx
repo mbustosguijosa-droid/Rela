@@ -61,7 +61,7 @@ export default async function ArtistPage({ params, searchParams }: Props) {
         album: albums.slice(0, 20).map((x) => ({ "@type": "MusicAlbum", name: x.title, datePublished: x.release_date || undefined })) }} />
       <section className="album-hero">
         <div className="wash" style={{ backgroundImage: `url('${ar.picture_medium}')` }} aria-hidden="true" />
-        <div className="wrap album-head" style={{ gridTemplateColumns: "200px minmax(0,1fr)" }}>
+        <div className="wrap album-head" style={{ gridTemplateColumns: "clamp(104px, 30vw, 200px) minmax(0,1fr)" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="artist-pic" src={ar.picture_big} alt={ar.name} />
           <div style={{ minWidth: 0 }}>

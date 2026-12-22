@@ -7,6 +7,7 @@ import { saveReview } from "@/app/actions";
 import { Avatar } from "./Avatar";
 import { useT } from "./I18n";
 import { aviso } from "./Avisos";
+import { intenta } from "./alMomento";
 
 export function ReviewComposer({ releaseId, initial, viewer }: { releaseId: number; initial: string; viewer: { name: string; handle: string; avatar_url: string | null; accent: string } | null }) {
   const { t } = useT();
@@ -23,8 +24,8 @@ export function ReviewComposer({ releaseId, initial, viewer }: { releaseId: numb
     );
   return (
     <form className="composer" onSubmit={(e) => { e.preventDefault(); start(async () => {
-      const r = await saveReview(releaseId, text);
-      aviso(r.ok ? (text.trim() ? t.reviews.published : t.reviews.deleted) : r.error);
+      const r = await intenta(saveReview(releaseId, text), t.errors.offline);
+      aviso(r.ok ? (text.trim() ? t.reviews.published : t.reviews.deleted) : r.error, { fallo: !r.ok });
       if (r.ok) router.refresh();
     }); }}>
       <Avatar p={viewer} size={36} />

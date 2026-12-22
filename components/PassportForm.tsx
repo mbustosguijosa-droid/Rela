@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { addConcert } from "@/app/actions";
 import { ArtistPicker, type PickedArtist } from "./ArtistPicker";
 import { useT } from "./I18n";
+import { intenta } from "./alMomento";
 
 /** Sellar un concierto: artista, fecha, sala y ciudad. */
 export function PassportForm() {
@@ -20,7 +21,7 @@ export function PassportForm() {
     e.preventDefault();
     if (!artist) { setErr(t.passport.pick); return; }
     start(async () => {
-      const r = await addConcert({ artistId: artist.id, seenOn: date, venue, city });
+      const r = await intenta(addConcert({ artistId: artist.id, seenOn: date, venue, city }), t.errors.offline);
       if (r.ok) { setArtist(null); setDate(""); setVenue(""); setErr(null); router.refresh(); } else setErr(r.error);
     });
   };

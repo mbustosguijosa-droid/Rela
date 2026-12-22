@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { answerQuiz, startQuiz } from "@/app/actions";
 import type { AuxSummary, Round } from "@/lib/quiz";
 import { useT } from "./I18n";
+import { intenta } from "./alMomento";
 import { stopPreview } from "./Preview";
 
 const CLIP = 5;
@@ -89,8 +90,8 @@ export function Quiz({ artist, loggedIn }: { artist: { id: number; name: string 
       if (count > 1) { setCount(count - 1); return; }
       setCount(0);
       start(async () => {
-        const r = await startQuiz(artist.id);
-        if (!r.ok) { setErr(t.quiz.notEnough); return; }
+        const r = await intenta(startQuiz(artist.id), t.errors.offline);
+        if (!r.ok) { setErr("error" in r ? r.error : t.quiz.notEnough); return; }
         setToken(r.token); setTotal(r.total); setRound(r.round); play(r.round); track("quiz_start");
         setSay(t.quiz.round(1, r.total));
       });
@@ -112,7 +113,7 @@ export function Quiz({ artist, loggedIn }: { artist: { id: number; name: string 
     navigator.vibrate?.(12);
     const hadFocus = !!root.current?.contains(document.activeElement);
     start(async () => {
-      const r = await answerQuiz(token, k);
+      const r = await intenta(answerQuiz(token, k), t.errors.offline);
       if (!r.ok) { setErr(t.quiz.error); setRound(null); return; }
       setReveal({ pick: k, answer: r.answer, ok: r.correct, pts: r.pts, cover: r.cover, title: r.title });
       setResults((x) => [...x, r.correct]);

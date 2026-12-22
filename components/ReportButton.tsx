@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { report } from "@/app/actions";
 import { useT } from "./I18n";
 import { aviso } from "./Avisos";
+import { intenta } from "./alMomento";
 
 /** Denunciar con motivo: abre un pequeño menú, envía y avisa. Una denuncia por persona y contenido. */
 export function ReportButton({ type, id, label, done }: { type: "review" | "reply" | "profile" | "conversation"; id: string; label?: string; done?: string }) {
@@ -11,8 +12,8 @@ export function ReportButton({ type, id, label, done }: { type: "review" | "repl
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const send = (reason: string) => start(async () => {
-    const r = await report(type, id, reason);
-    setOpen(false); aviso(r.ok ? done ?? t.reviews.reported : r.error);
+    const r = await intenta(report(type, id, reason), t.errors.offline);
+    setOpen(false); aviso(r.ok ? done ?? t.reviews.reported : r.error, { fallo: !r.ok });
   });
   return (
     <span className="report">

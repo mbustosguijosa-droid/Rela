@@ -156,7 +156,7 @@ export function DiscCarousel({ items, labels }: { items: DiscItem[]; labels: Lab
         </motion.div>
         <div className="dcar-ctl">
           <button type="button" className="dcar-btn" onClick={() => step(-1)} aria-label={labels.prev}>←</button>
-          <span className="dcar-count" aria-live="polite" aria-atomic="true">
+          <span className="dcar-count" aria-live={paused ? "polite" : "off"} aria-atomic="true">
             <b>{String(active + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}
             <span className="sr-only"> · {it.title}{it.artist ? ` · ${it.artist}` : ""}</span>
           </span>

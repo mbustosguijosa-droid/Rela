@@ -41,10 +41,10 @@ export function LocalImport() {
     setBusy(true);
     try {
       const res = await importLocalRatings(items);
-      if (!res.ok) { flash(res.error); try { sessionStorage.setItem(DONE, "1"); } catch {} setItems([]); return; }
+      if (!res.ok) { flash(res.error, { fallo: true }); try { sessionStorage.setItem(DONE, "1"); } catch {} setItems([]); return; }
       finish([...res.imported, ...res.skipped]);
       if (res.imported.length) flash(t.rater.imported(res.imported.length));
-    } catch { try { sessionStorage.setItem(DONE, "1"); } catch {} setItems([]); }
+    } catch { flash(t.errors.offline, { fallo: true }); }
     finally { setBusy(false); }
   }
 

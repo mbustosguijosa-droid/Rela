@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "./I18n";
 import { aviso } from "./Avisos";
+import { useAlMomento } from "./alMomento";
 import { Cambio, Rueda, Sintoniza } from "./Oficio";
 import { Avatar } from "./Avatar";
 import { playPreview, stopPreview, usePlaying } from "./Preview";
@@ -30,7 +31,7 @@ function Record({ c, onPlay }: { c: FreqCard; onPlay: () => void }) {
   return (
     <div className={`fq-record ${on ? "spin" : ""}`}>
       <button type="button" className="fq-disc" disabled={!c.song} onClick={onPlay} aria-pressed={on}
-        aria-label={c.song ? `${on ? "Pausa" : t.rater.listen(c.song.title)}` : t.freq.noSong}>
+        aria-label={c.song ? t.rater.listen(c.song.title) : t.freq.noSong}>
         <span className="fq-grooves" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {c.song?.cover ? <img className="fq-label" src={c.song.cover} alt="" /> : <span className="fq-label blank" />}
@@ -50,26 +51,24 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
   c: FreqCard; i: number; n: number; active: boolean; sound: boolean; onSoundLearn: () => void; loggedIn: boolean; onNext: () => void;
 }) {
   const { t } = useT();
-  const [wave, setWave] = useState<WaveKind | null>(c.waved);
+  const [wave, setWave] = useAlMomento<WaveKind | null, { ok: true; mutual: boolean }>(c.waved, (k) => waveAt(c.id, k), (k, r) => {
+    if (!k) return;
+    track("wave", { kind: k, mutual: r.mutual });
+    if (r.mutual) aviso(t.freq.mutual);
+  });
   const [burst, setBurst] = useState(0);
-  const [err, setErr] = useState<string | null>(null);
 
   // Al llegar a la página con el sonido activado, suena su canción
   useEffect(() => {
     if (active && sound && c.song) playPreview(c.song.preview, 30);
   }, [active, sound, c.song]);
 
-  const react = useCallback(async (k: WaveKind) => {
+  const react = (k: WaveKind) => {
     if (!loggedIn) { window.location.href = "/entrar?next=/frecuencias"; return; }
     const next = wave === k ? null : k;
-    const prev = wave;
-    setWave(next); setErr(null);
     if (next) { setBurst((b) => b + 1); try { navigator.vibrate?.(12); } catch {} }
-    const r = await waveAt(c.id, next);
-    if (!r.ok) { setWave(prev); setErr(r.error); return; }
-    if (next) track("wave", { kind: next, mutual: r.mutual });
-    if (r.mutual && next) { aviso(t.freq.mutual); }
-  }, [wave, loggedIn, c.id, t]);
+    setWave(next);
+  };
 
   const label = c.kind === "opposite" ? t.freq.opposite : t.freq.fresh;
   return (
@@ -144,7 +143,6 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
           </div>
           <Link className="btn fq-profile" href={`/u/${c.handle}`}>{t.freq.profile}</Link>
         </div>
-        {err && <p className="form-error" role="alert">{err}</p>}
         <button type="button" className="fq-next" onClick={onNext} aria-label={t.freq.next}><span aria-hidden="true">↓</span></button>
       </div>
     </section>

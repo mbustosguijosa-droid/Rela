@@ -62,6 +62,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
   const link = typeof window !== "undefined" ? `${window.location.origin}/album/${album.id}${viewer ? `?de=${viewer.handle}` : ""}` : "";
   const flash = aviso;
   const [copiado, setCopiado] = useState(false);
+  const finCopia = useRef(0);
 
   /** Dibuja la tarjeta. Con `at` (segundos) dibuja ese instante del vídeo; sin él, la tarjeta terminada. */
   const paint = useCallback(async (fmt: Fmt, content: Content, at?: number) => {
@@ -393,7 +394,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
             <button type="button" className="btn brand tt" disabled={busy || rec != null} onClick={() => shareTo("tiktok")}>{t.share.tiktok}</button>
             <button type="button" className="btn brand wa" disabled={busy || rec != null} onClick={() => shareTo("whatsapp")}>{t.share.whatsapp}</button>
             <button type="button" className="btn" disabled={rec != null} onClick={() => download()}>{t.share.download}</button>
-            <button type="button" className={`btn wide ${copiado ? "pulso" : ""}`} onClick={async () => { try { await navigator.clipboard.writeText(link); shared("link"); setCopiado(true); setTimeout(() => setCopiado(false), 2400); } catch { flash(link); } }}>{copiado && <Hecho />}<span aria-live="polite">{copiado ? t.share.copied : t.share.copy}</span></button>
+            <button type="button" className={`btn wide ${copiado ? "pulso" : ""}`} onClick={async () => { try { await navigator.clipboard.writeText(link); shared("link"); setCopiado(true); clearTimeout(finCopia.current); finCopia.current = window.setTimeout(() => setCopiado(false), 2400); } catch { flash(link); } }}>{copiado && <Hecho />}<span aria-live="polite">{copiado ? t.share.copied : t.share.copy}</span></button>
           </div>
           {mime && album.tracks.length > 1 && <div>
             <div className="lbl">{t.share.video}</div>

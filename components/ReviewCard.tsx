@@ -10,6 +10,7 @@ import { timeAgoT, translateUrl } from "@/lib/i18n";
 import { useT } from "./I18n";
 import { Rueda } from "./Oficio";
 import { aviso } from "./Avisos";
+import { intenta, useAlMomento } from "./alMomento";
 import type { ReviewView } from "@/lib/reviews";
 
 const REACTS: [keyof Pick<ReviewView, "likes" | "fuego" | "acuerdo" | "discrepo">, string, string][] = [
@@ -19,27 +20,25 @@ const REACTS: [keyof Pick<ReviewView, "likes" | "fuego" | "acuerdo" | "discrepo"
 export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView; viewer: { id: string; name: string; handle: string; avatar_url: string | null; accent: string } | null; showRelease?: boolean }) {
   const { t, lang } = useT();
   const f1 = (x: number | null | undefined) => fmt1(x, lang);
-  const [mine, setMine] = useState<string[]>(rv.mine);
-  const [counts, setCounts] = useState({ likes: rv.likes, fuego: rv.fuego, acuerdo: rv.acuerdo, discrepo: rv.discrepo });
+  // Cada reacción va por su cuenta: si una falla, las demás se quedan como estaban
+  const useReaccion = (kind: string) => useAlMomento(rv.mine.includes(kind), (on) => toggleReaction(rv.id, kind, on));
+  const mias = { likes: useReaccion("like"), fuego: useReaccion("fuego"), acuerdo: useReaccion("acuerdo"), discrepo: useReaccion("discrepo") };
+  const cuenta = (f: keyof typeof mias, kind: string) => rv[f] + Number(mias[f][0]) - Number(rv.mine.includes(kind));
+  const acuerdo = cuenta("acuerdo", "acuerdo"), discrepo = cuenta("discrepo", "discrepo");
   const [replies, setReplies] = useState(rv.replies);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [pending, start] = useTransition();
   const isMine = viewer?.id === rv.user_id;
-  const split = counts.acuerdo + counts.discrepo;
-  const debate = split >= 8 && counts.acuerdo / split < 0.66;
+  const split = acuerdo + discrepo;
+  const debate = split >= 8 && acuerdo / split < 0.66;
 
   const flash = aviso;
 
-  function react(field: keyof typeof counts, kind: string) {
+  function react(field: keyof typeof mias) {
     if (!viewer) { flash(t.reviews.enterToReact); return; }
-    const on = !mine.includes(kind);
-    setMine((m) => (on ? [...m, kind] : m.filter((k) => k !== kind)));
-    setCounts((c) => ({ ...c, [field]: c[field] + (on ? 1 : -1) }));
-    start(async () => {
-      const res = await toggleReaction(rv.id, kind, on);
-      if (!res.ok) { setMine(rv.mine); setCounts({ likes: rv.likes, fuego: rv.fuego, acuerdo: rv.acuerdo, discrepo: rv.discrepo }); flash(res.error); }
-    });
+    const [on, cambia] = mias[field];
+    cambia(!on);
   }
 
   function send(e: React.FormEvent) {
@@ -47,9 +46,9 @@ export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView
     if (!viewer) { flash(t.reviews.enterToReply); return; }
     const body = text.trim(); if (!body) return;
     start(async () => {
-      const res = await addReply(rv.id, body);
+      const res = await intenta(addReply(rv.id, body), t.errors.offline);
       if (res.ok) { setReplies((r) => [...r, { ...res.reply, author: { id: viewer.id, handle: viewer.handle, name: viewer.name, avatar_url: viewer.avatar_url, accent: viewer.accent } }]); setText(""); }
-      else flash(res.error);
+      else flash(res.error, { fallo: true });
     });
   }
 
@@ -74,9 +73,9 @@ export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView
         {showRelease && rel && <Link className="rv-album" href={`/album/${rel.id}`}><b>{rel.title}</b> · {rel.artist_name}</Link>}
         <p className="rv-text">{rv.body}<a className="tr-link" href={translateUrl(rv.body, lang)} target="_blank" rel="noopener" title={t.common.translateTitle}>{t.common.translate}</a></p>
         <div className="reacts">
-          {REACTS.map(([field, kind, ic]) => { const label = t.reviews.reacts[kind]; return (
-            <button key={kind} className={`react ${mine.includes(kind) ? "on" : ""}`} aria-pressed={mine.includes(kind)} title={label} aria-label={`${label}: ${counts[field]}`} onClick={() => react(field, kind)} disabled={pending && false}>
-              <span aria-hidden="true">{ic}</span><Rueda v={nf(counts[field])} />
+          {REACTS.map(([field, kind, ic]) => { const label = t.reviews.reacts[kind], [on] = mias[field], n = cuenta(field, kind); return (
+            <button key={kind} className={`react ${on ? "on" : ""}`} aria-pressed={on} title={label} aria-label={`${label}: ${n}`} onClick={() => react(field)}>
+              <span aria-hidden="true">{ic}</span><Rueda v={nf(n)} />
             </button>
           ); })}
           <button className="react" aria-expanded={open} onClick={() => setOpen(!open)}>💬 {t.reviews.replies(replies.length)}</button>

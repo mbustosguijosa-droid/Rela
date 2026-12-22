@@ -172,5 +172,5 @@ export const fr: DeepPartial<Dict> = {
   notFound: { title: "Page introuvable", text: "Le disque n'est peut-être plus dans le catalogue.", other: "En chercher un autre" },
   time: { now: "à l'instant", m: (n) => `il y a ${n} min`, h: (n) => `il y a ${n} h`, d: (n) => `il y a ${n} j`, mo: (n) => `il y a ${n} mois`, y: (n) => `il y a ${n} an${n > 1 ? "s" : ""}` },
   play: { setupTitle: "Ce jeu n'est pas encore branché", setupText: "On le prépare. En attendant, essaie un autre jeu ou défie quelqu'un à l'AUX Battle.", otherGames: "Voir tous les jeux" },
-  errors: { later: "Ce n'est pas disponible pour le moment. Réessaie un peu plus tard.", login: "Connecte-toi pour faire ça.", noRecord: "Disque introuvable.", selfFollow: "Tu ne peux pas te suivre toi-même.", handleTaken: "Ce nom d'utilisateur est déjà pris.", cantPublish: "Impossible de publier." },
+  errors: { later: "Ce n'est pas disponible pour le moment. Réessaie un peu plus tard.", offline: "Connexion impossible. Vérifie ta connexion et réessaie.", login: "Connecte-toi pour faire ça.", noRecord: "Disque introuvable.", selfFollow: "Tu ne peux pas te suivre toi-même.", handleTaken: "Ce nom d'utilisateur est déjà pris.", cantPublish: "Impossible de publier." },
 };

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { placeBet } from "@/app/actions";
 import { useT } from "./I18n";
+import { intenta } from "./alMomento";
 
 const MULTS = [2, 3, 5] as const;
 const PAYOUT: Record<number, number> = { 2: 2, 3: 4, 5: 9 };
@@ -27,7 +28,7 @@ export function BetPanel({ artist, loggedIn, maxStake, days, eligible, enabled }
   const deadline = new Date(Date.now() + days * 864e5).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
   const go = () => start(async () => {
     setErr(null);
-    const r = await placeBet(artist.id, mult, stake);
+    const r = await intenta(placeBet(artist.id, mult, stake), t.errors.offline);
     if (r.ok) { track("bet_placed", { mult, stake }); router.push(`/apuesta/${r.id}?nueva=1`); } else setErr(r.error);
   });
 

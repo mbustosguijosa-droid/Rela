@@ -172,5 +172,5 @@ export const de: DeepPartial<Dict> = {
   notFound: { title: "Seite nicht gefunden", text: "Vielleicht ist die Platte nicht mehr im Katalog.", other: "Eine andere suchen" },
   time: { now: "gerade eben", m: (n) => `vor ${n} Min.`, h: (n) => `vor ${n} Std.`, d: (n) => `vor ${n} T.`, mo: (n) => `vor ${n} Mon.`, y: (n) => `vor ${n} J.` },
   play: { setupTitle: "Dieses Spiel ist noch nicht eingestöpselt", setupText: "Wir bereiten es vor. Probier solange ein anderes Spiel oder fordere jemanden zur AUX Battle heraus.", otherGames: "Alle Spiele ansehen" },
-  errors: { later: "Das ist gerade nicht verfügbar. Versuch es später noch einmal.", login: "Melde dich dafür an.", noRecord: "Platte nicht gefunden.", selfFollow: "Du kannst dir nicht selbst folgen.", handleTaken: "Dieser Benutzername ist schon vergeben.", cantPublish: "Konnte nicht veröffentlicht werden." },
+  errors: { later: "Das ist gerade nicht verfügbar. Versuch es später noch einmal.", offline: "Keine Verbindung. Prüf dein Internet und versuch es noch einmal.", login: "Melde dich dafür an.", noRecord: "Platte nicht gefunden.", selfFollow: "Du kannst dir nicht selbst folgen.", handleTaken: "Dieser Benutzername ist schon vergeben.", cantPublish: "Konnte nicht veröffentlicht werden." },
 };
