@@ -55,7 +55,7 @@ Mandan sobre todo lo demás la regla 17 (lo que se usa mucho se anima poco) y la
 
 ## Ya puestos en Rela
 
-Piezas en `components/Oficio.tsx` (`Rueda`, `Hecho`, `Cambio`, `Sintoniza`), `components/Avisos.tsx` (`aviso("texto")`, uno para toda la web) y `components/PortadaViajera.tsx`. CSS en `app/styles/oficio.css`. Reutilízalas antes de hacer otras.
+Piezas en `components/Oficio.tsx` (`Rueda`, `Hecho`, `Cambio`, `Sintoniza`), `components/Avisos.tsx` (`aviso("texto")`, uno para toda la web) y `components/PortadaViajera.tsx`. CSS en `app/styles/oficio.css`. Para enseñar un cambio al momento y volver atrás si falla, `components/alMomento.ts`. Reutilízalas antes de hacer otras.
 
 | # | Dónde |
 |---|---|
@@ -66,8 +66,8 @@ Piezas en `components/Oficio.tsx` (`Rueda`, `Hecho`, `Cambio`, `Sintoniza`), `co
 | 5 | Caras de «conectados» |
 | 6 | Todos los avisos |
 | 8 y 11 | Seguir, copiar enlace, guardado |
-| 10 | Sellos del pasaporte |
-| 12 | Portada de la tarjeta a la ficha del disco |
+| 10 | Sellos del pasaporte, con «Deshacer» |
+| 12 | Portada de la tarjeta a la ficha del disco, y de vuelta al ir atrás |
 | 13 | Escuchar y pausa, corazón |
 | 14 | Barra de nota, más allá del 1 y del 10 |
 | 15 | «Disco puntuado entero» |
