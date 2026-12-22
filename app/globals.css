@@ -166,8 +166,6 @@ footer { padding-block: 40px 30px; color: var(--muted); font-size: 13px }
 .field textarea { height: auto; min-height: 84px; padding: 11px 14px; resize: vertical }
 .form-error { color: var(--lo-text); font-size: 14px; margin: 0 }
 .sent { margin: 0; padding: 14px; border-radius: 10px; background: color-mix(in srgb, var(--hi) 14%, transparent) }
-.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 500; max-width: calc(100% - 32px); box-shadow: var(--shadow) }
-@media (min-width: 761px) { .toast { bottom: 28px } }
 
 /* Reseñas sociales */
 .col-main { display: flex; flex-direction: column; gap: 32px; min-width: 0 }
@@ -1271,7 +1269,6 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .paper .chal-meter i { background: var(--surface-2); border: 1.5px solid var(--fg); box-shadow: none; height: 14px }
 .paper .chal-meter i.on { background: var(--accent); box-shadow: none }
 .paper .pill { background: var(--surface-2); color: var(--fg); border: 1.5px solid var(--fg) }
-.paper .toast { background: var(--fg); color: var(--bg); box-shadow: 4px 4px 0 var(--accent) }
 .paper .modal { background: rgba(27,24,20,.55) } .paper.noche .modal { background: rgba(5,4,3,.72) }
 
 /* Puntuador de canciones: tira de 10 casillas de tinta */
@@ -1897,9 +1894,9 @@ main { overflow-x: clip }
 .fq-who { flex: 1 1 280px; min-width: 0; display: grid; gap: 6px }
 .fq-match { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap }
 .fq-match b { font: 700 clamp(56px, 11vw, 120px)/.85 var(--f-mono); letter-spacing: -.06em; color: var(--fg); text-shadow: 4px 4px 0 var(--pa, var(--accent)) }
-.fq-match span { font: 700 12px var(--f-mono); text-transform: uppercase; letter-spacing: .06em }
+.fq-match > span { font: 700 12px var(--f-mono); text-transform: uppercase; letter-spacing: .06em }
 .fq-match.q b { color: var(--muted); text-shadow: none }
-.fq-match.q span { text-transform: none; font: 500 13px var(--f-body); letter-spacing: 0; color: var(--muted); max-width: 240px }
+.fq-match.q > span { text-transform: none; font: 500 13px var(--f-body); letter-spacing: 0; color: var(--muted); max-width: 240px }
 .fq-name { margin: 6px 0 0; font-size: clamp(30px, 5vw, 52px); line-height: .95; overflow-wrap: anywhere }
 .fq-name a { color: inherit; text-decoration: none; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--pa, var(--accent)) 55%, transparent) 62% 92%, transparent 92%) }
 .fq-handle { margin: 0; font: 700 12.5px var(--f-mono); color: var(--muted) }
@@ -1938,8 +1935,6 @@ main { overflow-x: clip }
   animation: fq-note .9s var(--ease-out, ease) forwards; animation-delay: calc(var(--z) * 40ms); --a: calc(var(--z) * 42deg - 84deg) }
 @keyframes fq-note { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) rotate(calc(-1 * var(--a))) scale(.6) }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-46px) rotate(calc(-1 * var(--a))) scale(1.1) } }
-.fq-toast { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); margin: 0; padding: 10px 16px; background: var(--fg); color: var(--bg); font-weight: 700; border-radius: 6px; box-shadow: 4px 4px 0 var(--pa, var(--accent)); animation: fq-toast .4s var(--ease-out, ease); z-index: 4; white-space: nowrap }
-@keyframes fq-toast { from { opacity: 0; transform: translate(-50%, 12px) } }
 .fq-next { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 6px 14px; animation: fq-bob 2.2s ease-in-out infinite }
 @keyframes fq-bob { 50% { transform: translate(-50%, 5px) } }
 
@@ -2202,7 +2197,6 @@ html.paper.noche { background:
 .paper ::selection { background: var(--brand); color: var(--brand-ink) }
 .paper .logo small, .paper .logo em { color: var(--brand-text) }
 .paper .section > .sec-head h2::before, .paper .section > .sec-head > div > h2::before { background: var(--brand); color: var(--brand-ink) }
-.paper .toast { box-shadow: 4px 4px 0 var(--brand) }
 .paper .ears-nav a.on { box-shadow: 3px 3px 0 var(--brand) }
 .paper .zine-head .kicker, .paper .quiz-head .kicker { background: var(--brand); color: var(--brand-ink) }
 

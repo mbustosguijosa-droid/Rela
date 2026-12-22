@@ -4,6 +4,8 @@ import { drawLogoTile } from "@/lib/brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "./Analytics";
 import { useT } from "./I18n";
+import { Hecho } from "./Oficio";
+import { aviso } from "./Avisos";
 import type { RatingState } from "./TrackRater";
 import { f1 as fmt1 } from "@/lib/format";
 import { SITE } from "@/lib/site";
@@ -53,13 +55,13 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
   const drawSeq = useRef(0);
   const [fmt, setFmt] = useState<Fmt>("story");
   const [content, setContent] = useState<Content>(album.tracks.length > 1 ? "all" : "summary");
-  const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const vals = Object.values(r.tracks);
   const score = r.overall ?? (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
   const handle = viewer?.handle ?? "rela";
   const link = typeof window !== "undefined" ? `${window.location.origin}/album/${album.id}${viewer ? `?de=${viewer.handle}` : ""}` : "";
-  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3500); };
+  const flash = aviso;
+  const [copiado, setCopiado] = useState(false);
 
   /** Dibuja la tarjeta. Con `at` (segundos) dibuja ese instante del vídeo; sin él, la tarjeta terminada. */
   const paint = useCallback(async (fmt: Fmt, content: Content, at?: number) => {
@@ -391,7 +393,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
             <button type="button" className="btn brand tt" disabled={busy || rec != null} onClick={() => shareTo("tiktok")}>{t.share.tiktok}</button>
             <button type="button" className="btn brand wa" disabled={busy || rec != null} onClick={() => shareTo("whatsapp")}>{t.share.whatsapp}</button>
             <button type="button" className="btn" disabled={rec != null} onClick={() => download()}>{t.share.download}</button>
-            <button type="button" className="btn wide" onClick={async () => { try { await navigator.clipboard.writeText(link); shared("link"); flash(t.share.copied); } catch { flash(link); } }}>{t.share.copy}</button>
+            <button type="button" className={`btn wide ${copiado ? "pulso" : ""}`} onClick={async () => { try { await navigator.clipboard.writeText(link); shared("link"); setCopiado(true); setTimeout(() => setCopiado(false), 2400); } catch { flash(link); } }}>{copiado && <Hecho />}<span aria-live="polite">{copiado ? t.share.copied : t.share.copy}</span></button>
           </div>
           {mime && album.tracks.length > 1 && <div>
             <div className="lbl">{t.share.video}</div>
@@ -407,7 +409,6 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
           <button type="button" className="btn" onClick={onClose}>{t.share.close}</button>
         </div>
       </div>
-      {msg && <div className="toast" role="status">{msg}</div>}
     </div>
   );
 }

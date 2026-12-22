@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { importLocalRatings } from "@/app/actions";
 import { useT } from "./I18n";
+import { aviso } from "./Avisos";
 import type { RatingState } from "./TrackRater";
 
 type Item = { id: number; r: RatingState };
@@ -14,7 +15,6 @@ export function LocalImport() {
   const { t } = useT();
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
   const yes = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function LocalImport() {
     try { for (const id of ids) localStorage.removeItem(`rela:rating:${id}`); sessionStorage.setItem(DONE, "1"); } catch {}
     setItems([]);
   };
-  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 4200); };
+  const flash = aviso;
 
   async function accept() {
     setBusy(true);
@@ -57,5 +57,5 @@ export function LocalImport() {
       </div>
     </div>
   );
-  return msg ? <div className="toast" role="status">{msg}</div> : null;
+  return null;
 }

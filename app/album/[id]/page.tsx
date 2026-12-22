@@ -7,6 +7,7 @@ import { TrackRater, type RatingState } from "@/components/TrackRater";
 import { ReviewCard } from "@/components/ReviewCard";
 import { ReviewComposer } from "@/components/ReviewComposer";
 import { Avatar } from "@/components/Avatar";
+import { PortadaDisco } from "@/components/PortadaViajera";
 import { getViewer } from "@/lib/auth";
 import { getFollowedArtists, getFollowing, getReviews, SORTS, type Sort } from "@/lib/reviews";
 import { FollowArtistButton } from "@/components/FollowArtistButton";
@@ -95,8 +96,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
       <section className="album-hero">
         <div className="wash" style={{ backgroundImage: `url('${a.cover_medium}')` }} aria-hidden="true" />
         <div className="wrap album-head disc-head">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="cover" src={a.cover_big} alt={t.common.coverOf(a.title)} />
+          <PortadaDisco src={a.cover_big} alt={t.common.coverOf(a.title)} />
           <div style={{ minWidth: 0 }}>
             <p className="eyebrow"><span>{t.kind[a.record_type] ?? t.kind.disc} · {date}{a.genres?.data?.[0] ? ` · ${a.genres.data[0].name}` : ""}</span><span className={`tier ${ti.k}`}>{t.tier[ti.k]}</span></p>
             <h1>{a.title}</h1>

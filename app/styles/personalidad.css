@@ -185,7 +185,6 @@ body { background: transparent !important }
 @media (max-width: 760px) { .rate-dock { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) } }
 @keyframes dock-in { from { translate: 0 14px; opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .rate-dock { animation: none } }
-@media (max-width: 900px) { .rate-dock ~ .toast { bottom: calc(146px + env(safe-area-inset-bottom, 0px)) } }
 /* Que la barra fija no tape el foco del teclado ni el teclado del móvil */
 @media (max-width: 900px) { html:has(.rate-dock) { scroll-padding-bottom: 96px } }
 @media (max-width: 760px) { html:has(.rate-dock) { scroll-padding-bottom: 156px } }

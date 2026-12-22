@@ -7,17 +7,18 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Msg, Peer } from "@/lib/messages";
 import { Avatar } from "./Avatar";
 import { useT } from "./I18n";
+import { aviso } from "./Avisos";
 
 export function Chat({ me, peer, initial, initiallyBlocked }: { me: Peer; peer: Peer; initial: Msg[]; initiallyBlocked: boolean }) {
   const { t, locale } = useT();
   const [msgs, setMsgs] = useState<Msg[]>(initial);
   const [text, setText] = useState("");
   const [blocked, setBlocked] = useState(initiallyBlocked);
-  const [toast, setToast] = useState<string | null>(null);
+  const [saliendo, setSaliendo] = useState<string | null>(null); // el mensaje se ve al momento, antes de que conteste el servidor
   const [pending, start] = useTransition();
   const end = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const flash = (m: string) => { setToast(m); setTimeout(() => setToast(null), 3000); };
+  const flash = aviso;
   const add = (list: Msg[]) => setMsgs((cur) => {
     const ids = new Set(cur.map((m) => m.id));
     const merged = [...cur, ...list.filter((m) => !ids.has(m.id))];
@@ -48,9 +49,12 @@ export function Chat({ me, peer, initial, initiallyBlocked }: { me: Peer; peer: 
   function send(e: React.FormEvent) {
     e.preventDefault();
     const body = text.trim(); if (!body) return;
+    if (pending) return;
+    setSaliendo(body); setText("");
     start(async () => {
       const r = await sendMessage(peer.id, body);
-      if (r.ok) { add([r.message]); setText(""); } else flash(r.error);
+      setSaliendo(null);
+      if (r.ok) add([r.message]); else { setText((x) => x || body); flash(r.error); }
     });
   }
 
@@ -77,6 +81,7 @@ export function Chat({ me, peer, initial, initiallyBlocked }: { me: Peer; peer: 
           );
         })}
         {lastMine?.read_at && msgs.at(-1)?.id === lastMine.id && <div className="seen">{t.dm.seen}</div>}
+        {saliendo && <div className="bubble-row mine saliendo"><div className="bubble">{saliendo}<span className="bubble-time">{t.dm.sending}</span></div></div>}
         <div ref={end} />
       </div>
       <form className="chat-form" onSubmit={send}>
@@ -84,7 +89,6 @@ export function Chat({ me, peer, initial, initiallyBlocked }: { me: Peer; peer: 
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder={t.dm.placeholder(peer.name || peer.handle)} aria-label={t.dm.sendMessage} />
         <button className="btn primary sm" disabled={pending || !text.trim()}>{pending ? t.dm.sending : t.dm.send}</button>
       </form>
-      {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
 }

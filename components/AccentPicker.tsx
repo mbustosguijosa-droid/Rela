@@ -20,6 +20,20 @@ function applyTheme(th: Theme) {
   document.cookie = th === "auto" ? "theme=; path=/; max-age=0; samesite=lax" : `theme=${th}; path=/; max-age=31536000; samesite=lax`;
 }
 
+/** El tema nuevo se extiende desde el botón que tocas, como tinta en el papel. Sin soporte o con movimiento reducido, cambia sin más.
+ *  (Idea de «Animated Theme Toggler» de 21st.dev.) */
+function entinta(th: Theme, desde: HTMLElement) {
+  const h = document.documentElement, antes = h.classList.contains("noche");
+  const dark = th === "noche" || (th === "auto" && matchMedia(DARK).matches);
+  if (dark === antes || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { applyTheme(th); return; }
+  const r = desde.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const radio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  h.classList.add("vt-tinta");
+  const vt = document.startViewTransition(() => applyTheme(th));
+  vt.ready.then(() => h.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radio}px at ${x}px ${y}px)`] }, { duration: 560, easing: "cubic-bezier(.5,0,.15,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+  vt.finished.finally(() => h.classList.remove("vt-tinta"));
+}
+
 /** Botón con el color actual: abre una paleta para cambiar el color secundario de toda la web. */
 export function AccentPicker({ initial }: { initial: string }) {
   const { t } = useT();
@@ -52,7 +66,7 @@ export function AccentPicker({ initial }: { initial: string }) {
           <b>{t.theme.mode}</b>
           <div className="theme-seg" role="radiogroup" aria-label={t.theme.mode}>
             {(["auto", "paper", "noche"] as const).map((th) => (
-              <button key={th} type="button" role="radio" aria-checked={theme === th} className={`theme-opt ${th} ${theme === th ? "on" : ""}`} onClick={() => { setTheme(th); applyTheme(th); }}>
+              <button key={th} type="button" role="radio" aria-checked={theme === th} className={`theme-opt ${th} ${theme === th ? "on" : ""}`} onClick={(e) => { setTheme(th); entinta(th, e.currentTarget); }}>
                 <span aria-hidden="true" />{th === "auto" ? t.theme.auto : th === "paper" ? t.theme.paper : t.theme.night}
               </button>
             ))}

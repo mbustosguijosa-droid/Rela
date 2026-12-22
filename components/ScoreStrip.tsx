@@ -15,8 +15,7 @@ export function ScoreStrip({ value, onChange, label, hint, clearLabel }: {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef(false);
   const fromX = (clientX: number) => {
-    const r = ref.current!.getBoundingClientRect();
-    const raw = ((clientX - r.left) / r.width) * 10; // 0..10
+    const raw = ((clientX - ref.current!.parentElement!.getBoundingClientRect().left) / ref.current!.offsetWidth) * 10; // 0..10
     return Math.min(10, Math.max(1, Math.ceil(raw * 2) / 2));
   };
   // Respuesta inmediata: un toque de vibración (en el móvil) cada vez que cambias de punto entero
@@ -25,14 +24,23 @@ export function ScoreStrip({ value, onChange, label, hint, clearLabel }: {
     if (v == null || value == null || Math.floor(v) !== Math.floor(value)) { try { navigator.vibrate?.(6); } catch {} }
     onChange(v);
   };
+  // Más allá del 1 o del 10 la barra cede como una goma y, al soltar, vuelve
+  const goma = (clientX: number) => {
+    const el = ref.current!, w = el.offsetWidth, l = el.parentElement!.getBoundingClientRect().left;
+    const fuera = clientX < l ? clientX - l : clientX > l + w ? clientX - l - w : 0;
+    if (!fuera || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.style.transform = ""; return; }
+    const d = Math.abs(fuera), cede = (d * 0.55 * 10) / (10 + 0.55 * d);
+    el.style.transition = "none"; el.style.transformOrigin = fuera > 0 ? "left" : "right"; el.style.transform = `scaleX(${1 + cede / w}) scaleY(${1 - cede / 160})`;
+  };
+  const suelta = () => { drag.current = false; const el = ref.current; if (el) { el.style.transition = ""; el.style.transform = ""; } };
   const tier = cls(value);
   return (
     <div className="strip-wrap">
       <div ref={ref} className={`strip ${value == null ? "empty" : `t-${tier}`}`} role="slider" tabIndex={0}
         aria-label={label} aria-valuemin={1} aria-valuemax={10} aria-valuenow={value ?? undefined} aria-valuetext={value == null ? hint : f1(value, lang)}
         onPointerDown={(e) => { drag.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); set(fromX(e.clientX)); }}
-        onPointerMove={(e) => { if (drag.current) set(fromX(e.clientX)); }}
-        onPointerUp={() => { drag.current = false; }} onPointerCancel={() => { drag.current = false; }}
+        onPointerMove={(e) => { if (drag.current) { set(fromX(e.clientX)); goma(e.clientX); } }}
+        onPointerUp={suelta} onPointerCancel={suelta}
         onKeyDown={(e) => {
           const v = value ?? 5.5;
           if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); set(Math.min(10, v + 0.5)); }

@@ -3,16 +3,16 @@
 import { useState, useTransition } from "react";
 import { report } from "@/app/actions";
 import { useT } from "./I18n";
+import { aviso } from "./Avisos";
 
 /** Denunciar con motivo: abre un pequeño menú, envía y avisa. Una denuncia por persona y contenido. */
 export function ReportButton({ type, id, label, done }: { type: "review" | "reply" | "profile" | "conversation"; id: string; label?: string; done?: string }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const send = (reason: string) => start(async () => {
     const r = await report(type, id, reason);
-    setOpen(false); setMsg(r.ok ? done ?? t.reviews.reported : r.error); setTimeout(() => setMsg(null), 3500);
+    setOpen(false); aviso(r.ok ? done ?? t.reviews.reported : r.error);
   });
   return (
     <span className="report">
@@ -24,7 +24,6 @@ export function ReportButton({ type, id, label, done }: { type: "review" | "repl
           <button type="button" className="muted" onClick={() => setOpen(false)}>{t.grow.cancel}</button>
         </span>
       )}
-      {msg && <span className="toast" role="status">{msg}</span>}
     </span>
   );
 }

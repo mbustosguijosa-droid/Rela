@@ -6,10 +6,13 @@ import "./styles/juegos.css";
 import "./styles/cajas.css";
 import "./styles/nav.css";
 import "./styles/personalidad.css";
+import "./styles/oficio.css";
 import { Header, TabBar } from "@/components/Header";
 import { I18nProvider, LangSwitch } from "@/components/I18n";
 import { Analytics } from "@/components/Analytics";
 import { LocalImport } from "@/components/LocalImport";
+import { Avisos } from "@/components/Avisos";
+import { OyePortadas } from "@/components/PortadaViajera";
 import { getT } from "@/lib/i18n-server";
 import { headers } from "next/headers";
 import { BRAND } from "@/lib/brand";
@@ -54,6 +57,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <TabBar />
           <Analytics />
           <LocalImport />
+          <Avisos />
+          <OyePortadas />
           <footer className="wrap site-foot">
             <div className="foot-row">
               <span>{t.footer.beta}</span><a href="/privacidad">{t.footer.privacy}</a><a href="/terminos">{t.footer.terms}</a><a href="/cookies">{t.footer.cookies}</a><a href="/aviso-legal">{t.footer.legal}</a>

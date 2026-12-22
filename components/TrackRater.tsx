@@ -7,6 +7,8 @@ import { saveRating, setLoop, toggleTop4 } from "@/app/actions";
 import { cls, f1 as fmt1 } from "@/lib/format";
 import { trackOnce } from "./Analytics";
 import { useT } from "./I18n";
+import { Cambio, Hecho, Rueda } from "./Oficio";
+import { aviso } from "./Avisos";
 import { ShareRating } from "./ShareRating";
 import { AlbumCurve, ScoreStrip } from "./ScoreStrip";
 
@@ -38,7 +40,6 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const key = `rela:rating:${albumId}`;
   const [r, setR] = useState<RatingState>(initial ?? empty);
   const [status, setStatus] = useState<"" | "saving" | "saved" | "error">("");
-  const [msg, setMsg] = useState<string | null>(null);
   const [top4, setTop4] = useState(inTop4);
   const [sharing, setSharing] = useState(false);
   const [loop, setLoopState] = useState(inLoop);
@@ -77,7 +78,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
     const t = setTimeout(async () => {
       const res = await saveRating(albumId, r);
       setStatus(res.ok ? "saved" : "error");
-      if (!res.ok) setMsg(res.error);
+      if (!res.ok) aviso(res.error);
     }, 700);
     return () => clearTimeout(t);
   }, [r, albumId, key, loggedIn]);
@@ -103,7 +104,12 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   const score = r.overall ?? avg;
 
-  function flash(text: string) { setMsg(text); setTimeout(() => setMsg(null), 2800); }
+  const flash = aviso;
+  // Responden al tocar; si el servidor dice que no, vuelven atrás y se explica por qué
+  const conmuta = (on: boolean, set: (v: boolean) => void, hacer: () => Promise<{ ok: true } | { ok: false; error: string }>, dicho: string) => {
+    set(!on);
+    start(async () => { const res = await hacer().catch(() => ({ ok: false as const, error: t.rater.saveError })); if (res.ok) flash(dicho); else { set(on); flash(res.error); } });
+  };
 
   return (
     <div className="album-body">
@@ -153,7 +159,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
       <aside className="col-side">
         <div className="my" ref={myRef} id="tu-nota" tabIndex={-1}>
           <span className="lbl">{t.rater.yourScore}</span>
-          <div className="my-score"><span className={`score s-${cls(score)}`}>{f1(score)}</span><span className="of">/10</span></div>
+          <div className="my-score"><span className={`score s-${cls(score)}`}><Rueda v={f1(score)} /></span><span className="of">/10</span></div>
           <p className="sub">{vals.length ? <>{t.rater.avgOf(vals.length, tracks.length)} <b>{f1(avg)}</b></> : t.rater.rateToAvg}
             {r.overall != null && vals.length > 0 && <> · <button className="linkbtn" onClick={() => update((x) => ({ ...x, overall: null }))}>{t.rater.useAvg}</button></>}</p>
           <AlbumCurve scores={r.tracks} count={tracks.length} fav={r.fav} label={t.rater.curve} />
@@ -163,10 +169,10 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             onChange={(e) => { const val = +e.target.value; update((x) => ({ ...x, listened: true, overall: val })); }} />
           <div className="actions">
             <button className={`btn ${r.listened ? "on" : ""}`} aria-pressed={r.listened} onClick={() => update((x) => ({ ...x, listened: !x.listened }))}>{t.rater.listened}</button>
-            <button className={`btn like ${r.liked ? "on" : ""}`} aria-pressed={r.liked} onClick={() => update((x) => ({ ...x, liked: !x.liked }))}>{r.liked ? `♥ ${t.rater.liked}` : `♡ ${t.rater.liked}`}</button>
+            <button className={`btn like ${r.liked ? "on" : ""}`} aria-pressed={r.liked} onClick={() => update((x) => ({ ...x, liked: !x.liked }))}><Cambio on={r.liked} si="♥" no="♡" /> {t.rater.liked}</button>
             {loggedIn && <>
-              <button className={`btn ${top4 ? "on" : ""}`} onClick={() => start(async () => { const res = await toggleTop4(albumId); if (res.ok) { setTop4(!top4); flash(top4 ? t.rater.removedTop4 : t.rater.addedTop4); } else flash(res.error); })}>{top4 ? t.rater.inTop4 : t.rater.addTop4}</button>
-              <button className={`btn ${loop ? "on" : ""}`} onClick={() => start(async () => { const res = await setLoop(loop ? null : albumId); if (res.ok) { setLoopState(!loop); flash(loop ? t.rater.removedLoop : t.rater.addedLoop); } else flash(res.error); })}>{loop ? t.rater.inLoop : t.rater.setLoop}</button>
+              <button className={`btn ${top4 ? "on" : ""}`} aria-pressed={top4} onClick={() => conmuta(top4, setTop4, () => toggleTop4(albumId), top4 ? t.rater.removedTop4 : t.rater.addedTop4)}>{top4 ? t.rater.inTop4 : t.rater.addTop4}</button>
+              <button className={`btn ${loop ? "on" : ""}`} aria-pressed={loop} onClick={() => conmuta(loop, setLoopState, () => setLoop(loop ? null : albumId), loop ? t.rater.removedLoop : t.rater.addedLoop)}>{loop ? t.rater.inLoop : t.rater.setLoop}</button>
             </>}
             <button className="btn primary wide" onClick={() => { if (score == null) { flash(t.share.noScore); return; } setSharing(true); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>{t.share.button}</button>
@@ -177,18 +183,17 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             <a href={links.genius} target="_blank" rel="noopener">{t.rater.lyricsGenius}</a>
           </div>
           {loggedIn
-            ? <p className="notice" aria-live="polite">{status === "saving" ? t.rater.saving : status === "saved" ? t.rater.saved : status === "error" ? t.rater.saveError : t.rater.autosave}</p>
+            ? <p className="notice" aria-live="polite">{status === "saving" ? t.rater.saving : status === "saved" ? <><Hecho /> {t.rater.saved}</> : status === "error" ? t.rater.saveError : t.rater.autosave}</p>
             : <p className="notice"><Link href={`/entrar?next=/album/${albumId}`} className="linkbtn">{t.rater.enter}</Link> {t.rater.enterToSave}</p>}
         </div>
       </aside>
       {/* Móvil: mientras puntúas, la nota y el botón de compartir siempre a mano (el panel queda más abajo) */}
       {many && rated > 0 && !panelSeen && !sharing && (
         <div className="rate-dock" role="region" aria-label={t.rater.yourScore}>
-          <a href="#tu-nota" className="rd-sum"><span className={`score s-${cls(score)}`}>{f1(score)}</span><small>{t.rater.progress(rated, tracks.length)}</small></a>
+          <a href="#tu-nota" className="rd-sum"><span className={`score s-${cls(score)}`}><Rueda v={f1(score)} /></span><small>{t.rater.progress(rated, tracks.length)}</small></a>
           <button type="button" className="btn primary" onClick={() => { if (score == null) { flash(t.share.noScore); return; } setSharing(true); }}>{t.share.button}</button>
         </div>
       )}
-      {msg && <div className="toast" role="status">{msg}</div>}
       {sharing && <ShareRating album={{ id: albumId, ...album, tracks: tracks.map((x) => x.title) }} r={r} viewer={viewer} onClose={() => setSharing(false)} />}
     </div>
   );

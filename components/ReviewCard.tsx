@@ -8,6 +8,8 @@ import { Avatar } from "./Avatar";
 import { cls, f1 as fmt1, nf } from "@/lib/format";
 import { timeAgoT, translateUrl } from "@/lib/i18n";
 import { useT } from "./I18n";
+import { Rueda } from "./Oficio";
+import { aviso } from "./Avisos";
 import type { ReviewView } from "@/lib/reviews";
 
 const REACTS: [keyof Pick<ReviewView, "likes" | "fuego" | "acuerdo" | "discrepo">, string, string][] = [
@@ -22,13 +24,12 @@ export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView
   const [replies, setReplies] = useState(rv.replies);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const isMine = viewer?.id === rv.user_id;
   const split = counts.acuerdo + counts.discrepo;
   const debate = split >= 8 && counts.acuerdo / split < 0.66;
 
-  function flash(t: string) { setMsg(t); setTimeout(() => setMsg(null), 2800); }
+  const flash = aviso;
 
   function react(field: keyof typeof counts, kind: string) {
     if (!viewer) { flash(t.reviews.enterToReact); return; }
@@ -75,7 +76,7 @@ export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView
         <div className="reacts">
           {REACTS.map(([field, kind, ic]) => { const label = t.reviews.reacts[kind]; return (
             <button key={kind} className={`react ${mine.includes(kind) ? "on" : ""}`} aria-pressed={mine.includes(kind)} title={label} aria-label={`${label}: ${counts[field]}`} onClick={() => react(field, kind)} disabled={pending && false}>
-              <span aria-hidden="true">{ic}</span>{nf(counts[field])}
+              <span aria-hidden="true">{ic}</span><Rueda v={nf(counts[field])} />
             </button>
           ); })}
           <button className="react" aria-expanded={open} onClick={() => setOpen(!open)}>💬 {t.reviews.replies(replies.length)}</button>
@@ -98,7 +99,6 @@ export function ReviewCard({ rv, viewer, showRelease = false }: { rv: ReviewView
           </div>
         )}
       </div>
-      {msg && <div className="toast" role="status">{msg}</div>}
     </article>
   );
 }

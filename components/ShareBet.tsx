@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { drawLogoTile } from "@/lib/brand";
 import { useT } from "./I18n";
+import { aviso } from "./Avisos";
 
 type B = { id: string; artist_name: string; picture_url: string | null; fans_start: number; fans_now: number; target: number; multiplier: number; deadline: string; status: "open" | "won" | "lost" };
 
@@ -12,12 +13,11 @@ const load = (src: string) => new Promise<HTMLImageElement | null>((res) => { co
 /** Boleto de la apuesta como story 9:16, más el enlace a la página pública de la apuesta. */
 export function ShareBet({ b, handle }: { b: B; handle: string }) {
   const { t, locale } = useT();
-  const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const link = typeof window !== "undefined" ? `${window.location.origin}/apuesta/${b.id}` : "";
   const nf = (n: number) => n.toLocaleString(locale);
   const text = b.status === "won" ? t.bets.shareWonText(b.artist_name, b.multiplier) : t.bets.shareText(b.artist_name, b.multiplier);
-  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3000); };
+  const flash = aviso;
 
   async function make() {
     setBusy(true);
@@ -73,7 +73,6 @@ export function ShareBet({ b, handle }: { b: B; handle: string }) {
     <div className="share-bet">
       <button type="button" className="btn primary" disabled={busy} onClick={make}>{b.status === "won" ? t.bets.shareWon : t.bets.share}</button>
       <button type="button" className="btn" onClick={async () => { try { await navigator.clipboard.writeText(`${text} ${link}`); flash(t.bets.copied); } catch { flash(link); } }}>{t.bets.copy}</button>
-      {msg && <span className="toast" role="status">{msg}</span>}
     </div>
   );
 }

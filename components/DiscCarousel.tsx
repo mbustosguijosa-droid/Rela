@@ -100,7 +100,7 @@ export function DiscCarousel({ items, labels }: { items: DiscItem[]; labels: Lab
     const d = drag.current;
     if (!d || !stage.current) return;
     const dx = e.clientX - d.x;
-    if (!dragMoved.current && Math.abs(dx) > 6) { dragMoved.current = true; stage.current.setPointerCapture(d.id); }
+    if (!dragMoved.current && Math.abs(dx) > 6) { dragMoved.current = true; stage.current.setPointerCapture(d.id); stage.current.dataset.lleva = ""; }
     if (!dragMoved.current) return;
     const w = stage.current.clientWidth * 0.32;
     const now = performance.now();
@@ -112,6 +112,7 @@ export function DiscCarousel({ items, labels }: { items: DiscItem[]; labels: Lab
   function onUp() {
     const d = drag.current;
     drag.current = null;
+    if (stage.current) delete stage.current.dataset.lleva;
     if (!d || !dragMoved.current) return;
     go(Math.round(pos.get() + Math.max(-1, Math.min(1, d.v * 90))));
     window.setTimeout(() => { dragMoved.current = false; }, 0);
