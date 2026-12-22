@@ -82,7 +82,7 @@ export const fr: DeepPartial<Dict> = {
   },
   album: {
     notFound: "Disque introuvable", metaDesc: (t, a) => `Note ${t} de ${a} morceau par morceau et découvre ce qu'en pensent les gens sur Rela.`,
-    avgOf: (n, one) => `Moyenne de ${n} ${one ? "note" : "notes"} sur Rela`, nobody: "Personne ne l'a encore noté : sois le premier",
+    avgOf: (n, one) => `Moyenne de ${n} ${one ? "note" : "notes"} sur Rela`, nobody: "Mets la première note",
     reviewsN: (n) => `${n} ${n === 1 ? "critique" : "critiques"}`, distribution: "Répartition des notes",
     featured: "Critique à la une", reviewsTitle: "Critiques et débat", reviewsIntro: "Réagis et réponds : les critiques avec le plus d'interactions remontent.",
     noReviews: "Pas encore de critique pour ce disque. La tienne peut être la première.", yourFriends: "Tes amis",

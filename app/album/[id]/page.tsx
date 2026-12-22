@@ -104,8 +104,10 @@ export default async function AlbumPage({ params, searchParams }: Props) {
               <FollowArtistButton small artist={{ id: a.artist.id, name: a.artist.name, picture: artist?.picture_medium ?? null, fans: artist?.nb_fan ?? null }} initial={followedArtists.some((f) => Number(f.artist_id) === a.artist.id)} loggedIn={!!user} /></p>
             <div className="community">
               <div>
-                <div className="avg"><span className={`num score s-${cls(avg)}`}>{f1(avg, lang)}</span><span className="of">/10</span></div>
-                <span className="muted" style={{ fontSize: 13 }}>{scores.length ? t.album.avgOf(scores.length.toLocaleString(locale), scores.length === 1) : t.album.nobody} · {t.common.songs(a.nb_tracks)}</span>
+                {scores.length
+                  ? <div className="avg"><span className={`num score s-${cls(avg)}`}>{f1(avg, lang)}</span><span className="of">/10</span></div>
+                  : <p className="avg-none">{t.album.nobody}</p>}
+                <span className="muted" style={{ fontSize: 13 }}>{scores.length > 0 && <>{t.album.avgOf(scores.length.toLocaleString(locale), scores.length === 1)} · </>}{t.common.songs(a.nb_tracks)}</span>
                 <div style={{ marginTop: 6 }}><a className="linkbtn" href="#resenas">💬 {t.album.reviewsN(reviews.length)}</a></div>
               </div>
               {scores.length > 0 && (

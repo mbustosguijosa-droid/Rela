@@ -273,7 +273,7 @@ const es = {
   },
   album: {
     notFound: "Disco no encontrado", metaDesc: (t: string, a: string) => `Puntúa ${t} de ${a} canción a canción y lee qué opina la gente en Rela.`,
-    avgOf: (n: string, one: boolean) => `Media de ${n} ${one ? "nota" : "notas"} en Rela`, nobody: "Nadie lo ha puntuado aún: sé la primera persona",
+    avgOf: (n: string, one: boolean) => `Media de ${n} ${one ? "nota" : "notas"} en Rela`, nobody: "Pon tú la primera nota",
     reviewsN: (n: number) => `${n} ${n === 1 ? "reseña" : "reseñas"}`, distribution: "Reparto de notas",
     featured: "Reseña destacada", reviewsTitle: "Reseñas y debate", reviewsIntro: "Reacciona y responde: las reseñas con más interacción suben arriba.",
     noReviews: "Todavía no hay reseñas de este disco. La tuya puede ser la primera.", yourFriends: "Tus amigos",
@@ -692,7 +692,7 @@ const en: Dict = {
   },
   album: {
     notFound: "Record not found", metaDesc: (t, a) => `Rate ${t} by ${a} track by track and see what people think on Rela.`,
-    avgOf: (n, one) => `Average of ${n} ${one ? "score" : "scores"} on Rela`, nobody: "Nobody has rated it yet: be the first",
+    avgOf: (n, one) => `Average of ${n} ${one ? "score" : "scores"} on Rela`, nobody: "Give it its first score",
     reviewsN: (n) => `${n} ${n === 1 ? "review" : "reviews"}`, distribution: "Score distribution",
     featured: "Featured review", reviewsTitle: "Reviews & debate", reviewsIntro: "React and reply: reviews with the most interaction rise to the top.",
     noReviews: "No reviews for this record yet. Yours could be the first.", yourFriends: "Your friends",

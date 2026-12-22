@@ -82,7 +82,7 @@ export const it: DeepPartial<Dict> = {
   },
   album: {
     notFound: "Disco non trovato", metaDesc: (t, a) => `Vota ${t} di ${a} brano per brano e scopri cosa ne pensa la gente su Rela.`,
-    avgOf: (n, one) => `Media di ${n} ${one ? "voto" : "voti"} su Rela`, nobody: "Nessuno l'ha ancora votato: sii il primo",
+    avgOf: (n, one) => `Media di ${n} ${one ? "voto" : "voti"} su Rela`, nobody: "Metti tu il primo voto",
     reviewsN: (n) => `${n} ${n === 1 ? "recensione" : "recensioni"}`, distribution: "Distribuzione dei voti",
     featured: "Recensione in evidenza", reviewsTitle: "Recensioni e dibattito", reviewsIntro: "Reagisci e rispondi: le recensioni con più interazioni salgono.",
     noReviews: "Ancora nessuna recensione di questo disco. La tua può essere la prima.", yourFriends: "I tuoi amici",
