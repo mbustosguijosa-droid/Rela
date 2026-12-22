@@ -99,6 +99,17 @@ main { min-height: 70vh; min-height: 70svh }
 .album-head { position: relative; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; padding-block: 44px 32px; align-items: end }
 @media (max-width: 760px) { .album-head { grid-template-columns: 1fr; gap: 20px; padding-block: 24px } .album-head > img { max-width: 220px } }
 .album-head .cover { box-shadow: var(--shadow) }
+/* Disco en el móvil: portada pequeña al lado del título, para que la primera barra de puntuar se vea sin bajar */
+@media (max-width: 760px) {
+  .disc-head { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding-block: 16px; align-items: start }
+  .disc-head .eyebrow { font-size: 11px; letter-spacing: .06em; gap: 4px 8px }
+  .album-head.disc-head h1 { font-size: 26px; line-height: 1.05 }
+  .disc-head .byline { font-size: 16px; margin-top: 6px }
+  .disc-head .community { margin-top: 12px; gap: 10px 20px }
+  .disc-head .bars { height: 30px }
+  .disc-head .avg .num { font-size: 34px }
+  .album-hero + .wrap .album-body { padding-top: 20px }
+}
 .artist-pic { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow) }
 .eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .album-head h1 { font-size: clamp(32px, 6vw, 62px); font-weight: 800; line-height: 1; overflow-wrap: anywhere }

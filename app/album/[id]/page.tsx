@@ -94,7 +94,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
       }} />
       <section className="album-hero">
         <div className="wash" style={{ backgroundImage: `url('${a.cover_medium}')` }} aria-hidden="true" />
-        <div className="wrap album-head">
+        <div className="wrap album-head disc-head">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="cover" src={a.cover_big} alt={t.common.coverOf(a.title)} />
           <div style={{ minWidth: 0 }}>
