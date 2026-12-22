@@ -15,7 +15,14 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      // Las imágenes del proxy nunca pueden ejecutar nada aunque llegara un archivo malicioso
+      { source: "/api/img", headers: [
+        ...securityHeaders.filter((h) => h.key !== "Content-Security-Policy"),
+        { key: "Content-Security-Policy", value: "default-src 'none'; sandbox" },
+      ] },
+      { source: "/((?!api/img$).*)", headers: securityHeaders },
+    ];
   },
   // Guarda en el móvil las páginas ya visitadas 30 s: volver atrás o repetir es instantáneo
   experimental: { staleTimes: { dynamic: 30, static: 300 } },
