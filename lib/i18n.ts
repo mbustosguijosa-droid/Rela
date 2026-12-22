@@ -246,6 +246,7 @@ const es = {
     friendsRatedTitle: "Ninguno de tus amigos lo ha puntuado", cultTitle: "Hoy no hay nada en este nivel",
   },
   home: {
+    mine: "Tus discos", mineSub: "Lo último que has puntuado",
     title1: "Puntúa tus discos.", title2: "Canción a canción.",
     title2s: ["Canción a canción.", "Con tus amigos.", "Sin algoritmos.", "Para tus stories."],
     intro: "Tu diario musical: puntúa cada canción, descubre qué opina la gente y comparte tus notas en stories.",
@@ -665,6 +666,7 @@ const en: Dict = {
     friendsRatedTitle: "None of your friends has rated it", cultTitle: "Nothing at this level today",
   },
   home: {
+    mine: "Your records", mineSub: "The last ones you rated",
     title1: "Rate your records.", title2: "Track by track.",
     title2s: ["Track by track.", "With your friends.", "No algorithms.", "Made for stories."],
     intro: "Your music diary: rate every track, see what people think and share your scores in stories.",

@@ -56,6 +56,7 @@ export const fr: DeepPartial<Dict> = {
     fansDeezer: (n) => `${n} fans sur Deezer`, yourVoteCounts: "Ici, ta note compte vraiment.", tracksN: (n) => `${n} ${n === 1 ? "morceau" : "morceaux"}`,
   },
   home: {
+    mine: "Tes disques", mineSub: "Les derniers que tu as notés",
     title1: "Note tes disques.", title2: "Morceau par morceau.",
     intro: "Ton journal musical : note chaque morceau, découvre ce qu'en pensent les autres et partage tes notes en story.",
     createProfile: "Créer mon profil gratuit", fresh: "Nouveautés", freshError: "Les nouveautés n'ont pas chargé. Réessaie dans un instant.",

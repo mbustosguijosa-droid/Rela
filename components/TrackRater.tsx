@@ -10,6 +10,8 @@ import { ShareRating } from "./ShareRating";
 import { AlbumCurve, ScoreStrip } from "./ScoreStrip";
 
 export type RatingState = { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean };
+/** Lo que se guarda en el navegador sin cuenta: las notas y lo justo para enseñar el disco en la portada. */
+export type SavedRating = RatingState & { at?: number; card?: { title: string; artist: string; cover: string; total: number } };
 const empty: RatingState = { tracks: {}, overall: null, fav: null, listened: false, liked: false };
 const pct = (v: number) => `${((v - 1) / 9) * 100}%`;
 
@@ -63,13 +65,13 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   // Sin sesión: se guarda en el navegador
   useEffect(() => {
     if (loggedIn) return;
-    try { const v = localStorage.getItem(key); if (v) setR({ ...empty, ...JSON.parse(v) }); } catch {}
+    try { const v = localStorage.getItem(key); if (v) { const { tracks, overall, fav, listened, liked } = { ...empty, ...JSON.parse(v) } as SavedRating; setR({ tracks, overall, fav, listened, liked }); } } catch {}
   }, [key, loggedIn]);
 
   // Con sesión: guardado automático en la cuenta (agrupa cambios seguidos)
   useEffect(() => {
     if (!dirty.current) return;
-    if (!loggedIn) { try { localStorage.setItem(key, JSON.stringify(r)); } catch {} return; }
+    if (!loggedIn) { try { const saved: SavedRating = { ...r, at: Date.now(), card: { title: album.title, artist: album.artist, cover: album.cover, total: tracks.length } }; localStorage.setItem(key, JSON.stringify(saved)); } catch {} return; }
     setStatus("saving");
     const t = setTimeout(async () => {
       const res = await saveRating(albumId, r);

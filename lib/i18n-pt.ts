@@ -56,6 +56,7 @@ export const pt: DeepPartial<Dict> = {
     fansDeezer: (n) => `${n} fãs no Deezer`, yourVoteCounts: "Aqui sua nota conta de verdade.", tracksN: (n) => `${n} ${n === 1 ? "faixa" : "faixas"}`,
   },
   home: {
+    mine: "Seus discos", mineSub: "Os últimos que você avaliou",
     title1: "Avalie seus discos.", title2: "Faixa por faixa.",
     intro: "Seu diário musical: avalie cada faixa, descubra o que as pessoas acham e compartilhe suas notas nos stories.",
     createProfile: "Criar meu perfil grátis", fresh: "Novidades", freshError: "As novidades não carregaram. Tente de novo em instantes.",

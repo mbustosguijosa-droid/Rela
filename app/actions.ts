@@ -81,6 +81,14 @@ export async function importLocalRatings(items: { id: number; r: RatingIn }[]): 
   return { ok: true, imported, skipped };
 }
 
+/** Título y portada de discos puntuados sin cuenta (para «Tus discos» de la portada). */
+export async function discCards(ids: number[]): Promise<Record<number, { title: string; artist: string; cover: string; total: number }>> {
+  const list = (Array.isArray(ids) ? ids : []).filter((x) => Number.isInteger(x) && x > 0).slice(0, 12);
+  const { getAlbum } = await import("@/lib/deezer");
+  const found = await Promise.all(list.map((id) => getAlbum(id).catch(() => null)));
+  return Object.fromEntries(found.flatMap((a) => a ? [[a.id, { title: a.title, artist: a.artist.name, cover: a.cover_big, total: a.tracks.data.length }]] : []));
+}
+
 /* ---------- Top 4 y "en bucle" ---------- */
 export async function toggleTop4(releaseId: number): Promise<Result> {
   const v = await viewerOrNull(); if (!v || !v.profile) return needLogin();
