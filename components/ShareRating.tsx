@@ -2,6 +2,7 @@
 
 import { drawLogoTile } from "@/lib/brand";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { track } from "./Analytics";
 import { useT } from "./I18n";
 import type { RatingState } from "./TrackRater";
 import { f1 as fmt1 } from "@/lib/format";
@@ -315,9 +316,11 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       if (alive.current) { setRec(null); paint(fmt, content); }
     }
   }
+  /** Se cuenta solo cuando sale de verdad: si cancelan el menú de compartir, no. */
+  const shared = (kind: "image" | "video" | "link") => track("share", { kind, album: album.id });
   async function shareVideo(file: File) {
-    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: `${text} ${link}` }); } catch { /* cancelado */ } return; }
-    save(file);
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: `${text} ${link}` }); shared("video"); } catch { /* cancelado */ } return; }
+    save(file); shared("video");
   }
   // Ventana accesible: el foco entra al abrir, no se escapa con Tab y vuelve al botón que la abrió al cerrar.
   const box = useRef<HTMLDivElement>(null);
@@ -345,7 +348,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
   async function nativeShare(): Promise<boolean> {
     const file = await toFile();
     if (file && navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: `${text} ${link}` }); } catch { /* cancelado */ }
+      try { await navigator.share({ files: [file], text: `${text} ${link}` }); shared("image"); } catch { /* cancelado */ }
       return true;
     }
     return false;
@@ -356,7 +359,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
   }
   async function download(app?: string) {
     const file = await toFile(); if (!file) return;
-    save(file);
+    save(file); shared("image");
     if (app) flash(t.share.downloaded(app));
   }
   async function shareTo(app: "instagram" | "tiktok" | "whatsapp" | "any") {
@@ -364,7 +367,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
     setBusy(true);
     try {
       if (await nativeShare()) return;
-      if (app === "whatsapp") { window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`, "_blank", "noopener"); return; }
+      if (app === "whatsapp") { window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`, "_blank", "noopener"); shared("link"); return; }
       await download(app === "instagram" ? "Instagram" : app === "tiktok" ? "TikTok" : undefined);
     } catch { flash(t.share.shareFailed); } finally { setBusy(false); }
   }
@@ -388,14 +391,14 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
             <button type="button" className="btn brand tt" disabled={busy || rec != null} onClick={() => shareTo("tiktok")}>{t.share.tiktok}</button>
             <button type="button" className="btn brand wa" disabled={busy || rec != null} onClick={() => shareTo("whatsapp")}>{t.share.whatsapp}</button>
             <button type="button" className="btn" disabled={rec != null} onClick={() => download()}>{t.share.download}</button>
-            <button type="button" className="btn wide" onClick={async () => { try { await navigator.clipboard.writeText(link); flash(t.share.copied); } catch { flash(link); } }}>{t.share.copy}</button>
+            <button type="button" className="btn wide" onClick={async () => { try { await navigator.clipboard.writeText(link); shared("link"); flash(t.share.copied); } catch { flash(link); } }}>{t.share.copy}</button>
           </div>
           {mime && album.tracks.length > 1 && <div>
             <div className="lbl">{t.share.video}</div>
             <div className="share-to" style={{ marginTop: 8 }}>
               {ready ? <>
                 <button ref={shareBtn} type="button" className="btn primary wide" onClick={() => shareVideo(ready)}>{t.share.shareVideo}</button>
-                <button type="button" className="btn wide" onClick={() => save(ready)}>{t.share.downloadVideo}</button>
+                <button type="button" className="btn wide" onClick={() => { save(ready); shared("video"); }}>{t.share.downloadVideo}</button>
               </> : <button type="button" className="btn wide" disabled={busy} aria-disabled={rec != null} onClick={record}>{rec != null ? t.share.making(rec) : t.share.makeVideo}</button>}
             </div>
             <p style={{ fontSize: 12, marginTop: 8 }}>{ready?.type === "video/webm" ? t.share.webm : t.share.videoHint(Math.round(videoLen(album.tracks.length)))}</p>

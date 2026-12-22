@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { signOut, updateProfile } from "@/app/actions";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { ACCENTS } from "@/lib/format";
+import { track } from "./Analytics";
 import { Avatar } from "./Avatar";
 import { useT } from "./I18n";
 import type { Profile } from "@/lib/auth";
@@ -58,6 +59,8 @@ export function ProfileForm({ profile, isNew }: { profile: Profile; isNew: boole
     start(async () => {
       const r = await updateProfile(d);
       if (!r.ok) { setError(r.error); return; }
+      // Registro completado: la cuenta nace con un usuario provisional (user_…) y solo se deja una vez
+      if (profile.handle.startsWith("user_")) track("signup_done");
       router.push(`/u/${r.handle}`); router.refresh();
     });
   }

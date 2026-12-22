@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { saveRating, setLoop, toggleTop4 } from "@/app/actions";
 import { cls, f1 as fmt1 } from "@/lib/format";
+import { trackOnce } from "./Analytics";
 import { useT } from "./I18n";
 import { ShareRating } from "./ShareRating";
 import { AlbumCurve, ScoreStrip } from "./ScoreStrip";
@@ -88,10 +89,17 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const wasComplete = useRef(rated >= tracks.length);
   useEffect(() => {
     const complete = rated >= tracks.length;
+    if (complete && !wasComplete.current && dirty.current) trackOnce("album_done", albumId);
     if (complete && !wasComplete.current && dirty.current && many) { setDone(true); try { navigator.vibrate?.([10, 40, 18]); } catch {} }
     if (!complete) setDone(false);
     wasComplete.current = complete;
-  }, [rated, tracks.length, many]);
+  }, [rated, tracks.length, many, albumId]);
+  // Primera nota de este disco (de una canción o la final): solo si la acaba de poner la persona
+  const hasScore = rated > 0 || r.overall != null, hadScore = useRef(hasScore);
+  useEffect(() => {
+    if (hasScore && !hadScore.current && dirty.current) trackOnce("first_score", albumId);
+    hadScore.current = hasScore;
+  }, [hasScore, albumId]);
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   const score = r.overall ?? avg;
 
