@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { metaDesc } from "@/lib/meta";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/LoginForm";
-import { LogoMark } from "@/components/Logo";
+import { NoteMark } from "@/components/Logo";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import type { Dict } from "@/lib/i18n";
@@ -28,7 +28,7 @@ export default async function Entrar({ searchParams }: Props) {
   return (
     <div className="wrap" style={{ maxWidth: 460 }}>
       <section className="hello" style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-        <LogoMark tile size={64} />
+        <NoteMark size={64} />
         <h1>{t.login.heading}</h1>
         <p>{t.login.intro}</p>
       </section>
