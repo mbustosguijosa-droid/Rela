@@ -1,5 +1,6 @@
 "use server";
 
+import { logTech } from "@/lib/log";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { screen } from "@/lib/moderation";
@@ -12,9 +13,12 @@ const E = async () => (await getT()).t.errors;
 
 type Result = { ok: true } | { ok: false; error: string };
 const needLogin = async () => ({ ok: false, error: (await E()).login }) as const;
-/** Texto de error para la persona: el límite anti-spam de la base de datos se traduce. */
-const errText = async (e: { message: string } | null | undefined, fallback = "") =>
-  e?.message?.includes("rate_limit") ? (await getT()).t.grow.tooFast : e?.message || fallback;
+/** Texto de error para la persona: el límite anti-spam se explica; lo demás es técnico y va al registro del servidor. */
+const errText = async (e: { code?: string; message: string } | null | undefined, fallback = "") => {
+  if (e?.message?.includes("rate_limit")) return (await getT()).t.grow.tooFast;
+  logTech("base de datos", e);
+  return fallback || (await E()).later;
+};
 
 async function viewerOrNull() {
   const v = await getViewer();
@@ -49,7 +53,7 @@ async function saveRatingFor(v: Viewer, releaseId: number, r: RatingIn): Promise
   if (error) return { ok: false, error: await errText(error) };
   await v.sb.from("track_ratings").delete().eq("user_id", v.user.id).eq("release_id", releaseId);
   const rows = entries.map(([i, s]) => ({ user_id: v.user.id, release_id: releaseId, track_index: i, score: s }));
-  if (rows.length) { const { error: e2 } = await v.sb.from("track_ratings").insert(rows); if (e2) return { ok: false, error: e2.message }; }
+  if (rows.length) { const { error: e2 } = await v.sb.from("track_ratings").insert(rows); if (e2) return { ok: false, error: await errText(e2) }; }
   return { ok: true };
 }
 
@@ -172,7 +176,7 @@ export async function markNotifsRead(): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   const { error } = await v.sb.from("notifications").update({ read: true }).eq("user_id", v.user.id).eq("read", false);
   if (!error) revalidatePath("/", "layout");
-  return error ? { ok: false, error: error.message } : { ok: true };
+  return error ? { ok: false, error: await errText(error) } : { ok: true };
 }
 
 /* ---------- Moderación (solo admins; la base de datos lo vuelve a comprobar) ---------- */
@@ -181,11 +185,11 @@ export async function moderate(targetType: "review" | "reply" | "profile" | "con
   const table = targetType === "review" ? "reviews" : targetType === "reply" ? "replies" : null;
   if (table && action !== "dismiss") {
     const { error } = await v.sb.from(table).update({ hidden: action === "hide" }).eq("id", targetId);
-    if (error) return { ok: false, error: error.message };
+    if (error) return { ok: false, error: await errText(error) };
   }
   const { error } = await v.sb.from("reports").update({ status: action === "hide" ? "hidden" : "dismissed" }).eq("target_type", targetType).eq("target_id", targetId);
   revalidatePath("/moderacion");
-  return error ? { ok: false, error: error.message } : { ok: true };
+  return error ? { ok: false, error: await errText(error) } : { ok: true };
 }
 
 /* ---------- Amigos ---------- */
@@ -206,7 +210,7 @@ export async function toggleArtistFollow(artist: { id: number; name: string; pic
   const { error } = on
     ? await v.sb.from("artist_follows").upsert({ user_id: v.user.id, artist_id: artist.id, artist_name: artist.name, picture_url: artist.picture, fans: artist.fans })
     : await v.sb.from("artist_follows").delete().eq("user_id", v.user.id).eq("artist_id", artist.id);
-  if (error) return { ok: false, error: error.code === "42P01" || error.message.includes("artist_follows") ? (await E()).sql003 : error.message };
+  if (error) return { ok: false, error: await errText(error) };
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -222,8 +226,7 @@ export async function sendMessage(toId: string, body: string): Promise<{ ok: tru
   const { data, error } = await v.sb.from("messages").insert({ sender_id: v.user.id, recipient_id: toId, body: text }).select("*").single();
   if (error || !data) {
     const m = error?.message ?? "";
-    const msg = error?.code === "42P01" || error?.code === "PGRST205" || /messages.*(does not exist|not find)/i.test(m) ? t.dm.sql004
-      : error?.code === "42501" || /row-level security/i.test(m) ? t.dm.cantSend : await errText(error, t.dm.cantSend);
+    const msg = error?.code === "42501" || /row-level security/i.test(m) ? t.dm.cantSend : await errText(error);
     return { ok: false, error: msg };
   }
   return { ok: true, message: data };
@@ -251,11 +254,11 @@ export async function connectLastfm(username: string): Promise<Result> {
   const u = username.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?last\.fm\/user\//i, "").replace(/\/.*$/, "");
   if (!/^[A-Za-z0-9_-]{2,15}$/.test(u)) return { ok: false, error: t.lfmBad };
   const { lastfmConfigured, lastfmUserExists } = await import("@/lib/music");
-  if (!lastfmConfigured()) return { ok: false, error: t.lfmNoKey };
+  if (!lastfmConfigured()) { logTech("Last.fm", "falta LASTFM_API_KEY en Vercel."); return { ok: false, error: t.lfmNoKey }; }
   const name = await lastfmUserExists(u);
   if (!name) return { ok: false, error: t.lfmNotFound(u) };
   const { error } = await v.sb.from("music_links").upsert({ user_id: v.user.id, lastfm_user: name, updated_at: new Date().toISOString() });
-  if (error) return { ok: false, error: error.code === "42P01" || error.code === "PGRST205" ? t.sql005 : error.message };
+  if (error) return { ok: false, error: await errText(error) };
   await v.sb.from("music_snapshots").delete().eq("user_id", v.user.id);
   revalidatePath("/", "layout");
   return { ok: true };
@@ -308,7 +311,7 @@ export async function waveAt(toId: string, kind: "oido" | "fuego" | "choca" | nu
   }
   if (!["oido", "fuego", "choca"].includes(kind)) return { ok: false, error: "bad" };
   const { error } = await v.sb.from("ear_waves").upsert({ from_id: v.user.id, to_id: toId, kind }, { onConflict: "from_id,to_id" });
-  if (error) return { ok: false, error: error.code === "42P01" || error.code === "PGRST205" ? "Falta ejecutar supabase/012_frecuencias.sql" : await errText(error) };
+  if (error) return { ok: false, error: await errText(error) };
   const { count } = await v.sb.from("ear_waves").select("from_id", { count: "exact", head: true }).eq("from_id", toId).eq("to_id", v.user.id);
   return { ok: true, mutual: !!count };
 }
@@ -318,7 +321,7 @@ export async function savePushSub(sub: { endpoint: string; p256dh: string; auth:
   const v = await viewerOrNull(); if (!v) return needLogin();
   if (!/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 1000 || !sub.p256dh || !sub.auth || sub.p256dh.length > 200 || sub.auth.length > 100) return { ok: false, error: "bad" };
   const { error } = await v.sb.from("push_subs").upsert({ endpoint: sub.endpoint, user_id: v.user.id, p256dh: sub.p256dh, auth: sub.auth });
-  return error ? { ok: false, error: error.message } : { ok: true };
+  return error ? { ok: false, error: await errText(error) } : { ok: true };
 }
 
 export async function removePushSub(endpoint: string): Promise<Result> {
@@ -330,7 +333,7 @@ export async function removePushSub(endpoint: string): Promise<Result> {
 export async function setEmailDigest(on: boolean): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   const { error } = await v.sb.from("profiles").update({ email_digest: on }).eq("id", v.user.id);
-  return error ? { ok: false, error: error.message } : { ok: true };
+  return error ? { ok: false, error: await errText(error) } : { ok: true };
 }
 
 export async function setShareListening(on: boolean): Promise<Result> {
@@ -358,7 +361,7 @@ export async function updateProfile(input: {
   if (input.avatar_url !== undefined) patch.avatar_url = input.avatar_url;
   if (input.banner_url !== undefined) patch.banner_url = input.banner_url;
   const { error } = await v.sb.from("profiles").update(patch).eq("id", v.user.id);
-  if (error) return { ok: false, error: error.code === "23505" ? (await E()).handleTaken : error.message };
+  if (error) return { ok: false, error: error.code === "23505" ? (await E()).handleTaken : await errText(error) };
   revalidatePath("/", "layout");
   return { ok: true, handle };
 }
@@ -380,7 +383,7 @@ export async function placeBet(artistId: number, multiplier: number, stake: numb
   const { getXp } = await import("@/lib/xp");
   const { activePlans } = await import("@/lib/billing");
   const admin = supabaseAdmin();
-  if (!admin) return { ok: false, error: process.env.NODE_ENV === "production" ? t.bets.offSoon : t.bets.off };
+  if (!admin) { logTech("apuestas", "falta SUPABASE_SERVICE_ROLE_KEY en Vercel."); return { ok: false, error: t.bets.offSoon }; }
   if (![2, 3, 5].includes(multiplier)) return { ok: false, error: t.bets.bad };
   const ar = await getArtist(artistId);
   const fans = ar?.nb_fan ?? 0;
@@ -432,7 +435,7 @@ export async function deleteConcert(id: string): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   const { error } = await v.sb.from("concerts").delete().eq("id", id).eq("user_id", v.user.id);
   revalidatePath("/pasaporte");
-  return error ? { ok: false, error: error.message } : { ok: true };
+  return error ? { ok: false, error: await errText(error) } : { ok: true };
 }
 
 /* ---------- AUX Battle (quiz de artistas) ---------- */
@@ -492,7 +495,7 @@ export async function joinClub(clubId: string, join: boolean): Promise<Result> {
     : v.sb.from("club_members").delete().eq("club_id", clubId).eq("user_id", v.user.id);
   const { error } = await q;
   revalidatePath("/clubes");
-  return error && error.code !== "23505" ? { ok: false, error: error.message } : { ok: true };
+  return error && error.code !== "23505" ? { ok: false, error: await errText(error) } : { ok: true };
 }
 
 export async function sendClubMessage(clubId: string, channel: string, body: string) {
@@ -514,5 +517,5 @@ export async function setClubAlbum(clubId: string, albumId: number): Promise<Res
   await ensureRelease(v.sb, albumId);
   const { error } = await v.sb.from("clubs").update({ album_id: albumId, album_set_at: new Date().toISOString() }).eq("id", clubId).eq("owner_id", v.user.id);
   revalidatePath("/clubes");
-  return error ? { ok: false, error: error.message } : { ok: true };
+  return error ? { ok: false, error: await errText(error) } : { ok: true };
 }

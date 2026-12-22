@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import { NextResponse, type NextRequest } from "next/server";
 import { getViewer } from "@/lib/auth";
 import { SPOTIFY_SCOPES, spotifyConfigured, spotifyRedirect } from "@/lib/music";
@@ -7,7 +8,7 @@ export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
   const { user } = await getViewer();
   if (!user) return NextResponse.redirect(`${origin}/entrar?next=/perfil/musica`);
-  if (!spotifyConfigured()) return NextResponse.redirect(`${origin}/perfil/musica?spotify=config`);
+  if (!spotifyConfigured()) { logTech("Spotify", "faltan SPOTIFY_CLIENT_ID y SPOTIFY_CLIENT_SECRET en Vercel."); return NextResponse.redirect(`${origin}/perfil/musica?spotify=config`); }
   const state = crypto.randomUUID();
   const url = new URL("https://accounts.spotify.com/authorize");
   url.search = new URLSearchParams({

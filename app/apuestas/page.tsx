@@ -29,7 +29,7 @@ export default async function Apuestas() {
         <GameArt k="bets" />
       </section>
       <HowSteps t={t} steps={t.how.bets} />
-      {board === null ? <GameEmpty k="bets" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} note={t.bets.setup} /> : (
+      {board === null ? <GameEmpty k="bets" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} /> : (
         <div className="oidos-cols">
           <div>
             {user && (

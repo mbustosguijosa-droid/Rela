@@ -50,7 +50,7 @@ export function ProfileForm({ profile, isNew }: { profile: Profile; isNew: boole
       if (e) throw e;
       set(kind === "avatar" ? "avatar_url" : "banner_url", sb.storage.from("media").getPublicUrl(path).data.publicUrl);
     } catch (e) {
-      setError(t.editProfile.uploadError((e as Error).message));
+      console.error("[rela] subir imagen:", e); setError(t.editProfile.uploadError);
     } finally { setUploading(""); }
   }
 

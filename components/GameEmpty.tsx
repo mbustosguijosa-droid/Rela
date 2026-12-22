@@ -17,8 +17,8 @@ const Plug = (
  * Estado vacío de los juegos (invitado, sin datos o sin configurar): dibujo animado, una frase y una acción clara.
  * Idea de «Empty State» de 21st.dev (ilustración + titular + una sola acción), rehecha como cartel de fanzine.
  */
-export function GameEmpty({ k, title, text, cta, alt, note, kicker, h1 = false, tone = "plain" }: {
-  k: GameKey; title: string; text: string; cta?: Cta; alt?: Cta; note?: string; kicker?: string; h1?: boolean; tone?: "plain" | "setup";
+export function GameEmpty({ k, title, text, cta, alt, kicker, h1 = false, tone = "plain" }: {
+  k: GameKey; title: string; text: string; cta?: Cta; alt?: Cta; kicker?: string; h1?: boolean; tone?: "plain" | "setup";
 }) {
   const H = h1 ? "h1" : "h2";
   return (
@@ -32,8 +32,6 @@ export function GameEmpty({ k, title, text, cta, alt, note, kicker, h1 = false, 
           {cta && <Link className="btn primary" href={cta.href}>{cta.label}</Link>}
           {alt && <Link className="btn" href={alt.href}>{alt.label}</Link>}
         </div>}
-        {/* La nota técnica (migración SQL o clave que falta) es para quien mantiene la web, no para el público. */}
-        {note && process.env.NODE_ENV !== "production" && <p className="gx-note"><code>{note}</code></p>}
       </div>
     </section>
   );

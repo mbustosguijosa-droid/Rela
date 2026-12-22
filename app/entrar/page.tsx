@@ -35,8 +35,7 @@ export default async function Entrar({ searchParams }: Props) {
       {error && (
         <div className="size-note" role="alert" style={{ marginTop: 16, borderColor: "var(--lo)" }}>
           <div><b style={{ color: "var(--lo)" }}>{t.login.failed}</b>
-            <span>{explain(t, msg) ?? t.login.retry}</span>
-            {msg && <span className="muted" style={{ display: "block", fontSize: 12, marginTop: 6 }}>{t.login.tech} {msg}</span>}</div>
+            <span>{explain(t, msg) ?? t.login.retry}</span></div>
         </div>
       )}
       <section className="section"><LoginForm next={safeNext} /></section>

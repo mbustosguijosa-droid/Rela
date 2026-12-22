@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import Link from "next/link";
 import { HowSteps } from "@/components/HowSteps";
 import type { Metadata } from "next";
@@ -14,7 +15,8 @@ type Club = { id: string; slug: string; name: string; description: string; album
 
 export default async function Clubes() {
   const [{ sb, user }, { t }] = await Promise.all([getViewer(), getT()]);
-  const { data, error } = sb ? await sb.from("clubs").select("id, slug, name, description, album_id, created_at").order("created_at", { ascending: false }).limit(60) : { data: null, error: true };
+  const { data, error } = sb ? await sb.from("clubs").select("id, slug, name, description, album_id, created_at").order("created_at", { ascending: false }).limit(60) : { data: null, error: true as const };
+  if (error) logTech("clubes", error === true ? "faltan las variables de Supabase en Vercel." : error);
   const clubs = (data ?? []) as Club[];
   const { data: mem } = sb && clubs.length ? await sb.from("club_members").select("club_id, user_id").in("club_id", clubs.map((c) => c.id)) : { data: [] };
   const count = new Map<string, number>(); (mem ?? []).forEach((m) => count.set(m.club_id, (count.get(m.club_id) ?? 0) + 1));
@@ -31,7 +33,7 @@ export default async function Clubes() {
     <div className="wrap">
       <section className="hello zine-head"><span className="kicker">{t.clubs.nav}</span><h1>{t.clubs.title}</h1><p>{t.clubs.sub}</p></section>
       <HowSteps t={t} steps={t.how.clubs} />
-      {error ? <p className="empty">{t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")}</p> : (
+      {error ? <section className="section"><EmptyState icon="club" title={t.errors.later} cta={{ href: "/buscar", label: t.empty.exploreCta }} /></section> : (
         <>
           {user && <details className="invite"><summary><i aria-hidden="true" /><b>{t.clubs.create}</b><em>+</em></summary><CreateClub /></details>}
           {mine.size > 0 && <section className="section"><div className="sec-head"><h2>{t.clubs.mine}</h2></div><div className="club-grid">{clubs.filter((c) => mine.has(c.id)).map(card)}</div></section>}

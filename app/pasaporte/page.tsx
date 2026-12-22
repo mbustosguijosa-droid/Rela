@@ -31,7 +31,7 @@ export default async function Pasaporte() {
         <GameArt k="passport" />
       </section>
       <HowSteps t={t} steps={t.how.passport} />
-      {list === null ? <GameEmpty k="passport" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} note={t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")} /> : (
+      {list === null ? <GameEmpty k="passport" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} /> : (
         <>
           <details className="invite" open={!list.length}><summary><i aria-hidden="true" /><b>{t.passport.add}</b><em>+</em></summary><PassportForm /></details>
           <section className="section">{list.length ? <Stamps list={list} t={t} locale={locale} own /> : <p className="empty">{t.passport.empty}</p>}</section>

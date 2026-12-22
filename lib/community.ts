@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { releasesByIds, type ReleaseRow } from "./releases";
@@ -91,7 +92,7 @@ export type Notif = {
 /** null si la tabla aún no existe (falta la migración 006). */
 export async function getNotifications(sb: SupabaseClient, userId: string, limit = 60): Promise<Notif[] | null> {
   const { data, error } = await sb.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(limit);
-  if (error) return null;
+  if (error) { logTech("avisos", error); return null; }
   if (!data.length) return [];
   const [{ data: actors }, rels] = await Promise.all([
     sb.from("profiles").select("id, handle, name, avatar_url, accent").in("id", [...new Set(data.map((n) => n.actor_id).filter(Boolean))]),

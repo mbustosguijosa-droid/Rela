@@ -117,7 +117,7 @@ export const pt: DeepPartial<Dict> = {
     follow: "+ Seguir artista", following: "Seguindo", followed: (n) => `Você segue ${n}. Vamos recomendar música do nicho no seu início.`, unfollowed: (n) => `Você deixou de seguir ${n}.`,
   },
   follow: { follow: "Seguir", following: "Seguindo" },
-  login: { legal: ["Li e aceito os", "Termos", "e a", "política de privacidade", "."] as [string, string, string, string, string], mustAccept: "Marca a caixa para aceitar os termos e a privacidade.",
+  login: { errProvider: "No momento não dá para entrar com o Google. Use seu e-mail.", errDenied: "Você cancelou o acesso ou o Google não permitiu.", legal: ["Li e aceito os", "Termos", "e a", "política de privacidade", "."] as [string, string, string, string, string], mustAccept: "Marca a caixa para aceitar os termos e a privacidade.",
     title: "Entrar", heading: "Entre no Rela Music", intro: "Salve suas notas, escreva resenhas, siga seus amigos e personalize seu perfil.",
     google: "Continuar com o Google", orEmail: "ou com seu e-mail", sent: (e) => `Enviamos um link para ${e}. Abra neste mesmo navegador para entrar. Confira também o spam.`,
     email: "E-mail", sending: "Enviando…", sendLink: "Receber link de acesso", noPasswords: "Sem senhas: você recebe um link e pronto. Se for sua primeira vez, criamos sua conta.",
@@ -132,7 +132,7 @@ export const pt: DeepPartial<Dict> = {
     emptyOwn: "Você ainda não avaliou nada.", searchRecord: "Busque um disco", emptyOwn2: "e comece.", emptyOther: "Ainda não avaliou nenhum disco.",
     howRates: "Como avalia", size: "Tamanho do que ouve",
   },
-  editProfile: {
+  editProfile: { uploadError: "Não foi possível enviar a imagem. Tente outra ou tente de novo mais tarde.",
     title: "Editar perfil", create: "Crie seu perfil", intro: "É assim que seus amigos vão te ver. Adicione sua foto, uma capa e sua cor.",
     welcome: "Boas-vindas ao Rela Music!", name: "Nome", handle: "Nome de usuário", bio: "Bio", city: "Cidade", color: "Cor do perfil",
     signOut: "Sair", saving: "Salvando…", save: "Salvar perfil", uploadPhoto: "Enviar foto", removePhoto: "Remover foto", changeBanner: "Trocar capa", remove: "Remover",
@@ -161,7 +161,7 @@ export const pt: DeepPartial<Dict> = {
     noScore: "Avalie o disco antes de compartilhar.",
   },
   intro: { l1: "Descubra música.", l2: "Avalie faixa por faixa.", l3: "Conheça gente com o mesmo ouvido.", skip: "Pular intro", hint: "Toque no celular para entrar", hintMouse: "Clique no celular para entrar", enter: "Entrar", you: "Você", explore: "Explorar", nobody: "Ninguém mais online agora", top4: "Seu top 4", noFriends: "Você não segue ninguém · Buscar amigos", profile: "Perfil", fader: "Aumente o volume", faderMore: "Mais um pouco…", faderGo: "Solte para entrar!", faderHint: "Deslize para cima · ou toque no celular", faderHintMouse: "Arraste para cima ou use a roda do mouse · ou clique no celular", volume: "Volume", soundOn: "Ativar o som", soundOff: "Silenciar", wallMine: "Suas últimas notas", wallTrend: "Em alta hoje", nowPlaying: "Tocando", from: { top4: "Do seu top 4", recent: "Você ouviu há pouco", trend: "Em alta" } },
-  music: {
+  music: { lfmNoKey: "Ainda não dá para conectar o Last.fm no Rela.", status: { config: "Ainda não dá para conectar o Spotify no Rela.", notallowed: "O Spotify ainda não deixa sua conta entrar. Conecte sua música com o Last.fm, que funciona para todo mundo." },
     title: "Sua música", settings: "Conectar música", connectSpotify: "Conectar Spotify", disconnect: "Desconectar",
     nowPlaying: "Tocando agora", lastPlayed: "Última que tocou", recent: "Suas últimas escutas", recentSub: "Toque em uma e avalie na hora",
     rate: "Avaliar", rated: "Avaliado", topTracks: "Suas faixas do mês", topArtists: "Seus artistas do mês", playlists: "Suas playlists",
@@ -171,5 +171,6 @@ export const pt: DeepPartial<Dict> = {
   theme: { mode: "Estilo", paper: "Papel", night: "Noite", pick: "Escolha sua cor", custom: "Outra cor…", reset: "Voltar ao coral", names: { coral: "Coral", purple: "Roxo", pink: "Rosa", red: "Vermelho", orange: "Laranja", amber: "Âmbar", lime: "Lima", green: "Verde", teal: "Turquesa", sky: "Celeste", blue: "Azul" } },
   notFound: { title: "Não encontramos esta página", text: "Talvez o disco não esteja mais no catálogo.", other: "Buscar outro" },
   time: { now: "agora", m: (n) => `há ${n} min`, h: (n) => `há ${n} h`, d: (n) => `há ${n} d`, mo: (n) => `há ${n} m`, y: (n) => `há ${n} a` },
-  errors: { login: "Entre para fazer isso.", noRecord: "Não encontramos este disco.", selfFollow: "Você não pode seguir a si mesmo.", handleTaken: "Esse nome de usuário já está em uso.", cantPublish: "Não foi possível publicar." },
+  play: { setupTitle: "Este jogo ainda não está ligado", setupText: "Estamos preparando. Enquanto isso, experimente outro jogo ou desafie alguém para uma AUX Battle.", otherGames: "Ver todos os jogos" },
+  errors: { later: "Isto não está disponível agora. Tente de novo daqui a pouco.", login: "Entre para fazer isso.", noRecord: "Não encontramos este disco.", selfFollow: "Você não pode seguir a si mesmo.", handleTaken: "Esse nome de usuário já está em uso.", cantPublish: "Não foi possível publicar." },
 };

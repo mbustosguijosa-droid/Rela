@@ -177,8 +177,6 @@
 .gx-acts .btn.primary { box-shadow: 3px 3px 0 #1b1814 }
 .gx-acts .btn:not(.primary) { background: color-mix(in srgb, white 55%, transparent); color: #1b1814 }
 .gx-acts .btn:active { translate: 2px 2px; box-shadow: 1px 1px 0 #1b1814 }
-.gx-note { margin: 14px 0 0 !important; font-size: 12.5px !important; opacity: .7 !important }
-.gx-note code { font: 400 12px var(--f-mono); padding: 2px 6px; border-radius: 4px; background: color-mix(in srgb, var(--gink, var(--fg)) 10%, transparent); overflow-wrap: anywhere }
 .g-aux.gx .gx-acts .btn:not(.primary) { color: #f1e8d6; background: rgba(255,255,255,.08); border-color: rgba(241,232,214,.5) }
 .g-aux.gx { background: radial-gradient(80% 120% at 15% 0%, color-mix(in srgb, var(--brand) 55%, transparent), transparent 60%), linear-gradient(150deg, #1b1814 45%, #2a1d4d) }
 /* Sin configurar: papel neutro con la clavija desenchufada */
