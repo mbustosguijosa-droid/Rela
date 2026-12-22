@@ -10,6 +10,15 @@ import { SITE } from "@/lib/site";
 type Album = { id: number; title: string; artist: string; year: string; cover: string; tracks: string[] };
 type Viewer = { handle: string; name: string; avatar_url: string | null; accent: string } | null;
 type Fmt = "story" | "post";
+type Content = "all" | "summary" | "curve";
+
+/** Vídeo de la tarjeta: 1 s de entrada, las notas una a una y 3 s con el resultado. */
+const VIDEO_IN = 1, VIDEO_HOLD = 3, GROW = 0.35;
+const stepOf = (n: number) => Math.min(0.8, 7 / n);
+const videoLen = (n: number) => VIDEO_IN + stepOf(n) * n + GROW + VIDEO_HOLD;
+/** MP4 primero (es lo que aceptan Instagram y TikTok); WebM solo si el navegador no sabe hacer otra cosa. */
+const videoMime = () => typeof MediaRecorder === "undefined" || !("captureStream" in HTMLCanvasElement.prototype) ? null
+  : ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1.42E028", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) ?? null;
 
 const proxied = (u: string) => (u.startsWith("/") || u.startsWith("data:") ? u : `/api/img?u=${encodeURIComponent(u)}`);
 const cache = new Map<string, Promise<HTMLImageElement | null>>();
@@ -42,7 +51,7 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
   const cv = useRef<HTMLCanvasElement>(null);
   const drawSeq = useRef(0);
   const [fmt, setFmt] = useState<Fmt>("story");
-  const [content, setContent] = useState<"all" | "summary" | "curve">(album.tracks.length > 1 ? "all" : "summary");
+  const [content, setContent] = useState<Content>(album.tracks.length > 1 ? "all" : "summary");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const vals = Object.values(r.tracks);
@@ -51,7 +60,12 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
   const link = typeof window !== "undefined" ? `${window.location.origin}/album/${album.id}${viewer ? `?de=${viewer.handle}` : ""}` : "";
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3500); };
 
-  const draw = useCallback(async () => {
+  /** Dibuja la tarjeta. Con `at` (segundos) dibuja ese instante del vídeo; sin él, la tarjeta terminada. */
+  const paint = useCallback(async (fmt: Fmt, content: Content, at?: number) => {
+    const n = album.tracks.length;
+    const shown = (i: number) => at == null ? 1 : Math.max(0, Math.min(1, (at - VIDEO_IN - i * stepOf(n)) / GROW));
+    const grow = (i: number) => 1 - (1 - shown(i)) ** 3;
+    const done = at == null || shown(n - 1) === 1;
     const target = cv.current; if (!target) return;
     // Se dibuja fuera de pantalla y solo se copia si sigue siendo el último dibujo: al cambiar de opción
     // rápido, dos dibujos a medias (esperan fuentes e imágenes) se mezclaban en el mismo canvas
@@ -118,9 +132,9 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
     const bigW = (txt: string) => c.measureText(txt).width + txt.length * 0.05 * parseFloat(c.font.split(" ")[1]);
     const rated = Object.entries(r.tracks).map(([i, v]) => [+i, v] as [number, number]);
     const favR: [number, number] | null = r.fav != null && r.tracks[r.fav] != null ? [r.fav, r.tracks[r.fav]] : null;
-    const best = favR ?? (rated.length > 1 ? rated.reduce((m, x) => (x[1] > m[1] ? x : m)) : null);
-    const worst = rated.length > 1 ? rated.reduce((m, x) => (x[1] < m[1] ? x : m)) : null;
-    const top = [...rated].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const best = !done ? null : favR ?? (rated.length > 1 ? rated.reduce((m, x) => (x[1] > m[1] ? x : m)) : null);
+    const worst = done && rated.length > 1 ? rated.reduce((m, x) => (x[1] < m[1] ? x : m)) : null;
+    const top = !done ? [] : [...rated].sort((a, b) => b[1] - a[1]).slice(0, 3);
     const full = content === "all" && album.tracks.length > 1;
     const curve = content === "curve" && album.tracks.length > 1;
 
@@ -132,11 +146,11 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       [10, 8, 6, 4, 2].forEach((g) => { const y = base - (g / 10) * h; c.beginPath(); c.setLineDash([6, 10]); c.moveTo(x0, y); c.lineTo(x0 + w, y); c.stroke(); c.setLineDash([]); c.fillText(String(g), x0 - 14, y + 8); });
       c.textAlign = "left";
       album.tracks.forEach((_, i) => {
-        const v = r.tracks[i] ?? null, x = x0 + i * (bw + gap), bh = v == null ? 8 : (v / 10) * h;
+        const v = shown(i) ? r.tracks[i] ?? null : null, x = x0 + i * (bw + gap), bh = v == null ? 8 : (v / 10) * h * grow(i);
         c.fillStyle = v == null ? "rgba(27,24,20,.15)" : scoreCol(v);
         roundRect(c, x, base - bh, bw, bh, Math.min(3, bh / 2)); c.fill();
         if (v != null) { c.strokeStyle = "#1b1814"; c.lineWidth = 2; c.strokeRect(x, base - bh, bw, bh); }
-        const isFav = (favR && favR[0] === i) || (!favR && best && best[0] === i);
+        const isFav = best?.[0] === i;
         if (v != null && bw > 34) { c.fillStyle = ink; c.font = `700 ${Math.min(30, bw * 0.42)}px ${mono}`; c.textAlign = "center"; c.fillText(f1(v), x + bw / 2, base - bh - 14); }
         if (isFav) { c.fillStyle = scoreCol(10); c.font = `700 ${Math.min(40, bw * 0.6)}px ${body}`; c.textAlign = "center"; c.fillText("★", x + bw / 2, base - bh - (bw > 34 ? 52 : 14)); }
         c.fillStyle = mute; c.font = `500 ${Math.min(24, bw * 0.45)}px ${mono}`; c.textAlign = "center"; c.fillText(String(i + 1), x + bw / 2, base + 34); c.textAlign = "left";
@@ -147,11 +161,11 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       const n = album.tracks.length, rows = Math.ceil(n / cols), gap = 24, cw = (w - (cols - 1) * gap) / cols;
       const rh = Math.min(86, h / rows), fs = Math.max(18, Math.min(32, rh * 0.44));
       album.tracks.forEach((tr, i) => {
-        const col = Math.floor(i / rows), x = x0 + col * (cw + gap), y = y0 + (i % rows) * rh, v = r.tracks[i] ?? null;
+        const col = Math.floor(i / rows), x = x0 + col * (cw + gap), y = y0 + (i % rows) * rh, v = shown(i) ? r.tracks[i] ?? null : null;
         const isBest = !!best && best[0] === i && (!!favR || best[1] !== worst?.[1]);
         const isWorst = !!worst && worst[0] === i && worst[0] !== best?.[0] && best?.[1] !== worst[1];
         c.fillStyle = "#fbf7ee"; c.fillRect(x, y + 3, cw, rh - 6); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(x, y + 3, cw, rh - 6);
-        if (v != null) { c.fillStyle = scoreCol(v); c.fillRect(x + 2, y + rh - 3 - Math.max(5, rh * 0.09) - 1, Math.max(8, ((cw - 4) * v) / 10), Math.max(5, rh * 0.09)); }
+        if (v != null) { c.fillStyle = scoreCol(v); c.fillRect(x + 2, y + rh - 3 - Math.max(5, rh * 0.09) - 1, Math.max(8, ((cw - 4) * v * grow(i)) / 10), Math.max(5, rh * 0.09)); }
         const base = y + rh / 2 + fs * 0.36;
         c.fillStyle = mute; c.font = `500 ${fs * 0.72}px ${mono}`; c.fillText(String(i + 1).padStart(2, "0"), x + 14, base);
         const short = cw < 600;
@@ -173,8 +187,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
-        c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; bigNum(f1(score), 412, 492);
-        const sw = bigW(f1(score)); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
+        c.fillStyle = totalCol; c.font = `800 120px ${disp}`; bigNum(total, 412, 492);
+        const sw = bigW(total); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         c.fillStyle = mute; c.font = `700 26px ${body}`; c.fillText(t.share.curveTitle, 80, 640);
         c.font = `500 26px ${body}`; c.fillText(t.share.curveHint, 80, 680);
         curveChart(124, 790, W - 204, 640);
@@ -188,8 +202,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         coverAt(80, 190, 310, 13);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
-        c.fillStyle = scoreCol(score); c.font = `800 120px ${disp}`; bigNum(f1(score), 412, 492);
-        const sw = bigW(f1(score)); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
+        c.fillStyle = totalCol; c.font = `800 120px ${disp}`; bigNum(total, 412, 492);
+        const sw = bigW(total); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
         trackList(80, 560, W - 160, 1740 - 560, 1);
         await sign(80, 1790, 72, 32, 172, 1838, callLeft(t.share.cta, W - 80, 26));
         call(t.share.cta, W - 80, 1838, 26);
@@ -197,8 +211,8 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         coverAt(140, 230, 800, 20);
         c.fillStyle = ink; c.font = `800 76px ${disp}`; const y = wrap(c, album.title, 90, 1150, 900, 80, 2);
         c.fillStyle = mute; c.font = `500 40px ${body}`; c.fillText(fit(c, `${album.artist} · ${album.year}`, 900), 90, y + 10);
-        c.fillStyle = scoreCol(score); c.font = `800 200px ${disp}`; bigNum(f1(score), 80, 1520);
-        const sw = bigW(f1(score)); c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText("/10", 80 + sw + 10, 1520);
+        c.fillStyle = totalCol; c.font = `800 200px ${disp}`; bigNum(total, 80, 1520);
+        const sw = bigW(total); c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText("/10", 80 + sw + 10, 1520);
         if (top.length && album.tracks.length > 1) {
           c.fillStyle = mute; c.font = `700 24px ${body}`; c.fillText(t.share.topTracks, 90, 1610);
           top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 34px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 740), 90, 1665 + k * 54); c.fillStyle = scoreCol(v); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 90, 1665 + k * 54); c.textAlign = "left"; });
@@ -210,7 +224,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
-      c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(f1(score), W - 60, 190); c.textAlign = "left";
+      c.fillStyle = totalCol; c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(total, W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
       c.fillStyle = mute; c.font = `700 22px ${body}`; c.fillText(t.share.curveTitle, 60, 340);
       curveChart(100, 456, W - 160, 424);
@@ -220,7 +234,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       coverAt(60, 60, 210, 10);
       c.fillStyle = ink; c.font = `800 48px ${disp}`; const y = wrap(c, album.title, 300, 112, 470, 52, 2);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
-      c.fillStyle = scoreCol(score); c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(f1(score), W - 60, 190); c.textAlign = "left";
+      c.fillStyle = totalCol; c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(total, W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
       trackList(60, 300, W - 120, 960 - 300, album.tracks.length > 10 ? 2 : 1);
       await sign(60, 985, 60, 28, 136, 1025, callLeft(t.share.cta, W - 60, 22));
@@ -230,7 +244,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       logo(660, 130, 34);
       c.fillStyle = ink; c.font = `800 54px ${disp}`; const y = wrap(c, album.title, 660, 250, 360, 58, 3);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 360), 660, y + 6);
-      c.fillStyle = scoreCol(score); c.font = `800 132px ${disp}`; bigNum(f1(score), 650, 580);
+      c.fillStyle = totalCol; c.font = `800 132px ${disp}`; bigNum(total, 650, 580);
       if (top.length && album.tracks.length > 1) {
         c.fillStyle = mute; c.font = `700 22px ${body}`; c.fillText(t.share.topTracks, 80, 700);
         top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 36px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 800), 80, 762 + k * 64); c.fillStyle = scoreCol(v); c.font = `600 34px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 80, 762 + k * 64); c.textAlign = "left"; });
@@ -240,10 +254,71 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
     }
     if (fmt === "story") c.restore();
     if (token !== drawSeq.current) return;
-    target.width = W; target.height = H; target.getContext("2d")!.drawImage(canvas, 0, 0);
-  }, [album, r, viewer, fmt, content, score, handle, t, lang]);
+    if (target.width !== W || target.height !== H) { target.width = W; target.height = H; }
+    target.getContext("2d")!.drawImage(canvas, 0, 0);
+  }, [album, r, viewer, score, handle, t, lang]);
 
-  useEffect(() => { draw(); }, [draw]);
+  // Mientras se graba no se redibuja la tarjeta terminada: se colaría en el vídeo con la nota ya puesta
+  const recording = useRef(false);
+  useEffect(() => { if (!recording.current) paint(fmt, content); }, [paint, fmt, content]);
+
+  // Vídeo: se graba el propio canvas mientras se dibuja, en tiempo real y dentro del navegador.
+  // Compartir va en un segundo toque, porque el permiso del primero caduca mientras se graba.
+  const [mime] = useState(videoMime);
+  const [rec, setRec] = useState<number | null>(null);
+  const [video, setVideo] = useState<{ file: File; of: string } | null>(null);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const moving: Content = content === "curve" ? "curve" : "all";
+  // El vídeo solo vale para lo que se ve ahora: si cambian una nota, la opción o el idioma, hay que hacer otro
+  const videoKey = JSON.stringify([moving, album.id, r.tracks, r.overall, r.fav, handle, lang]);
+  const ready = video?.of === videoKey ? video.file : null;
+  const shareBtn = useRef<HTMLButtonElement>(null);
+  // Al terminar, el botón «Crear vídeo» desaparece: el foco del teclado pasa a «Compartir vídeo»
+  useEffect(() => { if (video && (document.activeElement === document.body || !document.activeElement)) shareBtn.current?.focus({ preventScroll: true }); }, [video]);
+  async function record() {
+    const canvas = cv.current; if (!canvas || !mime || recording.current) return;
+    if (score == null) { flash(t.share.noScore); return; }
+    recording.current = true; setRec(0);
+    // En segundo plano el navegador frena o congela el dibujo y el vídeo saldría cortado: mejor avisar.
+    // Se escucha el cambio porque un móvil puede congelar la página entera y volver sin que el bucle lo note.
+    let hidden = document.hidden; const onHide = () => { if (document.hidden) hidden = true; };
+    document.addEventListener("visibilitychange", onHide);
+    let recorder: MediaRecorder | null = null, stream: MediaStream | null = null;
+    try {
+      await paint("story", moving, 0);
+      stream = canvas.captureStream(30);
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      const stopped = new Promise<void>((res, rej) => { recorder!.onstop = () => res(); recorder!.onerror = () => rej(new Error("recorder")); });
+      stopped.catch(() => null);
+      recorder.start(1000);
+      const len = videoLen(album.tracks.length), t0 = performance.now();
+      for (let at = 0; at < len; at = (performance.now() - t0) / 1000) {
+        if (!alive.current) return;
+        if (hidden) throw new Error("hidden");
+        await paint("story", moving, at);
+        setRec(Math.round((at / len) * 20) * 5);
+        await new Promise((res) => setTimeout(res, 15));
+      }
+      if (hidden) throw new Error("hidden");
+      recorder.stop(); await stopped;
+      const type = mime.split(";")[0];
+      if (!chunks.length) throw new Error("empty");
+      if (alive.current) { setVideo({ file: new File(chunks, `rela-${album.id}.${type === "video/mp4" ? "mp4" : "webm"}`, { type }), of: videoKey }); flash(t.share.videoReady); }
+    } catch { if (alive.current) flash(t.share.videoFailed); }
+    finally {
+      document.removeEventListener("visibilitychange", onHide); recording.current = false;
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      stream?.getTracks().forEach((x) => x.stop());
+      if (alive.current) { setRec(null); paint(fmt, content); }
+    }
+  }
+  async function shareVideo(file: File) {
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: `${text} ${link}` }); } catch { /* cancelado */ } return; }
+    save(file);
+  }
   // Ventana accesible: el foco entra al abrir, no se escapa con Tab y vuelve al botón que la abrió al cerrar.
   const box = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -275,10 +350,13 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
     }
     return false;
   }
-  async function download(app?: string) {
-    const file = await toFile(); if (!file) return;
+  function save(file: File) {
     const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  async function download(app?: string) {
+    const file = await toFile(); if (!file) return;
+    save(file);
     if (app) flash(t.share.downloaded(app));
   }
   async function shareTo(app: "instagram" | "tiktok" | "whatsapp" | "any") {
@@ -292,7 +370,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
   }
 
   const missing = album.tracks.length > 1 && vals.length < album.tracks.length;
-  const chip = <T extends string>(cur: T, set: (v: T) => void, v: T, label: string) => <button type="button" className={`chip ${cur === v ? "on" : ""}`} aria-pressed={cur === v} onClick={() => set(v)}>{label}</button>;
+  const chip = <T extends string>(cur: T, set: (v: T) => void, v: T, label: string) => <button type="button" className={`chip ${cur === v ? "on" : ""}`} aria-pressed={cur === v} disabled={rec != null} onClick={() => set(v)}>{label}</button>;
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="share-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -305,13 +383,23 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
             {missing && content !== "summary" && <p style={{ fontSize: 12, marginTop: 8 }}>{t.share.missing}</p>}</div>}
           <div><div className="lbl">{t.share.format}</div><div className="seg">{chip(fmt, setFmt, "story", t.share.story)}{chip(fmt, setFmt, "post", t.share.post)}</div></div>
           <div className="share-to">
-            <button type="button" className="btn primary wide" disabled={busy} onClick={() => shareTo("any")}>{t.share.share}</button>
-            <button type="button" className="btn brand ig" disabled={busy} onClick={() => shareTo("instagram")}>{t.share.instagram}</button>
-            <button type="button" className="btn brand tt" disabled={busy} onClick={() => shareTo("tiktok")}>{t.share.tiktok}</button>
-            <button type="button" className="btn brand wa" disabled={busy} onClick={() => shareTo("whatsapp")}>{t.share.whatsapp}</button>
-            <button type="button" className="btn" onClick={() => download()}>{t.share.download}</button>
+            <button type="button" className="btn primary wide" disabled={busy || rec != null} onClick={() => shareTo("any")}>{t.share.share}</button>
+            <button type="button" className="btn brand ig" disabled={busy || rec != null} onClick={() => shareTo("instagram")}>{t.share.instagram}</button>
+            <button type="button" className="btn brand tt" disabled={busy || rec != null} onClick={() => shareTo("tiktok")}>{t.share.tiktok}</button>
+            <button type="button" className="btn brand wa" disabled={busy || rec != null} onClick={() => shareTo("whatsapp")}>{t.share.whatsapp}</button>
+            <button type="button" className="btn" disabled={rec != null} onClick={() => download()}>{t.share.download}</button>
             <button type="button" className="btn wide" onClick={async () => { try { await navigator.clipboard.writeText(link); flash(t.share.copied); } catch { flash(link); } }}>{t.share.copy}</button>
           </div>
+          {mime && album.tracks.length > 1 && <div>
+            <div className="lbl">{t.share.video}</div>
+            <div className="share-to" style={{ marginTop: 8 }}>
+              {ready ? <>
+                <button ref={shareBtn} type="button" className="btn primary wide" onClick={() => shareVideo(ready)}>{t.share.shareVideo}</button>
+                <button type="button" className="btn wide" onClick={() => save(ready)}>{t.share.downloadVideo}</button>
+              </> : <button type="button" className="btn wide" disabled={busy} aria-disabled={rec != null} onClick={record}>{rec != null ? t.share.making(rec) : t.share.makeVideo}</button>}
+            </div>
+            <p style={{ fontSize: 12, marginTop: 8 }}>{ready?.type === "video/webm" ? t.share.webm : t.share.videoHint(Math.round(videoLen(album.tracks.length)))}</p>
+          </div>}
           <p style={{ fontSize: 12 }}>{t.share.tipMobile}</p>
           <button type="button" className="btn" onClick={onClose}>{t.share.close}</button>
         </div>
