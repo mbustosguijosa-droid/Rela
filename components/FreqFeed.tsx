@@ -200,7 +200,7 @@ export function FreqFeed({ cards, loggedIn, mine }: { cards: FreqCard[]; loggedI
   return (
     <div className="freq">
       <div className="fq-bar">
-        <span className="fq-title"><b>{t.freq.title}</b><small>{t.freq.kicker}</small></span>
+        <span className="fq-title"><b role="heading" aria-level={1}>{t.freq.title}</b><small>{t.freq.kicker}</small></span>
         <button type="button" className={`fq-sound ${sound ? "on" : ""}`} aria-pressed={sound} onClick={() => setSoundOn(!sound)} title={sound ? t.freq.soundOn : t.freq.soundOff}>
           <span className="eq" aria-hidden="true"><i /><i /><i /></span>{t.freq.sound}
         </button>

@@ -36,7 +36,7 @@ async function runChecks(): Promise<Check[]> {
         const { error: e } = await sb!.from(t).select("*", { count: "exact", head: true });
         if (e) missing.push(t);
       }
-      checks.push({ name: "Tablas de Rela", ok: missing.length === 0, detail: missing.length ? `Faltan: ${missing.join(", ")}. Ejecuta en Supabase los archivos SQL que falten (de schema.sql a 012_frecuencias.sql, en orden).` : `Las ${tables.length + 1} tablas están creadas.` });
+      checks.push({ name: "Tablas de Rela", ok: missing.length === 0, detail: missing.length ? `Faltan: ${missing.join(", ")}. Ejecuta en Supabase los archivos SQL que falten (schema.sql y después los numerados de la carpeta supabase, en orden).` : `Las ${tables.length + 1} tablas están creadas.` });
     } catch (e) {
       checks.push({ name: "Conexión con la base de datos", ok: false, detail: `No se pudo conectar: ${(e as Error).message}` });
     }
