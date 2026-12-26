@@ -2,14 +2,20 @@
 
 import { PreviewButton } from "./Preview";
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { saveRating, setLoop, toggleTop4 } from "@/app/actions";
-import { cls, f1 } from "@/lib/format";
+import { cls, f1 as fmt1 } from "@/lib/format";
+import { trackOnce } from "./Analytics";
 import { useT } from "./I18n";
+import { Cambio, Hecho, Rueda } from "./Oficio";
+import { aviso } from "./Avisos";
+import { intenta, useAlMomento } from "./alMomento";
 import { ShareRating } from "./ShareRating";
 import { AlbumCurve, ScoreStrip } from "./ScoreStrip";
 
 export type RatingState = { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean };
+/** Lo que se guarda en el navegador sin cuenta: las notas y lo justo para enseñar el disco en la portada. */
+export type SavedRating = RatingState & { at?: number; card?: { title: string; artist: string; cover: string; total: number } };
 const empty: RatingState = { tracks: {}, overall: null, fav: null, listened: false, liked: false };
 const pct = (v: number) => `${((v - 1) / 9) * 100}%`;
 
@@ -30,18 +36,28 @@ type Props = {
 const norm = (s: string) => s.toLowerCase().replace(/\s*[\(\[].*?[\)\]]/g, "").replace(/\s+-\s+.*$/, "").replace(/[^\p{L}\p{N}]+/gu, "");
 
 export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, inLoop, album, viewer, children, focus }: Props) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const f1 = (x: number | null | undefined) => fmt1(x, lang);
   const key = `rela:rating:${albumId}`;
   const [r, setR] = useState<RatingState>(initial ?? empty);
   const [status, setStatus] = useState<"" | "saving" | "saved" | "error">("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [top4, setTop4] = useState(inTop4);
+  // Responden al tocar; si el servidor dice que no, vuelven a lo que hay guardado y se explica por qué
+  const [top4, setTop4] = useAlMomento(inTop4, () => toggleTop4(albumId), (v) => aviso(v ? t.rater.addedTop4 : t.rater.removedTop4));
   const [sharing, setSharing] = useState(false);
-  const [loop, setLoopState] = useState(inLoop);
+  const [loop, setLoopState] = useAlMomento(inLoop, (v) => setLoop(v ? albumId : null), (v) => aviso(v ? t.rater.addedLoop : t.rater.removedLoop));
   const [touched, setTouched] = useState(-1); // última canción tocada: su nota da un pequeño salto
   const [done, setDone] = useState(false); // acabas de puntuar el disco entero (el momento final)
-  const [, start] = useTransition();
   const dirty = useRef(false);
+  const myRef = useRef<HTMLDivElement>(null);
+  const [panelSeen, setPanelSeen] = useState(false); // el panel «Tu nota» está a la vista o ya lo has pasado: la barra fija sobra
+  useEffect(() => {
+    // Con un salto de scroll el panel puede pasar de «debajo» a «encima» sin cruzar la pantalla: se mide en cada scroll
+    let raf = 0;
+    const check = () => { raf = 0; const el = myRef.current; if (el) setPanelSeen(el.getBoundingClientRect().top < window.innerHeight * 0.85); };
+    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   const focusIdx = focus ? tracks.findIndex((x) => norm(x.title) === norm(focus) || (norm(focus).length > 3 && norm(x.title).startsWith(norm(focus)))) : -1;
   useEffect(() => {
     if (focusIdx < 0) return;
@@ -52,21 +68,34 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   // Sin sesión: se guarda en el navegador
   useEffect(() => {
     if (loggedIn) return;
-    try { const v = localStorage.getItem(key); if (v) setR({ ...empty, ...JSON.parse(v) }); } catch {}
+    try { const v = localStorage.getItem(key); if (v) { const { tracks, overall, fav, listened, liked } = { ...empty, ...JSON.parse(v) } as SavedRating; setR({ tracks, overall, fav, listened, liked }); } } catch {}
   }, [key, loggedIn]);
 
-  // Con sesión: guardado automático en la cuenta (agrupa cambios seguidos)
+  // Con sesión: guardado automático en la cuenta (agrupa cambios seguidos). Lo que no se ha podido guardar
+  // se queda pendiente y se vuelve a intentar con el siguiente cambio, al volver la conexión o al salir.
+  const pendiente = useRef<RatingState | null>(null);
+  const sinRed = t.rater.saveError;
+  const guarda = useCallback(async () => {
+    const x = pendiente.current; if (!x) return;
+    pendiente.current = null;
+    const res = await intenta(saveRating(albumId, x), sinRed);
+    if (!res.ok) { pendiente.current ??= x; aviso(res.error, { fallo: true }); }
+    setStatus(res.ok ? (pendiente.current ? "saving" : "saved") : "error");
+  }, [albumId, sinRed]);
   useEffect(() => {
     if (!dirty.current) return;
-    if (!loggedIn) { try { localStorage.setItem(key, JSON.stringify(r)); } catch {} return; }
+    if (!loggedIn) { try { const saved: SavedRating = { ...r, at: Date.now(), card: { title: album.title, artist: album.artist, cover: album.cover, total: tracks.length } }; localStorage.setItem(key, JSON.stringify(saved)); } catch {} return; }
     setStatus("saving");
-    const t = setTimeout(async () => {
-      const res = await saveRating(albumId, r);
-      setStatus(res.ok ? "saved" : "error");
-      if (!res.ok) setMsg(res.error);
-    }, 700);
-    return () => clearTimeout(t);
-  }, [r, albumId, key, loggedIn]);
+    pendiente.current = r;
+    const id = setTimeout(guarda, 700);
+    return () => clearTimeout(id);
+  }, [r, albumId, key, loggedIn, guarda]);
+  // Si puntúas y te vas enseguida, la última nota se guarda igual
+  useEffect(() => {
+    const ya = () => { if (document.hidden) void guarda(); };
+    document.addEventListener("visibilitychange", ya); addEventListener("online", guarda);
+    return () => { document.removeEventListener("visibilitychange", ya); removeEventListener("online", guarda); void guarda(); };
+  }, [guarda]);
 
   const update = (fn: (x: RatingState) => RatingState) => { dirty.current = true; setR(fn); };
   const vals = Object.values(r.tracks);
@@ -75,14 +104,21 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const wasComplete = useRef(rated >= tracks.length);
   useEffect(() => {
     const complete = rated >= tracks.length;
+    if (complete && !wasComplete.current && dirty.current) trackOnce("album_done", albumId);
     if (complete && !wasComplete.current && dirty.current && many) { setDone(true); try { navigator.vibrate?.([10, 40, 18]); } catch {} }
     if (!complete) setDone(false);
     wasComplete.current = complete;
-  }, [rated, tracks.length, many]);
+  }, [rated, tracks.length, many, albumId]);
+  // Primera nota de este disco (de una canción o la final): solo si la acaba de poner la persona
+  const hasScore = rated > 0 || r.overall != null, hadScore = useRef(hasScore);
+  useEffect(() => {
+    if (hasScore && !hadScore.current && dirty.current) trackOnce("first_score", albumId);
+    hadScore.current = hasScore;
+  }, [hasScore, albumId]);
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   const score = r.overall ?? avg;
 
-  function flash(text: string) { setMsg(text); setTimeout(() => setMsg(null), 2800); }
+  const flash = aviso;
 
   return (
     <div className="album-body">
@@ -120,7 +156,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
           </ol>
           {done && (
             <div className="rate-done" role="status">
-              <svg className="rd-stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="36" /><path d="M33 52 l11 11 l24 -26" /></svg>
+              <svg className="rd-stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="36" /><g className="rd-mark" transform="translate(26 24) scale(1.45)"><path d="M21.6 4.2c0 4.6 7.2 6.1 7.2 12.2 0 1.6-.5 3-1.3 4.1" /><path d="M21.6 23.4V4.2" /><circle cx="13.6" cy="23.4" r="7" className="rd-disc" /></g></svg>
               <div><b>{t.rater.doneTitle}</b><p>{t.rater.doneSub(f1(score))}</p></div>
               <button type="button" className="btn primary" onClick={() => setSharing(true)}>{t.rater.doneShare}</button>
               <span className="rd-notes" aria-hidden="true">{"♪♫♬♩♪♫".split("").map((n, z) => <i key={z} style={{ ["--z" as string]: z }}>{n}</i>)}</span>
@@ -130,9 +166,9 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
         {children}
       </div>
       <aside className="col-side">
-        <div className="my">
+        <div className="my" ref={myRef} id="tu-nota" tabIndex={-1}>
           <span className="lbl">{t.rater.yourScore}</span>
-          <div className="my-score"><span className={`score s-${cls(score)}`}>{f1(score)}</span><span className="of">/10</span></div>
+          <div className="my-score"><span className={`score s-${cls(score)}`}><Rueda v={f1(score)} /></span><span className="of">/10</span></div>
           <p className="sub">{vals.length ? <>{t.rater.avgOf(vals.length, tracks.length)} <b>{f1(avg)}</b></> : t.rater.rateToAvg}
             {r.overall != null && vals.length > 0 && <> · <button className="linkbtn" onClick={() => update((x) => ({ ...x, overall: null }))}>{t.rater.useAvg}</button></>}</p>
           <AlbumCurve scores={r.tracks} count={tracks.length} fav={r.fav} label={t.rater.curve} />
@@ -141,11 +177,11 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             style={{ ["--p" as string]: score == null ? "0%" : pct(score) }}
             onChange={(e) => { const val = +e.target.value; update((x) => ({ ...x, listened: true, overall: val })); }} />
           <div className="actions">
-            <button className={`btn ${r.listened ? "on" : ""}`} onClick={() => update((x) => ({ ...x, listened: !x.listened }))}>{r.listened ? `✓ ${t.rater.listened}` : t.rater.listened}</button>
-            <button className={`btn like ${r.liked ? "on" : ""}`} onClick={() => update((x) => ({ ...x, liked: !x.liked }))}>{r.liked ? `♥ ${t.rater.liked}` : `♡ ${t.rater.liked}`}</button>
+            <button className={`btn ${r.listened ? "on" : ""}`} aria-pressed={r.listened} onClick={() => update((x) => ({ ...x, listened: !x.listened }))}>{t.rater.listened}</button>
+            <button className={`btn like ${r.liked ? "on" : ""}`} aria-pressed={r.liked} onClick={() => update((x) => ({ ...x, liked: !x.liked }))}><Cambio on={r.liked} si="♥" no="♡" /> {t.rater.liked}</button>
             {loggedIn && <>
-              <button className={`btn ${top4 ? "on" : ""}`} onClick={() => start(async () => { const res = await toggleTop4(albumId); if (res.ok) { setTop4(!top4); flash(top4 ? t.rater.removedTop4 : t.rater.addedTop4); } else flash(res.error); })}>{top4 ? t.rater.inTop4 : t.rater.addTop4}</button>
-              <button className={`btn ${loop ? "on" : ""}`} onClick={() => start(async () => { const res = await setLoop(loop ? null : albumId); if (res.ok) { setLoopState(!loop); flash(loop ? t.rater.removedLoop : t.rater.addedLoop); } else flash(res.error); })}>{loop ? t.rater.inLoop : t.rater.setLoop}</button>
+              <button className={`btn ${top4 ? "on" : ""}`} aria-pressed={top4} onClick={() => setTop4(!top4)}>{top4 ? t.rater.inTop4 : t.rater.addTop4}</button>
+              <button className={`btn ${loop ? "on" : ""}`} aria-pressed={loop} onClick={() => setLoopState(!loop)}>{loop ? t.rater.inLoop : t.rater.setLoop}</button>
             </>}
             <button className="btn primary wide" onClick={() => { if (score == null) { flash(t.share.noScore); return; } setSharing(true); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>{t.share.button}</button>
@@ -156,11 +192,17 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             <a href={links.genius} target="_blank" rel="noopener">{t.rater.lyricsGenius}</a>
           </div>
           {loggedIn
-            ? <p className="notice" aria-live="polite">{status === "saving" ? t.rater.saving : status === "saved" ? t.rater.saved : status === "error" ? t.rater.saveError : t.rater.autosave}</p>
+            ? <p className="notice" aria-live="polite">{status === "saving" ? t.rater.saving : status === "saved" ? <><Hecho /> {t.rater.saved}</> : status === "error" ? t.rater.saveError : t.rater.autosave}</p>
             : <p className="notice"><Link href={`/entrar?next=/album/${albumId}`} className="linkbtn">{t.rater.enter}</Link> {t.rater.enterToSave}</p>}
         </div>
       </aside>
-      {msg && <div className="toast" role="status">{msg}</div>}
+      {/* Móvil: mientras puntúas, la nota y el botón de compartir siempre a mano (el panel queda más abajo) */}
+      {many && rated > 0 && !panelSeen && !sharing && (
+        <div className="rate-dock" role="region" aria-label={t.rater.yourScore}>
+          <a href="#tu-nota" className="rd-sum"><span className={`score s-${cls(score)}`}><Rueda v={f1(score)} /></span><small>{t.rater.progress(rated, tracks.length)}</small></a>
+          <button type="button" className="btn primary" onClick={() => { if (score == null) { flash(t.share.noScore); return; } setSharing(true); }}>{t.share.button}</button>
+        </div>
+      )}
       {sharing && <ShareRating album={{ id: albumId, ...album, tracks: tracks.map((x) => x.title) }} r={r} viewer={viewer} onClose={() => setSharing(false)} />}
     </div>
   );

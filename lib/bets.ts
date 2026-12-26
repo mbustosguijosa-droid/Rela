@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getArtist, pool } from "./deezer";
 import { supabaseAdmin } from "./supabase/admin";
@@ -72,7 +73,7 @@ export async function getBet(sb: SupabaseClient, id: string): Promise<BetView | 
 /** Lo que pasa en la comunidad: apuestas abiertas recientes, aciertos recientes y quién acierta más. */
 export async function getBetsBoard(sb: SupabaseClient) {
   const { data, error } = await sb.from("bets").select("*").order("created_at", { ascending: false }).limit(400);
-  if (error || !data) return null;
+  if (error || !data) { logTech("apuestas", error); return null; }
   const all = data as Bet[];
   const open = await withLive(all.filter((b) => b.status === "open").slice(0, 12));
   const wins = all.filter((b) => b.status === "won").sort((a, b) => (b.resolved_at ?? "").localeCompare(a.resolved_at ?? "")).slice(0, 8);

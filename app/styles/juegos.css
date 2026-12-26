@@ -177,8 +177,6 @@
 .gx-acts .btn.primary { box-shadow: 3px 3px 0 #1b1814 }
 .gx-acts .btn:not(.primary) { background: color-mix(in srgb, white 55%, transparent); color: #1b1814 }
 .gx-acts .btn:active { translate: 2px 2px; box-shadow: 1px 1px 0 #1b1814 }
-.gx-note { margin: 14px 0 0 !important; font-size: 12.5px !important; opacity: .7 !important }
-.gx-note code { font: 400 12px var(--f-mono); padding: 2px 6px; border-radius: 4px; background: color-mix(in srgb, var(--gink, var(--fg)) 10%, transparent); overflow-wrap: anywhere }
 .g-aux.gx .gx-acts .btn:not(.primary) { color: #f1e8d6; background: rgba(255,255,255,.08); border-color: rgba(241,232,214,.5) }
 .g-aux.gx { background: radial-gradient(80% 120% at 15% 0%, color-mix(in srgb, var(--brand) 55%, transparent), transparent 60%), linear-gradient(150deg, #1b1814 45%, #2a1d4d) }
 /* Sin configurar: papel neutro con la clavija desenchufada */
@@ -221,7 +219,9 @@
 .aux-streak.hot { color: #fff; background: linear-gradient(90deg, var(--accent), #ff2f6d); border-color: #1b1814; box-shadow: 2px 2px 0 #1b1814 }
 @keyframes aux-streak { 0% { scale: .4; rotate: -10deg } 60% { scale: 1.2 } }
 .aux-dots { gap: 5px } .aux-dots i { height: 6px; border-radius: 3px; transition: background-color .3s }
-.aux-dots i.ok { background: var(--hi) } .aux-dots i.ko { background: var(--lo) }
+.aux-dots i.ok { background: var(--hi) }
+/* El fallo no se distingue solo por el color: va rayado */
+.aux-dots i.ko { background: repeating-linear-gradient(-45deg, var(--lo) 0 2.5px, color-mix(in srgb, var(--lo) 25%, transparent) 2.5px 5px); box-shadow: inset 0 0 0 1px var(--lo) }
 .aux-dots i.on { background: var(--accent); animation: aux-dot 1.2s ease-in-out infinite }
 @keyframes aux-dot { 50% { opacity: .45 } }
 
@@ -347,10 +347,10 @@
 .ticket-who { display: flex; flex-direction: column; min-width: 0 }
 .ticket-who b { font-family: var(--f-display); font-size: 21px; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .ticket-bar { position: relative; height: 14px; border-radius: 99px }
-.ticket-bar i { width: var(--w); border-radius: 99px; background: repeating-linear-gradient(-45deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 78%, black) 6px 12px); background-size: 17px 17px; animation: tk-fill 1s var(--ease-out) both, tk-run 1.2s linear infinite }
+.ticket-bar i { width: var(--w); transform-origin: left; border-radius: 99px; background: repeating-linear-gradient(-45deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 78%, black) 6px 12px); background-size: 17px 17px; animation: tk-fill 1s var(--ease-out) both, tk-run 1.2s linear infinite }
 .ticket.won .ticket-bar i { background: var(--hi); animation: tk-fill 1s var(--ease-out) both } .ticket.lost .ticket-bar i { background: var(--lo); animation: tk-fill 1s var(--ease-out) both }
 .ticket-bar em { position: absolute; right: 6px; top: 50%; translate: 0 -50%; font: 700 9px var(--f-mono); font-style: normal; color: var(--fg) }
-@keyframes tk-fill { from { width: 0 } }
+@keyframes tk-fill { from { transform: scaleX(0) } }
 @keyframes tk-run { to { background-position: 17px 0 } }
 .ticket-foot b { font-size: 13px }
 /* Sello de goma con tinta irregular */

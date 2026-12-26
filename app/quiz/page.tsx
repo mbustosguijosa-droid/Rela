@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import Link from "next/link";
 import { GameArt } from "@/components/GameCards";
 import { ArtistSearch } from "@/components/ArtistSearch";
@@ -15,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> { const { t, lang } 
 /** Clasificación general del quiz: suma de la mejor partida en cada artista. */
 export default async function QuizBoard() {
   const [{ sb }, { t, locale }] = await Promise.all([getViewer(), getT()]);
-  const { data, error } = sb ? await sb.from("quiz_scores").select("user_id, artist_id, artist_name, score, correct, seconds").limit(5000) : { data: null, error: true };
+  const { data, error } = sb ? await sb.from("quiz_scores").select("user_id, artist_id, artist_name, score, correct, seconds").limit(5000) : { data: null, error: true as const };
+  if (error) logTech("AUX Battle", error === true ? "faltan las variables de Supabase en Vercel." : error);
   const per = new Map<string, { total: number; artists: number; correct: number; seconds: number }>();
   const hot = new Map<number, { name: string; plays: number }>();
   for (const r of data ?? []) {
@@ -34,7 +36,7 @@ export default async function QuizBoard() {
         <GameArt k="aux" />
       </section>
       <HowSteps t={t} steps={t.how.quiz} />
-      {error ? <GameEmpty k="aux" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} note={t.bets.setup.replace("009_apuestas_de_oido", "010_pasaporte_quiz_clubs")} /> : (
+      {error ? <GameEmpty k="aux" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} /> : (
         <div className="oidos-cols">
           <section className="section">
             {top.length ? <ol className="ears">{top.map(([id, s], i) => { const p = P.get(id); if (!p) return null; return (

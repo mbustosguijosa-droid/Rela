@@ -10,7 +10,7 @@ import { timeAgoT } from "@/lib/i18n";
 
 /** Fila del inicio: tus últimas escuchas de Spotify/Last.fm, listas para puntuar con un toque. */
 export async function ListenSection() {
-  const [{ sb, user }, { t }] = await Promise.all([getViewer(), getT()]);
+  const [{ sb, user }, { t, lang }] = await Promise.all([getViewer(), getT()]);
   if (!sb || !user) return null;
   const { link, snap } = await getMusic(sb, user.id, true);
   const connected = !!(link?.spotify_id || link?.lastfm_user);
@@ -47,7 +47,7 @@ export async function ListenSection() {
             return {
               key: i + p.track + (p.at ?? ""), href: playHref(p), cover: p.cover, alt: t.common.coverOf(p.album || p.track),
               title: p.track, sub: [p.artist, p.now ? t.music.nowPlaying : p.at ? timeAgoT(t, p.at) : ""].filter(Boolean).join(" · "),
-              badge: sc !== undefined ? <span className={`ca-score s-${cls(sc)}`}>{f1(sc)}</span> : undefined,
+              badge: sc !== undefined ? <span className={`ca-score s-${cls(sc)}`}>{f1(sc, lang)}</span> : undefined,
               tag: sc === undefined ? <span className="rate-chip"><Icon name="star" size={13} filled /> {t.music.rate}</span> : undefined,
             };
           })} />

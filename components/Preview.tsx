@@ -40,7 +40,7 @@ export function PreviewButton({ src, label, n }: { src: string | null | undefine
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="10" className="pv-track" />
         <circle cx="12" cy="12" r="10" className="pv-ring" style={{ strokeDashoffset: 63 - 63 * progress }} />
-        {on ? <path d="M9.5 8v8M14.5 8v8" className="pv-ic" /> : <path d="M10 8l6 4-6 4z" className="pv-ic fill" />}
+        <path d="M10 8l6 4-6 4z" className="pv-ic fill pv-play" /><path d="M9.5 8v8M14.5 8v8" className="pv-ic pv-pausa" />
       </svg>
     </button>
   );

@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "./I18n";
+import { aviso } from "./Avisos";
+import { useAlMomento } from "./alMomento";
+import { Cambio, Rueda, Sintoniza } from "./Oficio";
 import { Avatar } from "./Avatar";
 import { playPreview, stopPreview, usePlaying } from "./Preview";
 import { waveAt } from "@/app/actions";
@@ -14,21 +17,11 @@ const WAVES: { k: WaveKind; d: keyof typeof DOODLES }[] = [{ k: "oido", d: "ear"
 const SOUND_KEY = "rela:freq-sound";
 const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Número que sube hasta el valor cuando la página entra en pantalla. */
-function CountUp({ to, on }: { to: number; on: boolean }) {
-  const [v, setV] = useState(on ? to : 0);
-  const done = useRef(false);
-  useEffect(() => {
-    if (!on || done.current) return;
-    done.current = true;
-    if (reduce()) { setV(to); return; }
-    const t0 = performance.now(), dur = 900;
-    let raf = 0;
-    const step = (now: number) => { const k = Math.min(1, (now - t0) / dur); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [on, to]);
-  return <>{v}</>;
+/** Las cifras de la afinidad ruedan desde cero la primera vez que la página entra en pantalla. */
+function Afinidad({ to, on }: { to: number; on: boolean }) {
+  const [visto, setVisto] = useState(false);
+  useEffect(() => { if (on) setVisto(true); }, [on]);
+  return <Rueda v={visto ? String(to) : "0".repeat(String(to).length)} />;
 }
 
 /** Vinilo con la portada de su canción en bucle: al tocarlo suena 30 s y gira. */
@@ -38,13 +31,13 @@ function Record({ c, onPlay }: { c: FreqCard; onPlay: () => void }) {
   return (
     <div className={`fq-record ${on ? "spin" : ""}`}>
       <button type="button" className="fq-disc" disabled={!c.song} onClick={onPlay} aria-pressed={on}
-        aria-label={c.song ? `${on ? "Pausa" : t.rater.listen(c.song.title)}` : t.freq.noSong}>
+        aria-label={c.song ? t.rater.listen(c.song.title) : t.freq.noSong}>
         <span className="fq-grooves" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {c.song?.cover ? <img className="fq-label" src={c.song.cover} alt="" /> : <span className="fq-label blank" />}
         <span className="fq-face"><Avatar p={c} size={78} /></span>
         <svg className="fq-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" style={{ strokeDashoffset: 302 - 302 * progress }} /></svg>
-        <span className="fq-play" aria-hidden="true">{on ? "❚❚" : "▶"}</span>
+        <span className="fq-play" aria-hidden="true"><Cambio on={on} si="❚❚" no="▶" /></span>
       </button>
       <p className="fq-song">
         <small>{t.freq.loop}</small>
@@ -58,27 +51,24 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
   c: FreqCard; i: number; n: number; active: boolean; sound: boolean; onSoundLearn: () => void; loggedIn: boolean; onNext: () => void;
 }) {
   const { t } = useT();
-  const [wave, setWave] = useState<WaveKind | null>(c.waved);
+  const [wave, setWave] = useAlMomento<WaveKind | null, { ok: true; mutual: boolean }>(c.waved, (k) => waveAt(c.id, k), (k, r) => {
+    if (!k) return;
+    track("wave", { kind: k, mutual: r.mutual });
+    if (r.mutual) aviso(t.freq.mutual);
+  });
   const [burst, setBurst] = useState(0);
-  const [toast, setToast] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
 
   // Al llegar a la página con el sonido activado, suena su canción
   useEffect(() => {
     if (active && sound && c.song) playPreview(c.song.preview, 30);
   }, [active, sound, c.song]);
 
-  const react = useCallback(async (k: WaveKind) => {
+  const react = (k: WaveKind) => {
     if (!loggedIn) { window.location.href = "/entrar?next=/frecuencias"; return; }
     const next = wave === k ? null : k;
-    const prev = wave;
-    setWave(next); setErr(null);
     if (next) { setBurst((b) => b + 1); try { navigator.vibrate?.(12); } catch {} }
-    const r = await waveAt(c.id, next);
-    if (!r.ok) { setWave(prev); setErr(r.error); return; }
-    if (next) track("wave", { kind: next, mutual: r.mutual });
-    if (r.mutual && next) { setToast(t.freq.mutual); setTimeout(() => setToast(null), 3200); }
-  }, [wave, loggedIn, c.id, t]);
+    setWave(next);
+  };
 
   const label = c.kind === "opposite" ? t.freq.opposite : t.freq.fresh;
   return (
@@ -100,9 +90,9 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
 
           <div className="fq-who">
             {c.match != null ? (
-              <p className="fq-match"><b><CountUp to={c.match} on={active} />%</b><span>{t.freq.match}</span></p>
+              <p className="fq-match"><b><Afinidad to={c.match} on={active} />%</b><span>{t.freq.match}</span></p>
             ) : <p className="fq-match q"><b>?%</b><span>{t.freq.freshSub}</span></p>}
-            <h2 className="fq-name"><Link href={`/u/${c.handle}`}>{c.name}</Link></h2>
+            <h2 className="fq-name"><Link href={`/u/${c.handle}`}><Sintoniza texto={c.name} on={active} /></Link></h2>
             <p className="fq-handle">@{c.handle}{c.city ? ` · ${c.city}` : ""}{c.common ? ` · ${t.freq.common(c.common)}` : ""}</p>
             {c.kind === "opposite" && <p className="fq-note">{t.freq.oppositeSub}</p>}
             {c.bio && <p className="fq-bio">“{c.bio}”</p>}
@@ -128,7 +118,7 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
                 <small>{t.freq.clash}</small>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.clash.cover ?? ""} alt="" loading="lazy" />
-                <span><b>{c.clash.title}</b><span className="fq-vs"><em>{t.freq.you} {c.clash.mine.toFixed(1)}</em><i>vs</i><em>{c.clash.theirs.toFixed(1)}</em></span></span>
+                <span><b>{c.clash.title}</b><span className="fq-vs"><em>{t.freq.you} {c.clash.mine.toFixed(1).replace(".", t.dec)}</em><i>vs</i><em>{c.clash.theirs.toFixed(1).replace(".", t.dec)}</em></span></span>
               </Link>
             )}
           </div>
@@ -153,8 +143,6 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
           </div>
           <Link className="btn fq-profile" href={`/u/${c.handle}`}>{t.freq.profile}</Link>
         </div>
-        {err && <p className="form-error" role="alert">{err}</p>}
-        {toast && <p className="fq-toast" role="status">{toast}</p>}
         <button type="button" className="fq-next" onClick={onNext} aria-label={t.freq.next}><span aria-hidden="true">↓</span></button>
       </div>
     </section>
@@ -193,13 +181,14 @@ export function FreqFeed({ cards, loggedIn, mine }: { cards: FreqCard[]; loggedI
   // Al llegar al final, que pare la música
   useEffect(() => { if (active === cards.length) stopPreview(); }, [active, cards.length]);
 
-  const go = (i: number) => box.current?.querySelector<HTMLElement>(`[data-i="${i}"]`)?.scrollIntoView({ behavior: reduce() ? "auto" : "smooth" });
+  // Con el teclado se repite mucho: salta sin animación
+  const go = (i: number, ya = false) => box.current?.querySelector<HTMLElement>(`[data-i="${i}"]`)?.scrollIntoView({ behavior: ya || reduce() ? "instant" : "smooth" });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("input, textarea")) return;
-      if (e.key === "j") { e.preventDefault(); go(Math.min(cards.length, active + 1)); }
-      if (e.key === "k") { e.preventDefault(); go(Math.max(0, active - 1)); }
+      if (e.key === "j") { e.preventDefault(); go(Math.min(cards.length, active + 1), true); }
+      if (e.key === "k") { e.preventDefault(); go(Math.max(0, active - 1), true); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

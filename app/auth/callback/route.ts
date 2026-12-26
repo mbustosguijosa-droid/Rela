@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -8,7 +9,7 @@ export async function GET(request: NextRequest) {
   const nextParam = searchParams.get("next") ?? "/";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
   const sb = await supabaseServer();
-  const fail = (msg: string) => NextResponse.redirect(`${origin}/entrar?error=1&msg=${encodeURIComponent(msg)}`);
+  const fail = (msg: string) => { logTech("entrar", msg); return NextResponse.redirect(`${origin}/entrar?error=1&msg=${encodeURIComponent(msg)}`); };
   if (!sb) return fail("Faltan las variables de Supabase en Vercel.");
   if (!code) return fail(searchParams.get("error_description") || "No ha llegado el código de inicio de sesión.");
   const { data, error } = await sb.auth.exchangeCodeForSession(code);

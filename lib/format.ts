@@ -1,5 +1,6 @@
 export const cls = (s: number | null | undefined) => (s == null ? "none" : s >= 8 ? "hi" : s >= 6 ? "mid" : "lo");
-export const f1 = (s: number | null | undefined) => (s == null ? "–" : (Math.round(Number(s) * 10) / 10).toFixed(1));
+/** Nota con un decimal. Coma decimal en español, francés, italiano, portugués y alemán; punto en inglés. */
+export const f1 = (s: number | null | undefined, lang?: string) => { if (s == null) return "–"; const x = (Math.round(Number(s) * 10) / 10).toFixed(1); return lang === "en" ? x : x.replace(".", ","); };
 export const nf = (n: number) => n.toLocaleString("es-ES");
 export function timeAgo(iso: string) {
   const h = (Date.now() - new Date(iso).getTime()) / 3.6e6;

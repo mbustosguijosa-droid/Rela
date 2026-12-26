@@ -59,8 +59,8 @@ export default async function Amigos({ searchParams }: Props) {
     <div className="wrap">
       <section className="hello"><h1>{t.friends.title}</h1><p>{t.friends.intro}</p></section>
       <div className="teasers">
-        {user && <Link href="/gemelos" className="teaser"><i aria-hidden="true" /><span><b>{t.twins.title}</b><small>{t.twins.teaserSub}</small></span><em>→</em></Link>}
-        <Link href="/clubes" className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.teaser}</b><small>{t.clubs.teaserSub}</small></span><em>→</em></Link>
+        {user && <Link href="/gemelos" className="teaser"><i aria-hidden="true" /><span><b>{t.twins.title}</b><small>{t.twins.teaserSub}</small></span></Link>}
+        <Link href="/clubes" className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.teaser}</b><small>{t.clubs.teaserSub}</small></span></Link>
       </div>
       <section className="section">
         <form action="/amigos" className="field" style={{ maxWidth: 440 }}>

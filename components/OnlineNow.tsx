@@ -17,7 +17,7 @@ export function OnlineNow({ me }: { me: Me }) {
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { if (box.current?.contains(document.activeElement)) box.current.querySelector("button")?.focus(); setOpen(false); } };
     document.addEventListener("pointerdown", close); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
   }, [open]);
@@ -32,7 +32,7 @@ export function OnlineNow({ me }: { me: Me }) {
       <button type="button" className="online-now" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
         <i />
         <b>{t.home.online(online.length)}</b>
-        {others.length > 0 && <span className="online-faces">{others.slice(0, 5).map((p) => <Avatar key={p.key} p={{ name: p.name, avatar_url: p.avatar_url ?? null, accent: p.accent ?? "#7a6a5c" }} size={22} />)}</span>}
+        {others.length > 0 && <span className="online-faces" style={{ ["--n" as string]: Math.min(5, others.length) }}>{others.slice(0, 5).map((p) => <Avatar key={p.key} p={{ name: p.name, avatar_url: p.avatar_url ?? null, accent: p.accent ?? "#7a6a5c" }} size={22} />)}</span>}
       </button>
       {open && (
         <div className="online-pop" role="dialog" aria-label={t.home.onlineNow}>

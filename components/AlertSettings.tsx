@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useT } from "./I18n";
+import { useAlMomento } from "./alMomento";
 import { removePushSub, savePushSub, setEmailDigest } from "@/app/actions";
 
 const b64 = (s: string) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const raw = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(raw, (c) => c.charCodeAt(0)); };
@@ -11,7 +12,7 @@ const key = (k: ArrayBuffer | null) => (k ? btoa(String.fromCharCode(...new Uint
 export function AlertSettings({ vapid, email }: { vapid: string | null; email: boolean | null }) {
   const { t } = useT();
   const [push, setPush] = useState<"off" | "on" | "blocked" | "unsupported" | "loading">("loading");
-  const [mail, setMail] = useState(email ?? false);
+  const [mail, setMail] = useAlMomento(email ?? false, setEmailDigest);
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -55,7 +56,7 @@ export function AlertSettings({ vapid, email }: { vapid: string | null; email: b
       {email != null && (
         <label className="alert-row">
           <span><b>{t.alerts.email}</b><small className="muted">{t.alerts.emailHelp}</small></span>
-          <input type="checkbox" checked={mail} onChange={(e) => { const n = e.target.checked; setMail(n); start(async () => { const r = await setEmailDigest(n); if (!r.ok) setMail(!n); }); }} />
+          <input type="checkbox" checked={mail} onChange={(e) => setMail(e.target.checked)} />
         </label>
       )}
       {err && <p className="form-error" role="alert">{err}</p>}

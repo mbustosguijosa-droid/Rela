@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getArtist, pool } from "./deezer";
 import { catalogWriter } from "./releases";
@@ -65,7 +66,7 @@ export type Riser = { artist_id: number; artist_name: string; release_id: number
 export async function getEarRanking(sb: SupabaseClient, canRefresh: boolean) {
   const { data, error } = await sb.from("ratings").select("user_id, fans_at, release_id, releases(id, cover_url, artist_id, artist_name, artist_fans, cached_at)")
     .not("fans_at", "is", null).lt("fans_at", EARLY_MAX).limit(5000);
-  if (error || !data) return null;
+  if (error || !data) { logTech("Oídos", error); return null; }
   type R = { user_id: string; fans_at: number; release_id: number; releases: { id: number; cover_url: string | null; artist_id: number; artist_name: string; artist_fans: number | null; cached_at: string } | null };
   const rows = (data as unknown as R[]).filter((r) => r.releases);
 

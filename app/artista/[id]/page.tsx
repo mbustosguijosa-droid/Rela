@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import { getArtist, getArtistReleases, tier } from "@/lib/deezer";
 import { Poster } from "@/components/Poster";
@@ -21,7 +22,14 @@ type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ apostar
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [ar, { t }] = await Promise.all([getArtist(id), getT()]);
-  return { title: ar?.name ?? t.artist.label };
+  if (!ar) return { title: t.artist.label };
+  const img = ar.picture_big ? [{ url: ar.picture_big, width: 500, height: 500, alt: ar.name }] : undefined;
+  const description = t.artist.metaDesc(ar.name);
+  return {
+    title: ar.name, description,
+    openGraph: { siteName: BRAND.name, type: "profile", title: `${ar.name} · ${BRAND.name}`, description, ...(img ? { images: img } : {}) },
+    twitter: { card: img ? "summary" : "summary_large_image" },
+  };
 }
 
 export default async function ArtistPage({ params, searchParams }: Props) {
@@ -53,7 +61,7 @@ export default async function ArtistPage({ params, searchParams }: Props) {
         album: albums.slice(0, 20).map((x) => ({ "@type": "MusicAlbum", name: x.title, datePublished: x.release_date || undefined })) }} />
       <section className="album-hero">
         <div className="wash" style={{ backgroundImage: `url('${ar.picture_medium}')` }} aria-hidden="true" />
-        <div className="wrap album-head" style={{ gridTemplateColumns: "200px minmax(0,1fr)" }}>
+        <div className="wrap album-head" style={{ gridTemplateColumns: "clamp(104px, 30vw, 200px) minmax(0,1fr)" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="artist-pic" src={ar.picture_big} alt={ar.name} />
           <div style={{ minWidth: 0 }}>
@@ -67,12 +75,12 @@ export default async function ArtistPage({ params, searchParams }: Props) {
         </div>
       </section>
       <div className="wrap">
-        {myBet && <section className="section bet-sec"><div className="sec-head"><h2>{t.bets.yourBet}</h2><Link href="/apuestas">{t.bets.title} →</Link></div><BetTicket b={myBet} t={t} locale={locale} /></section>}
+        {myBet && <section className="section bet-sec"><div className="sec-head"><h2>{t.bets.yourBet}</h2><Link href="/apuestas">{t.bets.title}</Link></div><BetTicket b={myBet} t={t} locale={locale} /></section>}
         <div className="teasers artist-teasers">
-          <Link href={`/quiz/${ar.id}`} className="teaser"><i aria-hidden="true" /><span><b>{t.quiz.invite(ar.name)}</b><small>{t.quiz.inviteSub}</small></span><em>→</em></Link>
-          <Link href={viewer.user ? "/pasaporte" : "/entrar?next=/pasaporte"} className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.seenLive(ar.name)}</b><small>{t.clubs.seenLiveSub}</small></span><em>→</em></Link>
+          <Link href={`/quiz/${ar.id}`} className="teaser"><i aria-hidden="true" /><span><b>{t.quiz.invite(ar.name)}</b><small>{t.quiz.inviteSub}</small></span></Link>
+          <Link href={viewer.user ? "/pasaporte" : "/entrar?next=/pasaporte"} className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.seenLive(ar.name)}</b><small>{t.clubs.seenLiveSub}</small></span></Link>
           {eligible && !myBet && (
-            <details className="invite" id="apostar" open={betOpen}><summary><i aria-hidden="true" /><span className="inv-txt"><b>{t.bets.place}</b><small>{t.bets.inviteLine(ar.name)}</small></span><em>→</em></summary>
+            <details className="invite" id="apostar" open={betOpen}><summary><i aria-hidden="true" /><span className="inv-txt"><b>{t.bets.place}</b><small>{t.bets.inviteLine(ar.name)}</small></span></summary>
               <BetPanel artist={{ id: ar.id, name: ar.name, fans }} loggedIn={!!viewer.user} maxStake={maxStake(xp?.xp ?? 0)} days={BET.days} eligible={eligible} enabled={!!supabaseAdmin()} /></details>
           )}
         </div>

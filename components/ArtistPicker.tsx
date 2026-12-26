@@ -11,7 +11,7 @@ export function ArtistPicker({ value, onChange, placeholder }: { value: PickedAr
   const [list, setList] = useState<PickedArtist[]>([]);
   useEffect(() => {
     if (value || q.trim().length < 2) { setList([]); return; }
-    const id = setTimeout(async () => setList(await findArtists(q)), 250);
+    const id = setTimeout(async () => setList(await findArtists(q).catch(() => [])), 250);
     return () => clearTimeout(id);
   }, [q, value]);
   if (value) return (

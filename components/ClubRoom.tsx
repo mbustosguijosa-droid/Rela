@@ -7,6 +7,8 @@ import { joinClub, sendClubMessage, findAlbums, setClubAlbum } from "@/app/actio
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Avatar } from "./Avatar";
 import { useT } from "./I18n";
+import { aviso } from "./Avisos";
+import { intenta } from "./alMomento";
 import { timeAgoT } from "@/lib/i18n";
 
 type Person = { id: string; handle: string; name: string; avatar_url: string | null; accent: string };
@@ -44,9 +46,10 @@ export function ClubRoom({ club, channel, initial, members, authors, me, isMembe
     return () => { clearInterval(iv); sb.removeChannel(ch); };
   }, [club.id, channel]);
 
+  const entra = (si: boolean) => start(async () => { const r = await intenta(joinClub(club.id, si), t.errors.offline); if (r.ok) router.refresh(); else aviso(r.error, { fallo: true }); });
   const send = (e: React.FormEvent) => {
     e.preventDefault(); const body = text.trim(); if (!body) return;
-    start(async () => { const r = await sendClubMessage(club.id, channel, body); if (r.ok) { setText(""); setErr(null); setMsgs((c) => (c.some((x) => x.id === r.message.id) ? c : [...c, r.message as Msg])); } else setErr(r.error); });
+    start(async () => { const r = await intenta(sendClubMessage(club.id, channel, body), t.errors.offline); if (r.ok) { setText(""); setErr(null); setMsgs((c) => (c.some((x) => x.id === r.message.id) ? c : [...c, r.message as Msg])); } else setErr(r.error); });
   };
 
   return (
@@ -57,8 +60,8 @@ export function ClubRoom({ club, channel, initial, members, authors, me, isMembe
           {CHANNELS.map((c) => <Link key={c} href={`/club/${club.slug}?c=${c}`} className={c === channel ? "on" : ""} aria-current={c === channel ? "page" : undefined}># {t.clubs.channels[c]}</Link>)}
         </nav>
         {me && (isMember
-          ? (!owner && <button type="button" className="linkbtn club-leave" onClick={() => start(async () => { await joinClub(club.id, false); router.refresh(); })}>{t.clubs.leave}</button>)
-          : <button type="button" className="btn primary" onClick={() => start(async () => { await joinClub(club.id, true); router.refresh(); })}>{t.clubs.join}</button>)}
+          ? (!owner && <button type="button" className="linkbtn club-leave" onClick={() => entra(false)}>{t.clubs.leave}</button>)
+          : <button type="button" className="btn primary" onClick={() => entra(true)}>{t.clubs.join}</button>)}
       </aside>
 
       <section className="club-main">
@@ -109,12 +112,12 @@ export function ClubRoom({ club, channel, initial, members, authors, me, isMembe
 function AlbumSetter({ clubId }: { clubId: string }) {
   const { t } = useT(); const router = useRouter();
   const [q, setQ] = useState(""); const [list, setList] = useState<{ id: number; title: string; artist: string; cover: string }[]>([]);
-  useEffect(() => { if (q.trim().length < 2) { setList([]); return; } const id = setTimeout(async () => setList(await findAlbums(q)), 250); return () => clearTimeout(id); }, [q]);
+  useEffect(() => { if (q.trim().length < 2) { setList([]); return; } const id = setTimeout(async () => setList(await findAlbums(q).catch(() => [])), 250); return () => clearTimeout(id); }, [q]);
   return (
     <details className="album-setter"><summary>{t.clubs.setAlbum}</summary>
       <div className="picker"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.clubs.albumPh} aria-label={t.clubs.albumPh} />
         {list.length > 0 && <ul role="listbox">{list.map((a) => (
-          <li key={a.id}><button type="button" onClick={async () => { await setClubAlbum(clubId, a.id); setQ(""); router.refresh(); }}>
+          <li key={a.id}><button type="button" onClick={async () => { const r = await intenta(setClubAlbum(clubId, a.id), t.errors.offline); if (r.ok) { setQ(""); router.refresh(); } else aviso(r.error, { fallo: true }); }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={a.cover} alt="" /><b>{a.title}</b><small>{a.artist}</small>
           </button></li>

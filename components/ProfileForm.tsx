@@ -5,8 +5,10 @@ import { useState, useTransition } from "react";
 import { signOut, updateProfile } from "@/app/actions";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { ACCENTS } from "@/lib/format";
+import { track } from "./Analytics";
 import { Avatar } from "./Avatar";
 import { useT } from "./I18n";
+import { intenta } from "./alMomento";
 import type { Profile } from "@/lib/auth";
 
 /** Reduce la imagen en el navegador antes de subirla (más rápido y ocupa menos). */
@@ -49,15 +51,17 @@ export function ProfileForm({ profile, isNew }: { profile: Profile; isNew: boole
       if (e) throw e;
       set(kind === "avatar" ? "avatar_url" : "banner_url", sb.storage.from("media").getPublicUrl(path).data.publicUrl);
     } catch (e) {
-      setError(t.editProfile.uploadError((e as Error).message));
+      console.error("[rela] subir imagen:", e); setError(t.editProfile.uploadError);
     } finally { setUploading(""); }
   }
 
   function save(e: React.FormEvent) {
     e.preventDefault(); setError(null);
     start(async () => {
-      const r = await updateProfile(d);
+      const r = await intenta(updateProfile(d), t.errors.offline);
       if (!r.ok) { setError(r.error); return; }
+      // Registro completado: la cuenta nace con un usuario provisional (user_…) y solo se deja una vez
+      if (profile.handle.startsWith("user_")) track("signup_done");
       router.push(`/u/${r.handle}`); router.refresh();
     });
   }

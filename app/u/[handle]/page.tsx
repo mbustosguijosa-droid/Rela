@@ -55,7 +55,7 @@ export default async function ProfilePage({ params }: Props) {
   const { handle } = await params;
   const p = await loadProfile(handle);
   if (!p) notFound();
-  const [{ sb, user }, { t, locale }] = await Promise.all([getViewer(), getT()]);
+  const [{ sb, user }, { t, locale, lang }] = await Promise.all([getViewer(), getT()]);
   if (!sb) notFound();
   const own = user?.id === p.id;
 
@@ -135,7 +135,7 @@ export default async function ProfilePage({ params }: Props) {
 
         <div className="p-stats">
           <div><b>{nf(st.n)}</b><span>{t.profile.records}</span></div>
-          <div><b>{f1(st.mean)}</b><span>{t.profile.avg}</span></div>
+          <div><b>{f1(st.mean, lang)}</b><span>{t.profile.avg}</span></div>
           <div><b>{nf(reviewsN ?? 0)}</b><span>{t.profile.reviews}</span></div>
           <div><b>{nf(followers ?? 0)}</b><span>{t.profile.followers}</span></div>
           <div><b>{nf(followingN ?? 0)}</b><span>{t.profile.following}</span></div>
@@ -165,7 +165,7 @@ export default async function ProfilePage({ params }: Props) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={r.releases!.cover_url ?? ""} alt="" loading="lazy" />
                   <span className="mt-t"><b>{r.releases!.title}</b><span className="muted">{r.releases!.artist_name}</span></span>
-                  <span className={`score s-${cls(r.overall)}`}>{f1(r.overall)}</span>
+                  <span className={`score s-${cls(r.overall)}`}>{f1(r.overall, lang)}</span>
                 </Link></li>
               ))}
             </ol>
@@ -231,8 +231,8 @@ export default async function ProfilePage({ params }: Props) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={s.rel.cover_url ?? ""} alt="" style={{ width: 40, height: 40, borderRadius: 3 }} />
                 <span className="nm"><b>{s.rel.title}</b><small>{s.rel.artist_name}</small></span>
-                <span className={`score s-${cls(s.theirs)}`}>{f1(s.theirs)}</span>
-                <span className={`score s-${cls(s.mine)}`} style={{ width: 44, textAlign: "right" }}>{f1(s.mine)}</span>
+                <span className={`score s-${cls(s.theirs)}`}>{f1(s.theirs, lang)}</span>
+                <span className={`score s-${cls(s.mine)}`} style={{ width: 44, textAlign: "right" }}>{f1(s.mine, lang)}</span>
               </Link>
             ))}
           </section>
@@ -246,7 +246,7 @@ export default async function ProfilePage({ params }: Props) {
                 <Link key={r.release_id} href={`/album/${r.release_id}`} title={r.releases!.title}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className="cover" src={r.releases!.cover_url ?? ""} alt={t.common.coverOf(r.releases!.title)} loading="lazy" />
-                  {r.overall != null && <span className="sc">{f1(r.overall)}</span>}
+                  {r.overall != null && <span className="sc">{f1(r.overall, lang)}</span>}
                   {r.liked && <span className="lk">♥</span>}
                 </Link>
               ))}

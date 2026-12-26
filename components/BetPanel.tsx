@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { placeBet } from "@/app/actions";
 import { useT } from "./I18n";
+import { intenta } from "./alMomento";
 
 const MULTS = [2, 3, 5] as const;
 const PAYOUT: Record<number, number> = { 2: 2, 3: 4, 5: 9 };
@@ -27,7 +28,7 @@ export function BetPanel({ artist, loggedIn, maxStake, days, eligible, enabled }
   const deadline = new Date(Date.now() + days * 864e5).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
   const go = () => start(async () => {
     setErr(null);
-    const r = await placeBet(artist.id, mult, stake);
+    const r = await intenta(placeBet(artist.id, mult, stake), t.errors.offline);
     if (r.ok) { track("bet_placed", { mult, stake }); router.push(`/apuesta/${r.id}?nueva=1`); } else setErr(r.error);
   });
 
@@ -54,7 +55,7 @@ export function BetPanel({ artist, loggedIn, maxStake, days, eligible, enabled }
         <span className="bp-main"><b>{artist.name}</b><small>{t.bets.stakeLbl}: {nf(stake)} XP · {t.bets.until(deadline)}</small><em key={stake * PAYOUT[mult]}>{t.bets.prize(nf(stake * PAYOUT[mult]))}</em></span>
       </div>
       {!loggedIn ? <Link className="btn primary wide" href={`/entrar?next=/artista/${artist.id}`}>{t.bets.login}</Link>
-        : !enabled ? <p className="muted bet-off">{t.bets.off}</p>
+        : !enabled ? <p className="muted bet-off">{t.bets.offSoon}</p>
         : <button type="button" className="btn primary wide bet-go" disabled={pending} onClick={go}>{pending ? t.bets.placing : t.bets.confirm(nf(stake))}</button>}
       {err && <p className="bet-err" role="alert">{err}</p>}
     </div>

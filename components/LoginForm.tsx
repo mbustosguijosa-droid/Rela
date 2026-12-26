@@ -22,7 +22,7 @@ export function LoginForm({ next = "/" }: { next?: string }) {
     if (!accepted()) return;
     setError(null);
     const { error } = await sb!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectTo() } });
-    if (error) setError(error.message.includes("not enabled") ? t.login.googleOff : error.message);
+    if (error) setError(error.message.includes("not enabled") ? t.login.googleOff : t.errors.later);
   }
 
   async function byEmail(e: React.FormEvent) {
@@ -30,7 +30,7 @@ export function LoginForm({ next = "/" }: { next?: string }) {
     if (!accepted()) return;
     setError(null); setState("sending");
     const { error } = await sb!.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: redirectTo() } });
-    if (error) { setState("idle"); setError(error.message.toLowerCase().includes("rate") ? t.login.rate : error.message); return; }
+    if (error) { setState("idle"); setError(error.message.toLowerCase().includes("rate") ? t.login.rate : t.errors.later); return; }
     setState("sent");
   }
 

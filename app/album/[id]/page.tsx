@@ -7,6 +7,7 @@ import { TrackRater, type RatingState } from "@/components/TrackRater";
 import { ReviewCard } from "@/components/ReviewCard";
 import { ReviewComposer } from "@/components/ReviewComposer";
 import { Avatar } from "@/components/Avatar";
+import { PortadaDisco } from "@/components/PortadaViajera";
 import { getViewer } from "@/lib/auth";
 import { getFollowedArtists, getFollowing, getReviews, SORTS, type Sort } from "@/lib/reviews";
 import { FollowArtistButton } from "@/components/FollowArtistButton";
@@ -94,9 +95,8 @@ export default async function AlbumPage({ params, searchParams }: Props) {
       }} />
       <section className="album-hero">
         <div className="wash" style={{ backgroundImage: `url('${a.cover_medium}')` }} aria-hidden="true" />
-        <div className="wrap album-head">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="cover" src={a.cover_big} alt={t.common.coverOf(a.title)} />
+        <div className="wrap album-head disc-head">
+          <PortadaDisco src={a.cover_big} alt={t.common.coverOf(a.title)} />
           <div style={{ minWidth: 0 }}>
             <p className="eyebrow"><span>{t.kind[a.record_type] ?? t.kind.disc} · {date}{a.genres?.data?.[0] ? ` · ${a.genres.data[0].name}` : ""}</span><span className={`tier ${ti.k}`}>{t.tier[ti.k]}</span></p>
             <h1>{a.title}</h1>
@@ -104,8 +104,10 @@ export default async function AlbumPage({ params, searchParams }: Props) {
               <FollowArtistButton small artist={{ id: a.artist.id, name: a.artist.name, picture: artist?.picture_medium ?? null, fans: artist?.nb_fan ?? null }} initial={followedArtists.some((f) => Number(f.artist_id) === a.artist.id)} loggedIn={!!user} /></p>
             <div className="community">
               <div>
-                <div className="avg"><span className={`num score s-${cls(avg)}`}>{f1(avg)}</span><span className="of">/10</span></div>
-                <span className="muted" style={{ fontSize: 13 }}>{scores.length ? t.album.avgOf(scores.length.toLocaleString(locale), scores.length === 1) : t.album.nobody} · {t.common.songs(a.nb_tracks)}</span>
+                {scores.length
+                  ? <div className="avg"><span className={`num score s-${cls(avg)}`}>{f1(avg, lang)}</span><span className="of">/10</span></div>
+                  : <p className="avg-none">{t.album.nobody}</p>}
+                <span className="muted" style={{ fontSize: 13 }}>{scores.length > 0 && <>{t.album.avgOf(scores.length.toLocaleString(locale), scores.length === 1)} · </>}{t.common.songs(a.nb_tracks)}</span>
                 <div style={{ marginTop: 6 }}><a className="linkbtn" href="#resenas">💬 {t.album.reviewsN(reviews.length)}</a></div>
               </div>
               {scores.length > 0 && (
@@ -143,8 +145,8 @@ export default async function AlbumPage({ params, searchParams }: Props) {
           <section id="resenas">
             <header className="panel-head"><h2>{t.album.reviewsTitle}</h2><p>{t.album.reviewsIntro}</p></header>
             <ReviewComposer releaseId={releaseId} initial={myReview} viewer={viewer} />
-            <div className="sorttabs">{SORTS.map(([k]) => <Link key={k} className={`chip ${k === sort ? "on" : ""}`} href={`/album/${releaseId}?orden=${k}#resenas`} scroll={false}>{t.reviews.sorts[k]}</Link>)}</div>
-            <p className="sort-note">{t.reviews.notes[sort]}</p>
+            {(reviews.length >= 3 || sort !== "hot") && <><div className="sorttabs">{SORTS.map(([k]) => <Link key={k} className={`chip ${k === sort ? "on" : ""}`} href={`/album/${releaseId}?orden=${k}#resenas`} scroll={false}>{t.reviews.sorts[k]}</Link>)}</div>
+            <p className="sort-note">{t.reviews.notes[sort]}</p></>}
             {reviews.length ? reviews.map((rv) => <ReviewCard key={rv.id} rv={rv} viewer={viewer} />)
               : <EmptyState icon="review" title={t.empty.albumTitle} text={t.empty.albumText} />}
           </section>
@@ -155,7 +157,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
                 <Link key={f.profile.id} className="fs" href={`/u/${f.profile.handle}`}>
                   <Avatar p={f.profile} size={34} />
                   <span className="nm"><b>{f.profile.name || f.profile.handle}</b><small>@{f.profile.handle}</small>{f.liked && <span style={{ color: "var(--like)" }}> ♥</span>}</span>
-                  <span className={`score s-${cls(f.overall)}`}>{f1(f.overall)}</span>
+                  <span className={`score s-${cls(f.overall)}`}>{f1(f.overall, lang)}</span>
                 </Link>
               )) : <EmptyState icon="people" compact title={following.length ? t.empty.friendsRatedTitle : t.empty.friendsTitle} text={following.length ? t.album.noFriendRated : undefined} cta={following.length ? null : { href: "/amigos", label: t.home.findFriends }} />}
             </section>

@@ -5,5 +5,38 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "bocetos/_fuente/01-tarjeta-debate.html"
+        ],
+        "createdAt": "2026-12-12T15:21:02.205Z",
+        "reason": "Claude: el marco .phone no lleva texto propio; sus hijos .sb y .scr tienen padding 22px/14px (base.css)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "bocetos/_fuente/10-diario-cola.html"
+        ],
+        "createdAt": "2026-12-12T15:21:02.213Z",
+        "reason": "Claude: el marco .phone no lleva texto propio; sus hijos .sb y .scr tienen padding 22px/14px (base.css)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "bocetos/_fuente/10-diario-cola.html"
+        ],
+        "createdAt": "2026-12-12T15:21:02.221Z",
+        "reason": "Claude: falso positivo; el texto oscuro va dentro de .card con fondo claro propio, y el texto sobre #2a241e es #f1e8d6"
+      }
+    ]
   }
 }

@@ -8,15 +8,18 @@ export const BRAND = {
   sub: "Music",         // segunda palabra que acompaña al logo
 };
 
-/** Dibuja la marca (cuadrado morado con los cascos) en un canvas, en (x, y) con lado `size`. */
-export function drawLogoTile(c: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  const k = size / 32;
+/** Dibuja la marca de la web (NoteMark: una corchea cuya cabeza es un vinilo) en un canvas,
+ *  dentro del cuadrado (x, y, size). Mismas rutas que components/Logo.tsx. */
+export function drawLogoTile(c: CanvasRenderingContext2D, x: number, y: number, size: number, ink = "#1b1814", accent = "#ff6a3d") {
+  const k = size / 34;
   c.save(); c.translate(x, y); c.scale(k, k);
-  const g = c.createLinearGradient(0, 0, 32, 32); g.addColorStop(0, "#a47dff"); g.addColorStop(1, "#5b2bd6");
-  c.fillStyle = g; c.beginPath(); c.roundRect(0, 0, 32, 32, 8.5); c.fill();
-  c.translate(0, -0.6); c.strokeStyle = "#fff"; c.fillStyle = "#fff"; c.lineCap = "round";
-  c.lineWidth = 2.3; c.stroke(new Path2D("M8.2 18.2a7.8 7.8 0 0 1 15.6 0"));
-  c.beginPath(); c.roundRect(5.4, 16.6, 4.8, 9.2, 2.4); c.roundRect(21.8, 16.6, 4.8, 9.2, 2.4); c.fill();
-  c.lineWidth = 1.9; c.stroke(new Path2D("M13.4 24.4v-2.6M16 24.4v-6M18.6 24.4v-3.8"));
+  c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = ink; c.lineWidth = 2.6;
+  c.stroke(new Path2D("M21.6 4.2c0 4.6 7.2 6.1 7.2 12.2 0 1.6-.5 3-1.3 4.1"));
+  c.stroke(new Path2D("M21.6 23.4V4.2"));
+  const disc = (r: number) => { c.beginPath(); c.arc(13.6, 23.4, r, 0, Math.PI * 2); };
+  disc(8.4); c.fillStyle = accent; c.fill(); c.lineWidth = 2.2; c.stroke();
+  disc(5.2); c.globalAlpha = 0.35; c.lineWidth = 0.8; c.stroke(); c.globalAlpha = 1;
+  disc(2.6); c.fillStyle = ink; c.fill();
+  disc(0.9); c.fillStyle = accent; c.fill();
   c.restore();
 }

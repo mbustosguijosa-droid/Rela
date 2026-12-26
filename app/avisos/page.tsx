@@ -55,13 +55,13 @@ export default async function Avisos() {
 
       {growing.length > 0 && (
         <section className="section early-sec">
-          <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta} →</Link></div>
+          <div className="sec-head"><div><h2>{t.early.homeTitle}</h2><span>{t.early.homeSub}</span></div><Link href="/oidos">{t.early.cta}</Link></div>
           <EarlyFinds finds={growing} t={t} locale={locale} limit={6} />
         </section>
       )}
 
       <section className="section">
-        {list === null ? <p className="empty">{t.grow.notifsSetup}</p>
+        {list === null ? <p className="empty">{t.grow.notifsSoon}</p>
           : list.length === 0 ? <p className="empty">{t.grow.notifsEmpty}</p>
           : (
             <ul className="notifs">
@@ -69,7 +69,7 @@ export default async function Avisos() {
                 <li key={n.id} className={`notif ${n.read ? "" : "new"}`}>
                   <Link href={n.actor ? `/u/${n.actor.handle}` : "#"} className="nt-av"><Avatar p={n.actor} size={40} /></Link>
                   <p>{!n.kind.startsWith("bet_") && n.kind !== "early" && <><Link href={n.actor ? `/u/${n.actor.handle}` : "#"}><b>{n.actor?.name || n.actor?.handle}</b></Link> </>}{text(n)}<small>{timeAgoT(t, n.created_at)}</small></p>
-                  {n.kind === "fav_rated" && n.detail && <span className={`score s-${cls(Number(n.detail))}`}>{Number(n.detail).toFixed(1)}</span>}
+                  {n.kind === "fav_rated" && n.detail && <span className={`score s-${cls(Number(n.detail))}`}>{Number(n.detail).toFixed(1).replace(".", t.dec)}</span>}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {n.rel?.cover_url && n.kind !== "fav_rated" && <Link href={`/album/${n.rel.id}`}><img className="nt-cover" src={n.rel.cover_url} alt="" loading="lazy" /></Link>}
                 </li>

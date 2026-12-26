@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Concert = { id: string; user_id: string; artist_id: number; artist_name: string; picture_url: string | null; fans_at: number | null; venue: string; city: string; seen_on: string };
@@ -8,5 +9,6 @@ export const smallRoom = (c: Pick<Concert, "fans_at">) => c.fans_at != null && c
 /** Conciertos de una persona, del más reciente al más antiguo (null si la tabla aún no existe). */
 export async function getConcerts(sb: SupabaseClient, userId: string): Promise<Concert[] | null> {
   const { data, error } = await sb.from("concerts").select("*").eq("user_id", userId).order("seen_on", { ascending: false }).limit(300);
-  return error ? null : (data as Concert[]);
+  if (error) { logTech("pasaporte", error); return null; }
+  return data as Concert[];
 }

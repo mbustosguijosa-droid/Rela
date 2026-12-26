@@ -31,7 +31,7 @@ export default async function Oidos() {
       </section>
       <HowSteps t={t} steps={t.how.ears} />
 
-      {data === null ? <GameEmpty k="ears" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} note={t.early.setup} /> : (
+      {data === null ? <GameEmpty k="ears" tone="setup" title={t.play.setupTitle} text={t.play.setupText} cta={{ href: "/jugar", label: t.play.otherGames }} /> : (
         <div className="oidos-cols">
           <section className="section">
             <div className="sec-head"><h2>{t.early.rankTitle}</h2></div>

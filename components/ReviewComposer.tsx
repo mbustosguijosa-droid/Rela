@@ -6,11 +6,12 @@ import { useState, useTransition } from "react";
 import { saveReview } from "@/app/actions";
 import { Avatar } from "./Avatar";
 import { useT } from "./I18n";
+import { aviso } from "./Avisos";
+import { intenta } from "./alMomento";
 
 export function ReviewComposer({ releaseId, initial, viewer }: { releaseId: number; initial: string; viewer: { name: string; handle: string; avatar_url: string | null; accent: string } | null }) {
   const { t } = useT();
   const [text, setText] = useState(initial);
-  const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
   if (!viewer)
@@ -23,10 +24,9 @@ export function ReviewComposer({ releaseId, initial, viewer }: { releaseId: numb
     );
   return (
     <form className="composer" onSubmit={(e) => { e.preventDefault(); start(async () => {
-      const r = await saveReview(releaseId, text);
-      setMsg(r.ok ? (text.trim() ? t.reviews.published : t.reviews.deleted) : r.error);
+      const r = await intenta(saveReview(releaseId, text), t.errors.offline);
+      aviso(r.ok ? (text.trim() ? t.reviews.published : t.reviews.deleted) : r.error, { fallo: !r.ok });
       if (r.ok) router.refresh();
-      setTimeout(() => setMsg(null), 3000);
     }); }}>
       <Avatar p={viewer} size={36} />
       <div style={{ minWidth: 0 }}>
@@ -36,7 +36,6 @@ export function ReviewComposer({ releaseId, initial, viewer }: { releaseId: numb
           <button className="btn primary sm" disabled={pending || text.trim() === initial.trim()}>{pending ? t.reviews.publishing : initial ? t.reviews.update : t.reviews.publish}</button>
         </div>
       </div>
-      {msg && <div className="toast" role="status">{msg}</div>}
     </form>
   );
 }

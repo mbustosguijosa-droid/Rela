@@ -156,3 +156,63 @@ body { background: transparent !important }
 .g-aux.game-hero .kicker, .g-aux.gx .kicker { background: transparent }
 /* De noche la entrada negra se pierde en el fondo: se imprime en la tinta del cartel */
 .noche .cp-stub { background: var(--spot); color: var(--ink) }
+
+/* ---------- 9. Puntuar en el móvil ---------- */
+/* El panel «Tu nota» va justo después de las canciones, no debajo de las reseñas */
+@media (max-width: 900px) {
+  .album-body { display: flex; flex-direction: column; gap: 0 }
+  .album-body .col-side { margin-top: 32px }
+  .album-body .col-main > :not(section:first-child) { margin-top: 32px }
+  .album-body #tu-nota:focus { outline: none }
+  .album-body .col-main { display: contents }
+  .album-body .col-main > * { order: 2 }
+  .album-body .col-main > section:first-child { order: 0 }
+  .album-body .col-side { order: 1 }
+  .album-body #tu-nota { scroll-margin-top: 80px }
+}
+/* Barra fija mientras puntúas: nota, progreso y compartir */
+.rate-dock { display: none }
+@media (max-width: 900px) {
+  .rate-dock { position: fixed; z-index: 19; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px;
+    background: var(--grain), var(--surface); color: var(--fg); border: 2px solid var(--fg); border-radius: 4px; box-shadow: 4px 4px 0 var(--fg);
+    animation: dock-in .3s var(--ease-out) both }
+  .rate-dock .rd-sum { display: flex; align-items: baseline; gap: 10px; color: inherit; text-decoration: none; min-width: 0 }
+  .rate-dock .score { font: 800 26px/1 var(--f-display); min-width: 2.2ch }
+  .rate-dock small { font: 500 11.5px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap }
+  .rate-dock .btn { height: 42px; padding: 0 16px; flex: none }
+}
+@media (max-width: 760px) { .rate-dock { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) } }
+@media (max-width: 360px) { .rate-dock .rd-sum { flex-direction: column; align-items: flex-start; gap: 2px } .rate-dock small { letter-spacing: 0 } .rate-dock .btn { padding: 0 12px } }
+@keyframes dock-in { from { translate: 0 14px; opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .rate-dock { animation: none } }
+/* Que la barra fija no tape el foco del teclado ni el teclado del móvil */
+@media (max-width: 900px) { html:has(.rate-dock) { scroll-padding-bottom: 96px } }
+@media (max-width: 760px) { html:has(.rate-dock) { scroll-padding-bottom: 156px } }
+@media (max-width: 900px) { body:has(textarea:focus, input[type="text"]:focus, input[type="search"]:focus) .rate-dock { display: none } }
+
+/* Aviso para pasar al perfil las notas puestas sin cuenta */
+.local-import { position: fixed; z-index: 61; left: 50%; translate: -50% 0; bottom: 28px; width: min(460px, calc(100% - 24px));
+  display: grid; gap: 12px; padding: 16px 16px 14px; background: var(--grain), var(--surface); color: var(--fg);
+  border: 2px solid var(--fg); border-radius: 4px; box-shadow: 5px 5px 0 var(--fg) }
+.local-import p { margin: 0; font-size: 15px; line-height: 1.45 }
+.local-import .li-acts { display: flex; flex-wrap: wrap; gap: 8px }
+.local-import .btn { flex: 1 1 auto }
+@media (max-width: 760px) { .local-import { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) } }
+
+/* Sello de «disco completo»: una nota musical en vez de la ✓ */
+.rd-stamp .rd-mark { stroke-width: 2.6 }
+.rd-stamp .rd-disc { fill: var(--accent); stroke: none }
+/* Accesos tipo «teaser»: tarjeta de papel lisa, sin degradado; ya no llevan flecha */
+.paper .teaser, .paper .invite > summary { background: var(--grain), var(--surface) }
+
+/* Botones de estado («Escuchado», «Me gusta»): activos = hundidos y rellenos de tinta, no solo otro color. */
+.paper .btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg) }
+.paper .btn[aria-pressed="true"]:hover { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg) }
+
+/* Nota grande del panel: en mono la coma deja un hueco («7, 4»); se junta un poco. */
+.my-score .score:not(.s-none) { letter-spacing: -.08em }
+
+/* A12 · Contraste: la estrella sin marcar llega a 3:1 (objeto gráfico) y la pista de teclas del quiz a 4,5:1. */
+.paper .star:not(.on):not(:hover) { color: color-mix(in srgb, var(--fg) 58%, transparent) }
+.aux-keys { color: var(--muted) !important }

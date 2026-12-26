@@ -1,3 +1,4 @@
+import { logTech } from "@/lib/log";
 import { NextResponse, type NextRequest } from "next/server";
 import { getViewer } from "@/lib/auth";
 import { spotifyExchange, spotifyRedirect } from "@/lib/music";
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
     user_id: user.id, access_token: tok.access_token, refresh_token: tok.refresh_token,
     expires_at: new Date(Date.now() + tok.expires_in * 1000).toISOString(), scope: tok.scope,
   });
-  if (t1.error) return back(t1.error.code === "42P01" || t1.error.code === "PGRST205" ? "sql" : "error");
+  if (t1.error) { logTech("Spotify", t1.error); return back("error"); }
   await sb.from("music_links").upsert({ user_id: user.id, spotify_id: me.id, spotify_name: me.display_name ?? me.id, updated_at: new Date().toISOString() });
   await sb.from("music_snapshots").delete().eq("user_id", user.id);
   return back("ok");

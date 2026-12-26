@@ -1,0 +1,119 @@
+/* Detalles de oficio: transiciones y respuestas pequeñas que se repiten por la web.
+   Criterio: .claude/skills/detalles-de-oficio/SKILL.md */
+:root { --suave: cubic-bezier(.23, 1, .32, 1); --encaja: cubic-bezier(.3, 1.45, .5, 1) }
+
+/* 1. El tema se extiende como tinta desde el botón */
+.vt-tinta::view-transition-old(root), .vt-tinta::view-transition-new(root) { animation: none; mix-blend-mode: normal }
+/* La página se puede seguir tocando mientras cambia */
+::view-transition { pointer-events: none }
+.vt-tinta::view-transition-old(root) { z-index: 1 } .vt-tinta::view-transition-new(root) { z-index: 2 }
+
+/* 2. Cifras que ruedan */
+.rueda { display: inline-flex; font-variant-numeric: tabular-nums }
+.rueda-d { position: relative; display: inline-block; overflow: clip; overflow-clip-margin: .02em; line-height: 1.12; margin-block: -.06em }
+.rueda-m { visibility: hidden }
+.rueda-t { position: absolute; left: 0; right: 0; top: 0; display: grid; text-align: center; transition: transform .5s var(--suave) }
+.my:has(input[type="range"]:active) .rueda-t { transition-duration: 0s; transition-delay: 0s !important }
+
+/* 8 y 11. El visto se dibuja y el botón da un pulso, una vez */
+.hecho { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+.hecho > * { stroke-dasharray: 1; animation: traza .28s ease-out both }
+.hecho > path { animation-delay: .2s; animation-duration: .22s }
+.hecho > circle { transform: rotate(-90deg); transform-origin: center }
+@keyframes traza { from { stroke-dashoffset: 1; opacity: 0 } 12% { opacity: 1 } to { stroke-dashoffset: 0 } }
+.pulso { position: relative; animation: pulso .34s var(--suave) .16s }
+.pulso::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--brand, var(--accent)); pointer-events: none; opacity: 0; animation: anillo .5s ease-out .16s }
+@keyframes pulso { 40% { scale: 1.05 } }
+@keyframes anillo { from { opacity: .9 } to { opacity: 0; scale: 1.12 1.35 } }
+
+/* 13. Un símbolo se deshace mientras el otro se forma */
+.cambio { display: inline-grid; place-items: center }
+.cambio > span { grid-area: 1 / 1 }
+.cambio > span, .pv-play, .pv-pausa { transition: opacity .2s ease, filter .2s ease, scale .2s var(--suave); transform-box: fill-box; transform-origin: center }
+.cambio[data-on="false"] > span:last-child, .cambio[data-on="true"] > span:first-child, .pv:not(.on) .pv-pausa, .pv.on .pv-play { opacity: 0; filter: blur(4px); scale: .5 }
+
+/* 3. El nombre se sintoniza */
+.sintoniza { display: inline-grid }
+.sintoniza > span { grid-area: 1 / 1; min-width: 0 }
+.sintoniza[data-ruido] > span:first-child { opacity: 0 }
+.sintoniza > [aria-hidden] { overflow: hidden; max-height: 100% }
+
+/* 5. Las caras se abren en abanico, como una mano de cartas: hacia los dos lados desde el centro, para no salirse del botón */
+.online-faces > * { transition: transform .32s var(--encaja) }
+@media (hover: hover) { .online-now:hover .online-faces { --abre: 1 } }
+.online-now:focus-visible .online-faces { --abre: 1 }
+.online-faces { --abre: 0; --n: 5 }
+.online-faces > :nth-child(1) { --k: 0 } .online-faces > :nth-child(2) { --k: 1 } .online-faces > :nth-child(3) { --k: 2 } .online-faces > :nth-child(4) { --k: 3 } .online-faces > :nth-child(5) { --k: 4 }
+.online-faces > * { --m: calc(var(--k) - (var(--n) - 1) / 2); transform: translate(calc(var(--abre) * var(--m) * 2.6px), calc(var(--abre) * (var(--m) * var(--m) * .9px - 3px))) rotate(calc(var(--abre) * var(--m) * 7deg)) }
+
+/* 6. Avisos: pila que se abre */
+.avisos { position: fixed; z-index: 220; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: min(360px, 100vw - 32px); height: 0; translate: -50% 0; pointer-events: none }
+.avisos[data-abierta]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--total); pointer-events: auto }
+.aviso { --dx: 0px; position: absolute; left: 50%; bottom: 0; width: 100%; padding: 11px 16px; border-radius: 10px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 500; line-height: 1.35; text-align: center;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg) 35%, transparent), 4px 4px 0 var(--accent); pointer-events: auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; transform-origin: 50% 100%;
+  transform: translate(calc(-50% + var(--dx)), calc(var(--p) * -9px)) scale(calc(1 - var(--p) * .055)); transition: transform .38s var(--suave), opacity .22s ease }
+/* Cerrada, las de detrás son solo el canto del papel: sin texto y del alto de la primera */
+.aviso > span { display: block; transition: opacity .2s ease } .avisos:not([data-abierta]) .aviso[data-detras] { max-height: var(--alto); overflow: hidden } .avisos:not([data-abierta]) .aviso[data-detras] > * { opacity: 0 }
+.avisos[data-abierta] .aviso { transform: translate(calc(-50% + var(--dx)), var(--y)) }
+.aviso > button { flex: none; margin: -8px -10px -8px 0; padding: 0 12px; min-height: 40px; border: 0; border-radius: 7px; background: color-mix(in srgb, var(--bg) 16%, transparent); color: inherit; font: 700 14px var(--f-body); cursor: pointer; transition: background-color .15s ease }
+.aviso > button:focus-visible { outline: 2.5px solid var(--bg); outline-offset: -4px }
+@media (hover: hover) { .aviso > button:hover { background: color-mix(in srgb, var(--bg) 28%, transparent) } }
+.aviso:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left }
+/* Algo no ha salido: sello de tachón y sombra roja */
+.aviso[data-fallo] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg) 35%, transparent), 4px 4px 0 var(--lo); padding-left: 44px; text-align: left }
+.aviso[data-fallo]::before { content: "×"; position: absolute; left: 13px; top: 10px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--lo); color: #fff; font: 800 16px/1 var(--f-body); rotate: -8deg }
+.aviso[data-tapado] { opacity: 0; pointer-events: none } .avisos[data-abierta] .aviso[data-tapado] { opacity: 1; pointer-events: auto }
+.aviso[data-fuera] { opacity: 0; pointer-events: none; transition-duration: .2s }
+@starting-style { .aviso { opacity: 0; transform: translate(-50%, 24px) scale(.96) } }
+@media (min-width: 761px) { .avisos { bottom: 28px } body:has(.chat-form) .avisos { bottom: 84px } }
+@media (max-width: 760px) { body:has(.chat-form) .avisos { bottom: calc(146px + env(safe-area-inset-bottom, 0px)) } }
+@media (max-width: 900px) { body:has(.rate-dock) .avisos { bottom: calc(146px + env(safe-area-inset-bottom, 0px)) } }
+
+/* 4 y 9. Carrusel: el centro nítido, los lados suaves; al arrastrar, el disco se levanta */
+.dcar-face img { transition: filter .3s ease }
+.dcar-slot:not(.on) .dcar-face img { filter: blur(2.5px) saturate(.8) }
+.dcar-disc { transition: box-shadow .25s var(--suave), scale .25s var(--suave) }
+.dcar-stage[data-lleva] .dcar-slot.on .dcar-disc { scale: 1.05; box-shadow: 16px 20px 0 var(--brand) }
+
+/* 14. La barra de nota cede en los extremos y vuelve */
+.strip { touch-action: pan-y; transition: scale .12s var(--suave), transform .4s var(--encaja) }
+
+/* 12. La portada viaja de la tarjeta al disco */
+.portada-viajera { position: absolute; z-index: 30; object-fit: cover; transform-origin: 0 0; pointer-events: none; will-change: transform; box-shadow: var(--shadow) }
+[data-espera-portada] { visibility: hidden }
+/* El hueco de carga mide lo mismo que la ficha: al llegar el disco, la portada no da un salto */
+.sk-page:has(.sk-album) { padding-top: 44px } .sk-album { gap: 36px } .sk-cover { width: 260px }
+@media (max-width: 760px) { .sk-page:has(.sk-album) { padding-top: 16px } .sk-album { gap: 16px; align-items: flex-start } .sk-cover { width: 104px } }
+.sk-cover { overflow: hidden } .sk-cover > img { display: block; width: 100%; height: 100%; object-fit: cover }
+
+/* 15. El cierre del disco se descubre como un papel que se desenrolla */
+.rate-done { animation: desenrolla .6s var(--suave) both }
+@keyframes desenrolla { from { clip-path: inset(-80px 100% -80px -80px) } to { clip-path: inset(-80px) } }
+
+/* 16. Al buscar, lo demás se atenúa */
+#contenido::after { content: ""; position: fixed; inset: 0; z-index: 19; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity .2s ease }
+body:has(.top .search input:focus) #contenido::after { opacity: .62 }
+
+/* 18. Zonas de toque de 44 px aunque el dibujo sea pequeño */
+.stamp-x::after { content: ""; position: absolute; inset: -11px }
+.accent-sw::after { content: ""; position: absolute; inset: -4px }
+.strip-clear::after { content: ""; position: absolute; inset: -12px -10px -12px -4px }
+.react { position: relative } .react::after { content: ""; position: absolute; inset: -6px 0 }
+.accent-btn { position: relative } .accent-btn::after { content: ""; position: absolute; inset: -6px }
+
+/* El foco del teclado se distingue de «elegido», que ya usa el color de acento */
+.paper :is(.theme-opt, .accent-sw, .accent-btn, .accent-custom input, .stamp-x, .strip-clear, .online-now):focus-visible { outline: 2.5px solid var(--brand); outline-offset: 3px }
+
+@media (prefers-reduced-motion: reduce) { .online-now > i, .intro-online i { animation: none } }
+/* 20. El mensaje aparece al momento; tenue hasta que llega */
+.saliendo .bubble { opacity: .65 }
+.react.on > .rueda { animation: none }
+.chat-end { scroll-margin-bottom: 84px } @media (max-width: 760px) { .chat-end { scroll-margin-bottom: 148px } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rueda-t, .cambio > span, .pv-play, .pv-pausa, .online-faces > *, .dcar-face img, .dcar-disc, .strip { transition: none }
+  .cambio > span, .pv-play, .pv-pausa { filter: none !important; scale: 1 !important }
+  .aviso { transition: opacity .2s ease !important }
+  .hecho > *, .pulso, .pulso::after, .rate-done { animation: none }
+  .online-now .online-faces { --abre: 0 !important }
+}

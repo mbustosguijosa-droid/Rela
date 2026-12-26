@@ -34,11 +34,12 @@ import { TextRotate } from "@/components/TextRotate";
 import { DiscCarousel } from "@/components/DiscCarousel";
 import { EmptyState } from "@/components/EmptyState";
 import { Row } from "@/components/Row";
+import { MyDiscs, type MyDisc } from "@/components/MyDiscs";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [{ sb, user, profile }, { t, locale }] = await Promise.all([getViewer(), getT()]);
+  const [{ sb, user, profile }, { t, locale, lang }] = await Promise.all([getViewer(), getT()]);
   // Todo lo que depende solo de quién eres va a la vez (antes eran viajes uno tras otro)
   const [following, followedArtists, { data: snapRow }, unread] = sb ? await Promise.all([
     getFollowing(sb, user?.id), getFollowedArtists(sb, user?.id),
@@ -77,8 +78,8 @@ export default async function Home() {
     ]) : Promise.resolve(null),
     // Para la pantalla del móvil de la entrada: tus amigos
     sb && following.length ? sb.from("profiles").select("id, handle, name, avatar_url, accent").in("id", following.slice(0, 8)) : Promise.resolve({ data: null }),
-    // Para los pósters del estudio de la entrada: lo último que has puntuado
-    sb && user ? sb.from("ratings").select("releases(id, title, cover_url)").eq("user_id", user.id).not("overall", "is", null).order("updated_at", { ascending: false }).limit(6).then((r) => r.data ?? []) : Promise.resolve([]),
+    // Lo último que has puntuado: «Tus discos» y los pósters del estudio de la entrada
+    sb && user ? sb.from("ratings").select("overall, releases(id, title, artist_name, cover_url)").eq("user_id", user.id).not("overall", "is", null).order("updated_at", { ascending: false }).limit(12).then((r) => r.data ?? []) : Promise.resolve([]),
   ]);
   let feed: { key: string; rel: { id: number; title: string; cover_url: string | null }; who: { handle: string; name: string; avatar_url: string | null; accent: string }; overall: number | null; liked: boolean }[] = [];
   if (feedParts) {
@@ -94,9 +95,12 @@ export default async function Home() {
   const introFriends = (friendRows ?? []).map((f: { id: string; handle: string; name: string; avatar_url: string | null; accent: string }) => ({ id: f.id, handle: f.handle, name: f.name || f.handle, avatar_url: f.avatar_url, accent: f.accent }));
   const introTop4 = favItems.map((f) => ({ id: f.id, cover: f.cover, title: f.title }));
   // Pósters de la entrada: tus últimas notas; sin cuenta (o sin notas), lo que más suena hoy
-  type WallRel = { id: number; title: string; cover_url: string | null };
-  const mine = (myLast as { releases: WallRel | WallRel[] | null }[]).map((r) => (Array.isArray(r.releases) ? r.releases[0] : r.releases))
-    .filter((r): r is WallRel => !!r?.cover_url).slice(0, 3).map((r) => ({ id: r.id, cover: r.cover_url!, title: r.title }));
+  type WallRel = { id: number; title: string; artist_name: string; cover_url: string | null };
+  const myDiscs: MyDisc[] = (myLast as { overall: number; releases: WallRel | WallRel[] | null }[]).flatMap((r) => {
+    const rel = Array.isArray(r.releases) ? r.releases[0] : r.releases;
+    return rel?.cover_url ? [{ id: rel.id, title: rel.title, artist: rel.artist_name, cover: rel.cover_url, score: Number(r.overall) }] : [];
+  });
+  const mine = myDiscs.slice(0, 3).map((r) => ({ id: r.id, cover: r.cover, title: r.title }));
   const introWall = mine.length ? mine : chart.slice(0, 3).map((a) => ({ id: a.id, cover: a.cover_big ?? a.cover_medium, title: a.title }));
   const meLite = user && profile ? { id: user.id, name: profile.name, handle: profile.handle, avatar_url: profile.avatar_url, accent: profile.accent } : null;
   const viewer = user && profile ? { id: user.id, name: profile.name, handle: profile.handle, avatar_url: profile.avatar_url, accent: profile.accent } : null;
@@ -133,6 +137,7 @@ export default async function Home() {
         </div>
         {fanItems.length > 0 && <Fan3D items={fanItems} legend={{ fav: t.home.fanFav, drop: t.home.fanDrop, new: t.home.fanNew }} />}
       </section>
+      <MyDiscs items={myDiscs} guest={!user} />
       {!user && <HowSteps t={t} steps={t.how.home} />}
 
       <section className="section">
@@ -210,7 +215,7 @@ export default async function Home() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <span className="pf"><img className="cover" src={f.rel.cover_url ?? ""} alt={t.common.coverOf(f.rel.title)} loading="lazy" /></span>
                 <div className="t">{f.rel.title}</div>
-                <div className="m" style={{ display: "flex", alignItems: "center", gap: 6 }}><Avatar p={f.who} size={20} /><span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.who.handle}</span>{f.liked && <span style={{ color: "var(--like)" }}>♥</span>}<span className={`score s-${cls(f.overall)}`} style={{ marginLeft: "auto" }}>{f1(f.overall)}</span></div>
+                <div className="m" style={{ display: "flex", alignItems: "center", gap: 6 }}><Avatar p={f.who} size={20} /><span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.who.handle}</span>{f.liked && <span style={{ color: "var(--like)" }}>♥</span>}<span className={`score s-${cls(f.overall)}`} style={{ marginLeft: "auto" }}>{f1(f.overall, lang)}</span></div>
               </Link>
             ))}</Row>
           ) : <EmptyState icon="people" title={following.length ? t.home.friendsNothing : t.empty.friendsTitle} cta={{ href: "/amigos", label: following.length ? t.home.manageFriends : t.home.findFriends }} compact />}
