@@ -27,7 +27,7 @@ async function resize(file: File, maxW: number, maxH: number, square: boolean): 
   return new Promise((res) => cv.toBlob((b) => res(b!), "image/jpeg", 0.85));
 }
 
-export function ProfileForm({ profile, isNew }: { profile: Profile; isNew: boolean }) {
+export function ProfileForm({ profile, isNew, next }: { profile: Profile; isNew: boolean; next?: string }) {
   const { t } = useT();
   const [d, setD] = useState({
     name: profile.name, handle: profile.handle.startsWith("user_") ? "" : profile.handle, bio: profile.bio, city: profile.city,
@@ -62,7 +62,8 @@ export function ProfileForm({ profile, isNew }: { profile: Profile; isNew: boole
       if (!r.ok) { setError(r.error); return; }
       // Registro completado: la cuenta nace con un usuario provisional (user_…) y solo se deja una vez
       if (profile.handle.startsWith("user_")) track("signup_done");
-      router.push(`/u/${r.handle}`); router.refresh();
+      router.push(next ?? `/u/${r.handle}`); // quien venía de un disco vuelve a él
+      router.refresh();
     });
   }
 

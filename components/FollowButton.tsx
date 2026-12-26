@@ -14,7 +14,7 @@ export function FollowButton({ userId, initial, loggedIn, small = false }: { use
   const [on, setOn] = useAlMomento(initial, (v) => toggleFollow(userId, v), () => router.refresh());
   return (
     <button className={`btn ${small ? "sm" : ""} ${on ? "" : "primary"} ${on && recien ? "pulso" : ""}`} aria-pressed={on}
-      onClick={() => { if (!loggedIn) { router.push("/entrar?next=/amigos"); return; } setRecien(!on); setOn(!on); }}>
+      onClick={() => { if (!loggedIn) { router.push(`/entrar?next=${encodeURIComponent(location.pathname)}`); return; } setRecien(!on); setOn(!on); }}>
       {on && recien && <Hecho />}{on ? t.follow.following : t.follow.follow}
     </button>
   );

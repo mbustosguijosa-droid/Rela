@@ -17,7 +17,7 @@ export function FollowArtistButton({ artist, initial, loggedIn, small = false }:
   const [on, setOn] = useAlMomento(initial, (v) => toggleArtistFollow(artist, v), (v) => { aviso(v ? t.artist.followed(artist.name) : t.artist.unfollowed(artist.name)); router.refresh(); });
   return (
     <button className={`btn ${small ? "sm" : ""} ${on ? "" : "primary"} ${on && recien ? "pulso" : ""}`} aria-pressed={on}
-      onClick={() => { if (!loggedIn) { router.push(`/entrar?next=/artista/${artist.id}`); return; } setRecien(!on); setOn(!on); }}>
+      onClick={() => { if (!loggedIn) { router.push(`/entrar?next=${encodeURIComponent(location.pathname)}`); return; } setRecien(!on); setOn(!on); }}>
       {on && recien && <Hecho />}{on ? t.artist.following : t.artist.follow}
     </button>
   );

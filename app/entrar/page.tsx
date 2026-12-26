@@ -5,6 +5,7 @@ import { LoginForm } from "@/components/LoginForm";
 import { NoteMark } from "@/components/Logo";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
+import { rutaSegura, uno } from "@/lib/rutas";
 import type { Dict } from "@/lib/i18n";
 
 export async function generateMetadata(): Promise<Metadata> { const { t, lang } = await getT(); return { title: t.login.title, description: metaDesc(lang, "entrar") }; }
@@ -21,8 +22,8 @@ function explain(t: Dict, msg = "") {
 }
 
 export default async function Entrar({ searchParams }: Props) {
-  const { next = "/", error, msg } = await searchParams;
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const { next, error, msg } = await searchParams;
+  const safeNext = rutaSegura(next);
   const [{ user }, { t }] = await Promise.all([getViewer(), getT()]);
   if (user) redirect(safeNext);
   return (
@@ -35,7 +36,7 @@ export default async function Entrar({ searchParams }: Props) {
       {error && (
         <div className="size-note" role="alert" style={{ marginTop: 16, borderColor: "var(--lo)" }}>
           <div><b style={{ color: "var(--lo)" }}>{t.login.failed}</b>
-            <span>{explain(t, msg) ?? t.login.retry}</span></div>
+            <span>{explain(t, uno(msg)) ?? t.login.retry}</span></div>
         </div>
       )}
       <section className="section"><LoginForm next={safeNext} /></section>
