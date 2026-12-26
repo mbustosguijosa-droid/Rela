@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getViewer, type Profile } from "@/lib/auth";
-import { supabaseServer } from "@/lib/supabase/server";
+import { getViewer, perfilDe } from "@/lib/auth";
 import { releasesByIds, type ReleaseRow } from "@/lib/releases";
 import { getFollowedArtists, getFollowing, getReviews } from "@/lib/reviews";
 import { cls, f1, nf } from "@/lib/format";
@@ -27,16 +26,9 @@ import { EmptyState } from "@/components/EmptyState";
 
 type Props = { params: Promise<{ handle: string }> };
 
-async function loadProfile(handle: string) {
-  const sb = await supabaseServer();
-  if (!sb) return null;
-  const { data } = await sb.from("profiles").select("*").eq("handle", handle.toLowerCase()).maybeSingle<Profile>();
-  return data;
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
-  const [p, { t }] = await Promise.all([loadProfile(handle), getT()]);
+  const [p, { t }] = await Promise.all([perfilDe(handle).catch(() => null), getT()]);
   return p ? { title: `${p.name || p.handle} (@${p.handle})`, description: p.bio || t.profile.metaDesc(p.handle) } : { title: t.profile.notFound };
 }
 
@@ -54,7 +46,7 @@ type Stats = { n: number; scored: number; mean: number | null; under: number; cu
 
 export default async function ProfilePage({ params }: Props) {
   const { handle } = await params;
-  const p = await loadProfile(handle);
+  const p = await perfilDe(handle);
   if (!p) notFound();
   const [{ sb, user }, { t, locale, lang }] = await Promise.all([getViewer(), getT()]);
   if (!sb) notFound();

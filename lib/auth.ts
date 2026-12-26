@@ -21,4 +21,13 @@ export const getViewer = cache(async () => {
   return { sb, user, profile } as const;
 });
 
+/** Perfil público por su @usuario; null si no existe. Si la base de datos falla, falla: no es lo mismo que no existir. */
+export const perfilDe = cache(async (handle: string): Promise<Profile | null> => {
+  const sb = await supabaseServer();
+  if (!sb) return null;
+  const { data, error } = await sb.from("profiles").select("*").eq("handle", handle.toLowerCase()).maybeSingle<Profile>();
+  if (error) throw new Error(`perfil: ${error.message}`);
+  return data;
+});
+
 export const needsHandle = (p: Profile | null) => !!p && p.handle.startsWith("user_");

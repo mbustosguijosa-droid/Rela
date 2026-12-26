@@ -1,5 +1,5 @@
 /** Se ve al instante al tocar un enlace, mientras llega la página. */
-export default function Loading() {
+export function Cargando() {
   return (
     <div className="wrap sk-page" aria-busy="true" aria-live="polite">
       <div className="sk sk-title" />

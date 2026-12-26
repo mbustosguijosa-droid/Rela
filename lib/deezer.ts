@@ -37,6 +37,7 @@ export type Album = AlbumSummary & {
   link: string;
 };
 
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -118,6 +119,10 @@ export async function getAlbum(id: string | number, estricto = false) {
 export async function getArtist(id: string | number, estricto = false) {
   return get<Artist>(`/artist/${id}`, 3600, estricto);
 }
+
+/** Para la página y su layout, que preguntan lo mismo: una sola vez por visita. Si Deezer no responde, falla. */
+export const fichaDisco = cache((id: string) => getAlbum(id, true));
+export const fichaArtista = cache((id: string) => getArtist(id, true));
 
 export async function getArtistReleases(id: string | number) {
   const r = await get<{ data: AlbumSummary[] }>(`/artist/${id}/albums?limit=100`);

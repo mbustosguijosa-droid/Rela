@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
-import { getArtist, getArtistReleases, tier } from "@/lib/deezer";
+import { fichaArtista, getArtistReleases, tier } from "@/lib/deezer";
 import { Poster } from "@/components/Poster";
 import { FollowArtistButton } from "@/components/FollowArtistButton";
 import { getViewer } from "@/lib/auth";
@@ -21,7 +21,7 @@ type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ apostar
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const [ar, { t }] = await Promise.all([getArtist(id), getT()]);
+  const [ar, { t }] = await Promise.all([fichaArtista(id).catch(() => null), getT()]);
   if (!ar) return { title: t.artist.label };
   const img = ar.picture_big ? [{ url: ar.picture_big, width: 500, height: 500, alt: ar.name }] : undefined;
   const description = t.artist.metaDesc(ar.name);
@@ -36,7 +36,7 @@ export default async function ArtistPage({ params, searchParams }: Props) {
   const betOpen = !!(await searchParams)?.apostar;
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
-  const [ar, releases, related, viewer] = await Promise.all([getArtist(id, true), getArtistReleases(id), getRelated(id, 12), getViewer()]);
+  const [ar, releases, related, viewer] = await Promise.all([fichaArtista(id), getArtistReleases(id), getRelated(id, 12), getViewer()]);
   const { t, locale } = await getT();
   if (!ar) notFound();
   const followed = viewer.sb ? await getFollowedArtists(viewer.sb, viewer.user?.id) : [];
