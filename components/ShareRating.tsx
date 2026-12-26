@@ -6,6 +6,7 @@ import { track } from "./Analytics";
 import { useT } from "./I18n";
 import { Hecho } from "./Oficio";
 import { aviso } from "./Avisos";
+import { useAtrasCierra } from "./atrasCierra";
 import type { RatingState } from "./TrackRater";
 import { f1 as fmt1 } from "@/lib/format";
 import { SITE } from "@/lib/site";
@@ -330,6 +331,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
   }
   // Ventana accesible: el foco entra al abrir, no se escapa con Tab y vuelve al botón que la abrió al cerrar.
   const box = useRef<HTMLDivElement>(null);
+  useAtrasCierra(onClose);
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
