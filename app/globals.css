@@ -49,7 +49,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; lette
 }
 
 /* Comunes */
-main { min-height: 70vh; min-height: 70svh }
+main { min-height: 70vh; min-height: 70svh; display: flow-root }
 .section { padding-block: 28px 8px }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px }
 .sec-head h2 { font-size: 13px; font-family: var(--f-body); font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted) }
@@ -820,7 +820,7 @@ a, button, [role="button"], label, summary { touch-action: manipulation; -webkit
 .sk { background: linear-gradient(100deg, var(--surface-2) 30%, color-mix(in srgb, var(--surface-2) 60%, var(--surface)) 50%, var(--surface-2) 70%); background-size: 300% 100%; animation: sk 1.2s linear infinite; border-radius: 10px }
 @keyframes sk { from { background-position: 100% 0 } to { background-position: 0 0 } }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none } }
-.sk-page { padding-top: 36px }
+.sk-page { padding-top: 36px; min-height: 100vh } /* el pie no asoma mientras carga: si no, salta al llegar la página */
 .sk-title { height: 44px; width: min(420px, 80%); margin-bottom: 12px }
 .sk-line { height: 14px; width: min(300px, 60%); margin-bottom: 26px }
 .sk-t { height: 13px; width: 80%; margin-top: 10px } .sk-a { height: 11px; width: 55%; margin-top: 6px }

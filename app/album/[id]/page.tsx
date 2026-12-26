@@ -83,7 +83,8 @@ export default async function AlbumPage({ params, searchParams }: Props) {
   const featured = sort === "hot" ? reviews[0] : null;
   const fans = artist?.nb_fan ?? 0;
   const ti = tier(fans);
-  const date = new Date(a.release_date + "T12:00").toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  // Hay discos sin fecha en Deezer (vacía o «0000-00-00»): entonces no se enseña ninguna
+  const cuando = new Date(a.release_date + "T12:00"), date = isNaN(+cuando) ? "" : ` · ${cuando.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })}`;
   const viewer = user && profile ? { id: user.id, name: profile.name, handle: profile.handle, avatar_url: profile.avatar_url, accent: profile.accent } : null;
 
   return (
@@ -99,7 +100,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
         <div className="wrap album-head disc-head">
           <PortadaDisco src={a.cover_big} alt={t.common.coverOf(a.title)} />
           <div style={{ minWidth: 0 }}>
-            <p className="eyebrow"><span>{t.kind[a.record_type] ?? t.kind.disc} · {date}{a.genres?.data?.[0] ? ` · ${a.genres.data[0].name}` : ""}</span><span className={`tier ${ti.k}`}>{t.tier[ti.k]}</span></p>
+            <p className="eyebrow"><span>{t.kind[a.record_type] ?? t.kind.disc}{date}{a.genres?.data?.[0] ? ` · ${a.genres.data[0].name}` : ""}</span><span className={`tier ${ti.k}`}>{t.tier[ti.k]}</span></p>
             <h1>{a.title}</h1>
             <p className="byline" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}><Link href={`/artista/${a.artist.id}`}>{a.artist.name}</Link>
               <FollowArtistButton small artist={{ id: a.artist.id, name: a.artist.name, picture: artist?.picture_medium ?? null, fans: artist?.nb_fan ?? null }} initial={followedArtists.some((f) => Number(f.artist_id) === a.artist.id)} loggedIn={!!user} /></p>
@@ -137,7 +138,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
           loggedIn={!!user}
           inTop4={!!profile?.favorites?.map(Number).includes(releaseId)}
           inLoop={Number(profile?.loop_release_id) === releaseId}
-          album={{ title: a.title, artist: a.artist.name, year: (a.release_date || "").slice(0, 4), cover: a.cover_big }}
+          album={{ title: a.title, artist: a.artist.name, year: isNaN(+cuando) ? "" : a.release_date.slice(0, 4), cover: a.cover_big }}
           viewer={viewer ? { handle: viewer.handle, name: viewer.name, avatar_url: viewer.avatar_url, accent: viewer.accent } : null}
         >
           {featured && (

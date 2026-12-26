@@ -117,3 +117,19 @@ body:has(.top .search input:focus) #contenido::after { opacity: .62 }
   .hecho > *, .pulso, .pulso::after, .rate-done { animation: none }
   .online-now .online-faces { --abre: 0 !important }
 }
+
+/* ---------- Crítica del 26 de diciembre ---------- */
+/* Tableta y ventanas estrechas: el menú ya lleva todas las secciones; así caben el buscador y «Entrar» sin desbordar */
+@media (min-width: 761px) and (max-width: 1080px) { .top .nav { display: none } .top .search { flex: 1 1 auto; max-width: 420px } }
+@media (max-width: 345px) { .top .bar { gap: 3px } .top .logo .wordmark { font-size: 20px } }
+/* Con una ventana abierta, lo de detrás no se mueve */
+html:has(.modal[aria-modal="true"]) { overflow: hidden; scrollbar-gutter: stable }
+/* El × de quitar la nota: 44 × 44 al dedo, sin pisar la barra */
+@media (max-width: 520px) { .track .strip-wrap { padding-right: 34px } .strip-clear::after { inset: -12px -10px -12px -14px } }
+/* «@usuario» es un solo campo, no una caja dentro de otra */
+.paper .handle-input { background: var(--surface); border: var(--ink); border-radius: 6px }
+.paper .handle-input input { border: 0; background: none; box-shadow: none }
+.paper .handle-input:focus-within { outline: 2.5px solid var(--brand); outline-offset: 3px }
+.paper .handle-input input:focus-visible { outline: none }
+.out-links a { padding-block: 5px }
+[data-estado] { overflow-wrap: anywhere }

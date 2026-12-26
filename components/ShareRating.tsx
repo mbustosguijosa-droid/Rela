@@ -217,7 +217,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       } else {
         coverAt(140, 230, 800, 20);
         c.fillStyle = ink; c.font = `800 76px ${disp}`; const y = wrap(c, album.title, 90, 1150, 900, 80, 2);
-        c.fillStyle = mute; c.font = `500 40px ${body}`; c.fillText(fit(c, `${album.artist} · ${album.year}`, 900), 90, y + 10);
+        c.fillStyle = mute; c.font = `500 40px ${body}`; c.fillText(fit(c, [album.artist, album.year].filter(Boolean).join(" · "), 900), 90, y + 10);
         c.fillStyle = totalCol; c.font = `800 200px ${disp}`; bigNum(total, 80, 1520);
         const sw = bigW(total); c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText("/10", 80 + sw + 10, 1520);
         if (top.length && album.tracks.length > 1) {

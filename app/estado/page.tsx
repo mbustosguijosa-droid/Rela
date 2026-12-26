@@ -100,7 +100,7 @@ export default async function Estado() {
   const checks = await runChecks();
   const allOk = checks.every((c) => c.ok);
   return (
-    <div className="wrap">
+    <div className="wrap" data-estado>
       <section className="hello">
         <h1>{allOk ? <>Todo <em>en orden</em></> : "Hay algo por revisar"}</h1>
         <p>Comprobación de la configuración de Rela.</p>
