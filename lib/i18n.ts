@@ -416,6 +416,7 @@ const es = {
     pick: "Elige tu color", mode: "Estilo", auto: "Auto", paper: "Papel", night: "Noche", custom: "Otro color…", reset: "Volver al coral",
     names: { coral: "Coral", purple: "Morado", pink: "Rosa", red: "Rojo", orange: "Naranja", amber: "Ámbar", lime: "Lima", green: "Verde", teal: "Turquesa", sky: "Celeste", blue: "Azul" } as Record<string, string>,
   },
+  fallo: { title: "Esta página no ha cargado", text: "El catálogo de música no responde. Suele durar unos segundos.", retry: "Volver a probar" },
   notFound: { title: "No encontramos esta página", text: "Puede que el disco ya no esté en el catálogo.", other: "Busca otro" },
   time: { now: "ahora", m: (n: number) => `hace ${n} min`, h: (n: number) => `hace ${n} h`, d: (n: number) => `hace ${n} d`, mo: (n: number) => `hace ${n} mes`, y: (n: number) => `hace ${n} a` },
   errors: {
@@ -834,6 +835,7 @@ const en: Dict = {
     pick: "Pick your colour", mode: "Style", auto: "Auto", paper: "Paper", night: "Night", custom: "Another colour…", reset: "Back to coral",
     names: { coral: "Coral", purple: "Purple", pink: "Pink", red: "Red", orange: "Orange", amber: "Amber", lime: "Lime", green: "Green", teal: "Teal", sky: "Sky", blue: "Blue" },
   },
+  fallo: { title: "This page didn't load", text: "The music catalogue isn't responding. It usually lasts a few seconds.", retry: "Try again" },
   notFound: { title: "We couldn't find this page", text: "The record may no longer be in the catalogue.", other: "Search for another" },
   time: { now: "now", m: (n) => `${n} min ago`, h: (n) => `${n} h ago`, d: (n) => `${n} d ago`, mo: (n) => `${n} mo ago`, y: (n) => `${n} y ago` },
   errors: {

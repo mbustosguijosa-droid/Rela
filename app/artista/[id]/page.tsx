@@ -36,7 +36,7 @@ export default async function ArtistPage({ params, searchParams }: Props) {
   const betOpen = !!(await searchParams)?.apostar;
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
-  const [ar, releases, related, viewer] = await Promise.all([getArtist(id), getArtistReleases(id), getRelated(id, 12), getViewer()]);
+  const [ar, releases, related, viewer] = await Promise.all([getArtist(id, true), getArtistReleases(id), getRelated(id, 12), getViewer()]);
   const { t, locale } = await getT();
   if (!ar) notFound();
   const followed = viewer.sb ? await getFollowedArtists(viewer.sb, viewer.user?.id) : [];

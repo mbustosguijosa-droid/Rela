@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function QuizPage({ params }: Props) {
   const { id } = await params; if (!/^\d+$/.test(id)) notFound();
-  const [ar, { sb, user }, { t, locale }] = await Promise.all([getArtist(id), getViewer(), getT()]);
+  const [ar, { sb, user }, { t, locale }] = await Promise.all([getArtist(id, true), getViewer(), getT()]);
   if (!ar) notFound();
   const { data: rows } = sb ? await sb.from("quiz_scores").select("user_id, score, correct, total, seconds").eq("artist_id", ar.id).order("correct", { ascending: false }).order("seconds", { ascending: true }).order("score", { ascending: false }).limit(10) : { data: [] };
   const { data: people } = sb && rows?.length ? await sb.from("profiles").select("id, handle, name, avatar_url, accent").in("id", rows.map((r) => r.user_id)) : { data: [] };

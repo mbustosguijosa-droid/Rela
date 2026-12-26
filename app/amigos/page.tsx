@@ -7,6 +7,7 @@ import { releasesByIds } from "@/lib/releases";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { CopyInvite } from "@/components/CopyInvite";
+import { uno } from "@/lib/rutas";
 import { getT } from "@/lib/i18n-server";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> { const { t, lang } 
 type Props = { searchParams: Promise<{ q?: string }> };
 
 export default async function Amigos({ searchParams }: Props) {
-  const { q = "" } = await searchParams;
+  const q = uno((await searchParams).q) ?? "";
   const [{ sb, user }, { t }] = await Promise.all([getViewer(), getT()]);
   if (!sb) return (
     <div className="wrap">

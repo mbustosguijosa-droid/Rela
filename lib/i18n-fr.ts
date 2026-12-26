@@ -169,6 +169,7 @@ export const fr: DeepPartial<Dict> = {
     connectTitle: "Connecte ta musique", connectCta: "Connecter ma musique", becauseListen: (n) => `Parce que tu écoutes ${n}`, open: "Ouvrir",
   },
   theme: { mode: "Style", paper: "Papier", night: "Nuit", pick: "Choisis ta couleur", custom: "Une autre couleur…", reset: "Revenir au corail", names: { coral: "Corail", purple: "Violet", pink: "Rose", red: "Rouge", orange: "Orange", amber: "Ambre", lime: "Citron vert", green: "Vert", teal: "Turquoise", sky: "Ciel", blue: "Bleu" } },
+  fallo: { title: "Cette page ne se charge pas", text: "Le catalogue musical ne répond pas. En général, ça ne dure que quelques secondes.", retry: "Réessayer" },
   notFound: { title: "Page introuvable", text: "Le disque n'est peut-être plus dans le catalogue.", other: "En chercher un autre" },
   time: { now: "à l'instant", m: (n) => `il y a ${n} min`, h: (n) => `il y a ${n} h`, d: (n) => `il y a ${n} j`, mo: (n) => `il y a ${n} mois`, y: (n) => `il y a ${n} an${n > 1 ? "s" : ""}` },
   play: { setupTitle: "Ce jeu n'est pas encore branché", setupText: "On le prépare. En attendant, essaie un autre jeu ou défie quelqu'un à l'AUX Battle.", otherGames: "Voir tous les jeux" },

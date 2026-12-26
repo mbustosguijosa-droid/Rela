@@ -71,10 +71,11 @@ export function cached<A extends unknown[], R>(fn: (...a: A) => Promise<R[]>, ke
  * que antes se quedaba guardado en caché una hora y hacía desaparecer artistas y discos: ahora se reintenta
  * sin caché, con esperas cortas, y los errores nunca se dan por buenos.
  */
-async function get<T>(path: string, revalidate = 3600): Promise<T | null> {
+async function get<T>(path: string, revalidate = 3600, estricto = false): Promise<T | null> {
+  let lentas = 0;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      const res = await deezerFetch(API + path, attempt === 0 ? { next: { revalidate } } : { cache: "no-store" });
+      const res = await deezerFetch(API + path, { ...(attempt === 0 ? { next: { revalidate } } : { cache: "no-store" as const }), signal: AbortSignal.timeout(6000) });
       if (!res.ok) { await wait(300 * (attempt + 1)); continue; }
       const data = await res.json();
       if (data && typeof data === "object" && "error" in data) {
@@ -83,15 +84,18 @@ async function get<T>(path: string, revalidate = 3600): Promise<T | null> {
         await wait(400 * (attempt + 1)); continue; // saturado u otro fallo temporal: reintentar
       }
       return data as T;
-    } catch {
+    } catch (e) {
+      if ((e as Error)?.name === "TimeoutError" && ++lentas > 1) break; // no contesta: no se deja a la persona esperando más
       await wait(300 * (attempt + 1));
     }
   }
+  // «No responde» no es «no existe»: la página enseña un error con reintento en vez de decir que el disco no está
+  if (estricto) throw new Error("Deezer no responde");
   return null;
 }
 
-export async function searchAlbums(q: string, limit = 24) {
-  const r = await get<{ data: AlbumSummary[] }>(`/search/album?q=${encodeURIComponent(q)}&limit=${limit}`, 600);
+export async function searchAlbums(q: string, limit = 24, estricto = false) {
+  const r = await get<{ data: AlbumSummary[] }>(`/search/album?q=${encodeURIComponent(q)}&limit=${limit}`, 600, estricto);
   return r?.data ?? [];
 }
 
@@ -101,8 +105,8 @@ export async function searchArtists(q: string, limit = 8) {
 }
 
 /** La ficha de un disco con todas sus canciones: dentro del disco Deezer solo manda las 25 primeras. */
-export async function getAlbum(id: string | number) {
-  const a = await get<Album>(`/album/${id}`);
+export async function getAlbum(id: string | number, estricto = false) {
+  const a = await get<Album>(`/album/${id}`, 3600, estricto);
   if (!a?.tracks?.data) return a;
   if (a.nb_tracks > a.tracks.data.length) {
     const all = await get<{ data: Track[] }>(`/album/${id}/tracks?limit=500`);
@@ -111,8 +115,8 @@ export async function getAlbum(id: string | number) {
   return a;
 }
 
-export async function getArtist(id: string | number) {
-  return get<Artist>(`/artist/${id}`);
+export async function getArtist(id: string | number, estricto = false) {
+  return get<Artist>(`/artist/${id}`, 3600, estricto);
 }
 
 export async function getArtistReleases(id: string | number) {

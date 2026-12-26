@@ -6,6 +6,7 @@ import { SEED_ARTISTS } from "@/lib/seed";
 import { fmtDate } from "@/components/Poster";
 import { Poster } from "@/components/Poster";
 import { CultRow } from "@/components/CultRow";
+import { uno } from "@/lib/rutas";
 import { getT } from "@/lib/i18n-server";
 import { EmptyState } from "@/components/EmptyState";
 import { Row } from "@/components/Row";
@@ -15,11 +16,12 @@ export async function generateMetadata(): Promise<Metadata> { const { t, lang } 
 type Props = { searchParams: Promise<{ q?: string; tipo?: string; genero?: string; nivel?: string }> };
 
 export default async function Buscar({ searchParams }: Props) {
-  const { q = "", tipo = "todo", genero = "0", nivel = "todo" } = await searchParams;
+  const p = await searchParams;
+  const q = uno(p.q) ?? "", tipo = uno(p.tipo) ?? "todo", genero = uno(p.genero) ?? "0", nivel = uno(p.nivel) ?? "todo";
   const query = q.trim();
   const { t, locale } = await getT();
   const genre = GENRES.find((g) => String(g.id) === genero) ?? GENRES[0];
-  const [albums, artists] = query ? await Promise.all([searchAlbums(query, 40), searchArtists(query, 6)]) : [[], []];
+  const [albums, artists] = query ? await Promise.all([searchAlbums(query, 40, true), searchArtists(query, 6)]) : [[], []];
   const filtered = albums.filter((a) => tipo === "todo" || (tipo === "album" ? a.record_type === "album" : a.record_type !== "album"));
   const chip = (k: string, l: string) => (
     <Link className="btn" style={tipo === k ? { background: "var(--fg)", color: "var(--bg)" } : undefined} href={`/buscar?q=${encodeURIComponent(query)}&tipo=${k}`}>{l}</Link>

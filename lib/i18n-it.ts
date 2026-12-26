@@ -169,6 +169,7 @@ export const it: DeepPartial<Dict> = {
     connectTitle: "Collega la tua musica", connectCta: "Collega musica", becauseListen: (n) => `Perché ascolti ${n}`, open: "Apri",
   },
   theme: { mode: "Stile", paper: "Carta", night: "Notte", pick: "Scegli il tuo colore", custom: "Un altro colore…", reset: "Torna al corallo", names: { coral: "Corallo", purple: "Viola", pink: "Rosa", red: "Rosso", orange: "Arancione", amber: "Ambra", lime: "Lime", green: "Verde", teal: "Turchese", sky: "Celeste", blue: "Blu" } },
+  fallo: { title: "Questa pagina non si carica", text: "Il catalogo musicale non risponde. Di solito dura solo qualche secondo.", retry: "Riprova" },
   notFound: { title: "Pagina non trovata", text: "Forse il disco non è più nel catalogo.", other: "Cercane un altro" },
   time: { now: "ora", m: (n) => `${n} min fa`, h: (n) => `${n} h fa`, d: (n) => `${n} g fa`, mo: (n) => `${n} mesi fa`, y: (n) => `${n} anni fa` },
   play: { setupTitle: "Questo gioco non è ancora collegato", setupText: "Lo stiamo preparando. Intanto prova un altro gioco o sfida qualcuno a una AUX Battle.", otherGames: "Vedi tutti i giochi" },

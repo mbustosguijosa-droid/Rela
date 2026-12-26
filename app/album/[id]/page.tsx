@@ -12,6 +12,7 @@ import { getViewer } from "@/lib/auth";
 import { getFollowedArtists, getFollowing, getReviews, SORTS, type Sort } from "@/lib/reviews";
 import { FollowArtistButton } from "@/components/FollowArtistButton";
 import { cls, f1, nf } from "@/lib/format";
+import { uno } from "@/lib/rutas";
 import { getT } from "@/lib/i18n-server";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -19,7 +20,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ orden?: 
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { id } = await params;
-  const { de } = await searchParams;
+  const de = uno((await searchParams).de);
   const [a, { t, lang }] = await Promise.all([getAlbum(id), getT()]);
   if (!a) return { title: t.album.notFound };
   return {
@@ -33,10 +34,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function AlbumPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const { orden, pista } = await searchParams;
+  const p = await searchParams, orden = uno(p.orden), pista = uno(p.pista);
   const sort: Sort = (["hot", "new", "top", "debate"] as const).includes(orden as Sort) ? (orden as Sort) : "hot";
   if (!/^\d+$/.test(id)) notFound();
-  const a = await getAlbum(id);
+  const a = await getAlbum(id, true);
   if (!a) notFound();
   const releaseId = a.id;
   const [{ sb, user, profile }, { t, locale, lang }] = await Promise.all([getViewer(), getT()]);
