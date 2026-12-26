@@ -34,6 +34,35 @@ create policy "bloqueados no reaccionan" on public.review_reactions as restricti
 drop policy if exists "bloqueados no siguen" on public.follows;
 create policy "bloqueados no siguen" on public.follows as restrictive for insert to authenticated with check (not public.is_blocked(followee_id, auth.uid()));
 
+-- Tampoco cambiar lo que ya dejó allí antes del bloqueo. Quien modera sí puede.
+drop policy if exists "bloqueados no editan respuestas" on public.replies;
+create policy "bloqueados no editan respuestas" on public.replies as restrictive for update to authenticated using (true) with check (public.is_admin() or public.can_touch_review(review_id));
+drop policy if exists "bloqueados no cambian reacciones" on public.review_reactions;
+create policy "bloqueados no cambian reacciones" on public.review_reactions as restrictive for update to authenticated using (true) with check (public.can_touch_review(review_id));
+drop policy if exists "bloqueados no cambian ondas" on public.ear_waves;
+create policy "bloqueados no cambian ondas" on public.ear_waves as restrictive for update to authenticated using (true) with check (not public.is_blocked(to_id, auth.uid()));
+
+-- Lo ya publicado no se puede mover a otro sitio: era la forma de saltarse el bloqueo (y el ocultado del punto 4).
+-- Va sin "security definer" a propósito: así current_user dice quién escribe.
+create or replace function public.fixed_target() returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user in ('anon', 'authenticated') and to_jsonb(new) -> tg_argv[0] is distinct from to_jsonb(old) -> tg_argv[0] then
+    raise exception 'fixed_target' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.fixed_target() from public, anon, authenticated;
+drop trigger if exists fixed_target on public.reviews;
+create trigger fixed_target before update on public.reviews for each row execute function public.fixed_target('release_id');
+drop trigger if exists fixed_target on public.replies;
+create trigger fixed_target before update on public.replies for each row execute function public.fixed_target('review_id');
+drop trigger if exists fixed_target on public.review_reactions;
+create trigger fixed_target before update on public.review_reactions for each row execute function public.fixed_target('review_id');
+drop trigger if exists fixed_target on public.follows;
+create trigger fixed_target before update on public.follows for each row execute function public.fixed_target('followee_id');
+drop trigger if exists fixed_target on public.ear_waves;
+create trigger fixed_target before update on public.ear_waves for each row execute function public.fixed_target('to_id');
+
 -- Al bloquear, esa persona deja de seguirte
 create or replace function public.on_block() returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -44,7 +73,9 @@ revoke execute on function public.on_block() from public, anon, authenticated;
 drop trigger if exists unfollow_on_block on public.blocks;
 create trigger unfollow_on_block after insert on public.blocks for each row execute function public.on_block();
 
-/* ---------- 4. Una reseña ocultada no vuelve por borrarla y publicarla otra vez ---------- */
+/* ---------- 4. Lo ocultado no vuelve por borrarlo y publicarlo otra vez ---------- */
+-- Se apunta en el momento de ocultar. Si quien modera lo vuelve a mostrar, se olvida.
+-- Reseñas: se recuerda la persona y el disco (solo hay una reseña por disco).
 create table if not exists public.hidden_reviews (
   user_id uuid not null references public.profiles(id) on delete cascade,
   release_id bigint not null,
@@ -53,28 +84,59 @@ create table if not exists public.hidden_reviews (
 );
 alter table public.hidden_reviews enable row level security; -- sin políticas: solo la usa la base de datos
 
+-- Respuestas: puede haber varias, así que se recuerda el texto, sin contar mayúsculas, espacios ni signos.
+-- No se guarda el texto, solo su huella. Con otras palabras es una respuesta nueva, que se puede denunciar.
+create table if not exists public.hidden_replies (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  mark text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, mark)
+);
+alter table public.hidden_replies enable row level security;
+
+create or replace function public.text_mark(body text) returns text language sql immutable set search_path = public as $$
+  select md5(coalesce(nullif(regexp_replace(lower(body), '[^[:alnum:]]+', '', 'g'), ''), body))
+$$;
+revoke execute on function public.text_mark(text) from public, anon, authenticated;
+
 create or replace function public.remember_hidden() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if tg_op = 'INSERT' then
+  if tg_when = 'BEFORE' then
     if exists (select 1 from hidden_reviews where user_id = new.user_id and release_id = new.release_id) then new.hidden := true; end if;
-    return new;
-  elsif tg_op = 'UPDATE' then -- quien modera la vuelve a mostrar: se olvida
-    if old.hidden and not new.hidden then delete from hidden_reviews where user_id = new.user_id and release_id = new.release_id; end if;
-    return new;
+  elsif new.hidden and not old.hidden then
+    insert into hidden_reviews (user_id, release_id) values (new.user_id, new.release_id) on conflict do nothing;
+  elsif old.hidden and not new.hidden then
+    delete from hidden_reviews where user_id = new.user_id and release_id = new.release_id;
   end if;
-  -- Al borrar la cuenta entera el perfil ya no está, y no hay nada que recordar
-  if old.hidden and exists (select 1 from profiles where id = old.user_id) then
-    insert into hidden_reviews (user_id, release_id) values (old.user_id, old.release_id) on conflict do nothing;
-  end if;
-  return old;
+  return new;
 end $$;
 revoke execute on function public.remember_hidden() from public, anon, authenticated;
+drop trigger if exists remember_hidden_del on public.reviews;
 drop trigger if exists remember_hidden_in on public.reviews;
 create trigger remember_hidden_in before insert on public.reviews for each row execute function public.remember_hidden();
 drop trigger if exists remember_hidden_show on public.reviews;
 create trigger remember_hidden_show after update of hidden on public.reviews for each row execute function public.remember_hidden();
-drop trigger if exists remember_hidden_del on public.reviews;
-create trigger remember_hidden_del before delete on public.reviews for each row execute function public.remember_hidden();
+
+create or replace function public.remember_hidden_reply() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_when = 'BEFORE' then
+    if exists (select 1 from hidden_replies where user_id = new.user_id and mark = text_mark(new.body)) then new.hidden := true; end if;
+  elsif new.hidden and not old.hidden then
+    insert into hidden_replies (user_id, mark) values (new.user_id, text_mark(new.body)) on conflict do nothing;
+  elsif old.hidden and not new.hidden then
+    delete from hidden_replies where user_id = new.user_id and mark = text_mark(new.body);
+  end if;
+  return new;
+end $$;
+revoke execute on function public.remember_hidden_reply() from public, anon, authenticated;
+drop trigger if exists remember_hidden_in on public.replies;
+create trigger remember_hidden_in before insert or update of body on public.replies for each row execute function public.remember_hidden_reply();
+drop trigger if exists remember_hidden_show on public.replies;
+create trigger remember_hidden_show after update of hidden on public.replies for each row execute function public.remember_hidden_reply();
+
+-- Lo que ya estaba oculto antes de ejecutar este archivo también cuenta
+insert into public.hidden_reviews (user_id, release_id) select user_id, release_id from public.reviews where hidden on conflict do nothing;
+insert into public.hidden_replies (user_id, mark) select user_id, public.text_mark(body) from public.replies where hidden on conflict do nothing;
 
 /* ---------- 5. Las denuncias entran siempre abiertas ---------- */
 -- Desde la API se podía mandar una denuncia ya «descartada», que nadie veía en la cola.
