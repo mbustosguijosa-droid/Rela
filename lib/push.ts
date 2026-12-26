@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { DICTS } from "./i18n";
 import { SITE } from "./site";
 import { avisoPermitido } from "./imagenes";
+import { codigoBaja } from "./baja";
+import { correoResumen } from "./correo";
 
 /* Avisos fuera de la web: al móvil (Web Push) y por correo (Resend).
    Cada uno se activa solo si su clave está en Vercel; si falta, no hace nada. */
@@ -58,20 +60,11 @@ export async function sendPush(admin: SupabaseClient, userId: string, msg: { tit
   return sent;
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-
 /** Correo con Resend. Remitente configurable con EMAIL_FROM (dominio verificado en Resend). */
-export async function sendEmail(to: string, subject: string, lines: { text: string; url: string }[]) {
+async function sendEmail(correo: ReturnType<typeof correoResumen>) {
   const key = process.env.RESEND_API_KEY; if (!key) return false;
-  const items = lines.map((l) => `<li style="margin:0 0 10px"><a href="${SITE}${l.url}" style="color:#1a1a1a">${esc(l.text)}</a></li>`).join("");
-  const html = `<div style="font-family:Georgia,serif;background:#f4efe4;padding:28px;color:#1a1a1a">
-<h1 style="font-family:Helvetica,Arial,sans-serif;font-size:22px;margin:0 0 6px">Rela Music</h1>
-<p style="margin:0 0 18px;color:#555">${esc(subject)}</p><ul style="padding-left:18px">${items}</ul>
-<p style="margin-top:22px"><a href="${SITE}/avisos" style="background:#1a1a1a;color:#f4efe4;padding:10px 16px;border-radius:99px;text-decoration:none">Ver todo en Rela</a></p>
-<p style="font-size:12px;color:#777;margin-top:26px">Puedes dejar de recibir este correo en ${esc(SITE)}/avisos.</p></div>`;
   const r = await fetch("https://api.resend.com/emails", {
-    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM || "Rela Music <onboarding@resend.dev>", to: [to], subject, html }),
+    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(correo),
   }).catch(() => null);
   return !!r?.ok;
 }
@@ -91,7 +84,8 @@ export async function weeklyDigest(admin: SupabaseClient) {
     const { data: u } = await admin.auth.admin.getUserById(uid);
     const email = u?.user?.email; if (!email) continue;
     const lines = (await Promise.all(list.map((n) => notifText(admin, n)))).filter((x): x is NonNullable<typeof x> => !!x).map((m) => ({ text: `${m.title}: ${m.body}`, url: m.url }));
-    if (lines.length && await sendEmail(email, `Tienes ${list.length} aviso${list.length > 1 ? "s" : ""} esta semana`, lines)) sent++;
+    if (!lines.length) continue;
+    if (await sendEmail(correoResumen({ to: email, from: process.env.EMAIL_FROM || "Rela Music <onboarding@resend.dev>", site: SITE, t: DICTS.es, n: list.length, lines, baja: codigoBaja(uid) }))) sent++;
   }
   return sent;
 }

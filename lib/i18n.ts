@@ -33,6 +33,8 @@ const es = {
     notifWave: (k: string) => `ha reaccionado a tu perfil: ${k}`, notifMatch: "y tú os habéis reaccionado: hay conexión",
     menu: "Frecuencias", menuSub: "gente que suena como tú",
   },
+  /** Correo semanal y la página para dejarlo. */
+  mail: { subject: (n: number) => `Tienes ${n} ${n === 1 ? "aviso" : "avisos"} esta semana`, seeAll: "Ver todo en Rela", why: "Recibes este correo porque tienes activado el resumen semanal.", stop: "Dejar de recibirlo", offTitle: "Resumen semanal por correo", offText: "¿Quieres dejar de recibirlo? El resto de avisos sigue igual.", offButton: "Dejar de recibirlo", doneTitle: "Listo, no te llegará más", doneText: "Hemos desactivado el resumen semanal. Si cambias de idea, puedes volver a activarlo en tus avisos.", badText: "Este enlace ya no vale. Puedes desactivar el correo en tus avisos.", settings: "Ir a mis avisos" },
   alerts: {
     title: "Avisos fuera de Rela", push: "En este dispositivo", pushHelp: "Te avisamos al momento cuando alguien responde, te sigue o gana tu apuesta.",
     on: "Activar", off: "Desactivar", blocked: "Los avisos están bloqueados en tu navegador. Puedes permitirlos en los ajustes del sitio.",
@@ -452,6 +454,7 @@ const en: Dict = {
     notifWave: (k: string) => `reacted to your profile: ${k}`, notifMatch: "and you reacted to each other: it's a connection",
     menu: "Frequencies", menuSub: "people who sound like you",
   },
+  mail: { subject: (n) => `You have ${n} ${n === 1 ? "alert" : "alerts"} this week`, seeAll: "See everything on Rela", why: "You get this email because your weekly summary is on.", stop: "Stop receiving it", offTitle: "Weekly email summary", offText: "Do you want to stop receiving it? Your other alerts stay the same.", offButton: "Stop receiving it", doneTitle: "Done, you won't get it again", doneText: "We've turned off the weekly summary. If you change your mind, you can turn it back on in your alerts.", badText: "This link no longer works. You can turn the email off in your alerts.", settings: "Go to my alerts" },
   alerts: {
     title: "Alerts outside Rela", push: "On this device", pushHelp: "We'll tell you right away when someone replies, follows you or your bet hits.",
     on: "Turn on", off: "Turn off", blocked: "Notifications are blocked in your browser. You can allow them in the site settings.",
