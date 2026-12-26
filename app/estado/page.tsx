@@ -37,6 +37,8 @@ async function runChecks(): Promise<Check[]> {
         if (e) missing.push(t);
       }
       checks.push({ name: "Tablas de Rela", ok: missing.length === 0, detail: missing.length ? `Faltan: ${missing.join(", ")}. Ejecuta en Supabase los archivos SQL que falten (schema.sql y después los numerados de la carpeta supabase, en orden).` : `Las ${tables.length + 1} tablas están creadas.` });
+      const { error: sin016 } = await sb!.from("club_messages").select("hidden", { head: true }).limit(1);
+      checks.push({ name: "Denunciar mensajes de los clubes", ok: !sin016, detail: sin016 ? "Falta ejecutar supabase/016_denuncias_clubes.sql. Mientras tanto, el botón no se enseña." : "Activado." });
     } catch (e) {
       checks.push({ name: "Conexión con la base de datos", ok: false, detail: `No se pudo conectar: ${(e as Error).message}` });
     }

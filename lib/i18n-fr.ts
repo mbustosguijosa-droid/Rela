@@ -174,4 +174,5 @@ export const fr: DeepPartial<Dict> = {
   time: { now: "à l'instant", m: (n) => `il y a ${n} min`, h: (n) => `il y a ${n} h`, d: (n) => `il y a ${n} j`, mo: (n) => `il y a ${n} mois`, y: (n) => `il y a ${n} an${n > 1 ? "s" : ""}` },
   play: { setupTitle: "Ce jeu n'est pas encore branché", setupText: "On le prépare. En attendant, essaie un autre jeu ou défie quelqu'un à l'AUX Battle.", otherGames: "Voir tous les jeux" },
   errors: { later: "Ce n'est pas disponible pour le moment. Réessaie un peu plus tard.", offline: "Connexion impossible. Vérifie ta connexion et réessaie.", login: "Connecte-toi pour faire ça.", noRecord: "Disque introuvable.", noTrack: "Une chanson n'a pas pu être enregistrée. Recharge la page et note-la à nouveau.", selfFollow: "Tu ne peux pas te suivre toi-même.", handleTaken: "Ce nom d'utilisateur est déjà pris.", cantPublish: "Impossible de publier." },
+  clubs: { reported: "Merci. Nous allons examiner ce message.", hiddenNote: "Masqué pendant l'examen : tu es la seule personne à le voir." },
 };

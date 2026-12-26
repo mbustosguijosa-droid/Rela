@@ -4,6 +4,7 @@ import { logTech } from "@/lib/log";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { screen } from "@/lib/moderation";
+import { TABLA_OCULTABLE, type Denunciable } from "@/lib/denuncias";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { ensureRelease } from "@/lib/releases";
@@ -179,7 +180,7 @@ export async function addReply(reviewId: string, body: string): Promise<{ ok: tr
 }
 
 const REASONS = ["spam", "odio", "sexual", "suplanta", "otro"];
-export async function report(targetType: "review" | "reply" | "profile" | "conversation", targetId: string, reason = ""): Promise<Result> {
+export async function report(targetType: Denunciable, targetId: string, reason = ""): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   const { error } = await v.sb.from("reports").insert({ reporter_id: v.user.id, target_type: targetType, target_id: targetId, reason: REASONS.includes(reason) ? reason : "" });
   if (error?.code === "23505") return { ok: false, error: (await getT()).t.grow.alreadyReported };
@@ -195,9 +196,9 @@ export async function markNotifsRead(): Promise<Result> {
 }
 
 /* ---------- Moderación (solo admins; la base de datos lo vuelve a comprobar) ---------- */
-export async function moderate(targetType: "review" | "reply" | "profile" | "conversation", targetId: string, action: "hide" | "restore" | "dismiss"): Promise<Result> {
+export async function moderate(targetType: Denunciable, targetId: string, action: "hide" | "restore" | "dismiss"): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
-  const table = targetType === "review" ? "reviews" : targetType === "reply" ? "replies" : null;
+  const table = TABLA_OCULTABLE[targetType];
   if (table && action !== "dismiss") {
     const { error } = await v.sb.from(table).update({ hidden: action === "hide" }).eq("id", targetId);
     if (error) return { ok: false, error: await errText(error) };

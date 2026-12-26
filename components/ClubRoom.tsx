@@ -5,14 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { joinClub, sendClubMessage, findAlbums, setClubAlbum } from "@/app/actions";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { puedeDenunciar } from "@/lib/denuncias";
 import { Avatar } from "./Avatar";
+import { ReportButton } from "./ReportButton";
 import { useT } from "./I18n";
 import { aviso } from "./Avisos";
 import { intenta } from "./alMomento";
 import { timeAgoT } from "@/lib/i18n";
 
 type Person = { id: string; handle: string; name: string; avatar_url: string | null; accent: string };
-type Msg = { id: string; club_id: string; channel: string; user_id: string; body: string; created_at: string };
+type Msg = { id: string; club_id: string; channel: string; user_id: string; body: string; created_at: string; hidden?: boolean };
 type Props = {
   club: { id: string; slug: string; name: string; description: string; owner_id: string };
   channel: string; initial: Msg[]; members: Person[]; authors: Person[]; me: string | null; isMember: boolean;
@@ -73,7 +75,7 @@ export function ClubRoom({ club, channel, initial, members, authors, me, isMembe
             return (
               <div key={m.id} className={`cmsg ${grouped ? "grouped" : ""}`}>
                 {!grouped && <Avatar p={p ?? null} size={34} />}
-                <div>{!grouped && <p className="cmsg-head"><b>{p?.name || p?.handle || "·"}</b><small>{timeAgoT(t, m.created_at)}</small></p>}<p className="cmsg-body">{m.body}</p></div>
+                <div>{!grouped && <p className="cmsg-head"><b>{p?.name || p?.handle || "·"}</b><small>{timeAgoT(t, m.created_at)}</small></p>}<p className="cmsg-body">{m.body}</p>{m.hidden && <small className="cmsg-note">{t.clubs.hiddenNote}</small>}{puedeDenunciar(m, me) && <ReportButton type="club_message" id={m.id} done={t.clubs.reported} />}</div>
               </div>
             );
           }) : <p className="muted club-empty">{t.clubs.noMessages}</p>}

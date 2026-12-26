@@ -194,7 +194,7 @@ const es = {
     gradeLabel: (g: string) => `Nota ${g}`, bestStreak: (n: number) => `Mejor racha ×${n}`, fastest: (s: string) => `Más rápida: ${s} s`, recap: "Las canciones de la partida",
   },
 
-  clubs: {
+  clubs: { reported: "Gracias. Revisaremos este mensaje.", hiddenNote: "Oculto mientras lo revisamos: solo lo ves tú.",
     nav: "Clubs", title: "Clubs de escucha", sub: "Grupos pequeños que escuchan un disco a la semana y lo comentan en directo, canal a canal.",
     create: "Crear un club", name: "Nombre", namePh: "Indie de domingo", desc: "De qué va", descPh: "Un disco nuevo cada semana, de lo pequeño a lo raro.", creating: "Creando…",
     join: "Unirme", leave: "Salir", members: (n: number) => `${n} ${n === 1 ? "miembro" : "miembros"}`, mine: "Tus clubs", all: "Clubs abiertos", empty: "Aún no hay clubs. Crea el primero.",
@@ -613,7 +613,7 @@ const en: Dict = {
     gradeLabel: (g) => `Grade ${g}`, bestStreak: (n) => `Best streak ×${n}`, fastest: (s) => `Fastest: ${s} s`, recap: "This game's songs",
   },
 
-  clubs: {
+  clubs: { reported: "Thanks. We'll review this message.", hiddenNote: "Hidden while we review it: only you can see it.",
     nav: "Clubs", title: "Listening clubs", sub: "Small groups that listen to one record a week and talk about it live, channel by channel.",
     create: "Create a club", name: "Name", namePh: "Sunday indie", desc: "What it's about", descPh: "A new record every week, from small to strange.", creating: "Creating…",
     join: "Join", leave: "Leave", members: (n) => `${n} ${n === 1 ? "member" : "members"}`, mine: "Your clubs", all: "Open clubs", empty: "No clubs yet. Create the first one.",

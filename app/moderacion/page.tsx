@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { timeAgoT } from "@/lib/i18n";
+import { TABLA_OCULTABLE, type Denunciable } from "@/lib/denuncias";
 import { isAdmin } from "@/lib/community";
 import { ModButtons } from "@/components/ModButtons";
 
 export const metadata: Metadata = { title: "Moderación", robots: { index: false } };
 
-type Rep = { id: string; reporter_id: string; target_type: "review" | "reply" | "profile" | "conversation"; target_id: string; reason: string; status: string; note?: string | null; created_at: string };
+type Rep = { id: string; reporter_id: string; target_type: Denunciable; target_id: string; reason: string; status: string; note?: string | null; created_at: string };
 
 export default async function Moderacion() {
   const [{ sb, user }, { t }] = await Promise.all([getViewer(), getT()]);
@@ -20,13 +21,17 @@ export default async function Moderacion() {
   const groups = new Map<string, Rep[]>();
   reps.forEach((r) => { const k = `${r.target_type}:${r.target_id}`; groups.set(k, [...(groups.get(k) ?? []), r]); });
   const ids = (type: string) => [...groups.values()].filter((g) => g[0].target_type === type).map((g) => g[0].target_id);
-  const [{ data: rvs }, { data: rps }, { data: prs }] = await Promise.all([
+  const [{ data: rvs }, { data: rps }, { data: cms }, { data: prs }] = await Promise.all([
     ids("review").length ? sb.from("reviews").select("id, body, hidden, user_id, release_id").in("id", ids("review")) : Promise.resolve({ data: [] }),
     ids("reply").length ? sb.from("replies").select("id, body, hidden, user_id, review_id").in("id", ids("reply")) : Promise.resolve({ data: [] }),
+    ids("club_message").length ? sb.from("club_messages").select("id, body, hidden, user_id, club_id, channel").in("id", ids("club_message")) : Promise.resolve({ data: [] }),
     sb.from("profiles").select("id, handle, name, bio").in("id", [...new Set([...ids("profile"), ...ids("conversation")])]),
   ]);
-  const authorIds = [...(rvs ?? []), ...(rps ?? [])].map((x) => x.user_id);
-  const { data: authors } = authorIds.length ? await sb.from("profiles").select("id, handle").in("id", authorIds) : { data: [] };
+  const authorIds = [...(rvs ?? []), ...(rps ?? []), ...(cms ?? [])].map((x) => x.user_id);
+  const [{ data: authors }, { data: clubs }] = await Promise.all([
+    authorIds.length ? sb.from("profiles").select("id, handle").in("id", authorIds) : Promise.resolve({ data: [] }),
+    cms?.length ? sb.from("clubs").select("id, slug, name").in("id", [...new Set(cms.map((x) => x.club_id))]) : Promise.resolve({ data: [] }),
+  ]);
   const handleOf = (id: string) => (authors ?? []).find((a) => a.id === id)?.handle;
 
   return (
@@ -37,7 +42,8 @@ export default async function Moderacion() {
           <ul className="mod-list">
             {[...groups.values()].sort((a, b) => b.length - a.length).map((g) => {
               const r = g[0];
-              const item = r.target_type === "review" ? rvs?.find((x) => x.id === r.target_id) : r.target_type === "reply" ? rps?.find((x) => x.id === r.target_id) : prs?.find((x) => x.id === r.target_id);
+              const item = r.target_type === "review" ? rvs?.find((x) => x.id === r.target_id) : r.target_type === "reply" ? rps?.find((x) => x.id === r.target_id) : r.target_type === "club_message" ? cms?.find((x) => x.id === r.target_id) : prs?.find((x) => x.id === r.target_id);
+              const club = item && "club_id" in item ? clubs?.find((c) => c.id === item.club_id) : null;
               const reasons = [...new Set(g.map((x) => t.grow.reasons[x.reason] ?? x.reason).filter(Boolean))];
               return (
                 <li key={r.target_type + r.target_id} className="mod-item">
@@ -52,10 +58,10 @@ export default async function Moderacion() {
                   {!item ? <p className="muted">{t.grow.gone}</p>
                     : "body" in item ? <>
                         <p className="mod-body">{item.body}</p>
-                        <small>{handleOf(item.user_id) && <Link href={`/u/${handleOf(item.user_id)}`}>@{handleOf(item.user_id)}</Link>}{"release_id" in item && <> · <Link href={`/album/${item.release_id}`}>disco</Link></>}</small>
+                        <small>{handleOf(item.user_id) && <Link href={`/u/${handleOf(item.user_id)}`}>@{handleOf(item.user_id)}</Link>}{"release_id" in item && <> · <Link href={`/album/${item.release_id}`}>disco</Link></>}{club && item && "channel" in item && <> · <Link href={`/club/${club.slug}?c=${item.channel}`}>{club.name}</Link></>}</small>
                       </>
                     : <p><Link href={`/u/${item.handle}`}><b>@{item.handle}</b></Link> {item.name} <span className="muted">{item.bio}</span></p>}
-                  <ModButtons type={r.target_type} id={r.target_id} canHide={r.target_type === "review" || r.target_type === "reply"} hidden={!!(item && "hidden" in item && item.hidden)} />
+                  <ModButtons type={r.target_type} id={r.target_id} canHide={!!TABLA_OCULTABLE[r.target_type]} hidden={!!(item && "hidden" in item && item.hidden)} />
                 </li>
               );
             })}

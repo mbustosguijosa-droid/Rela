@@ -1577,6 +1577,16 @@ h1, h2, h3 { font-optical-sizing: auto; font-synthesis: none; text-rendering: op
 .cmsg { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding-top: 10px }
 .cmsg.grouped { padding-top: 0 } .cmsg.grouped > div { grid-column: 2 }
 .cmsg-head { margin: 0; display: flex; gap: 8px; align-items: baseline } .cmsg-head small { color: var(--muted); font-size: 11px }
+.cmsg > div:last-child { position: relative }
+.cmsg-note { display: block; color: var(--muted); font-size: 12px }
+.cmsg .report-btn { min-height: 24px }
+/* Con ratón, «Denunciar» no se repite en cada mensaje: aparece al pasar por encima o al llegar con el teclado */
+@media (hover: hover) {
+  .cmsg .report { position: absolute; right: 0; bottom: 0; background: var(--surface) }
+  .cmsg .report-pop { left: auto; right: 0 }
+  .cmsg .report-btn { opacity: 0 }
+  .cmsg:hover .report-btn, .cmsg .report-btn:focus-visible, .cmsg .report-btn[aria-expanded="true"] { opacity: 1 }
+}
 .cmsg-body { margin: 0; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap }
 .club-empty { margin: auto; text-align: center }
 .club-compose { display: flex; gap: 8px; padding: 12px; border-top: 2px solid var(--fg) }

@@ -2,10 +2,11 @@
 
 import { useTransition, useState } from "react";
 import { moderate } from "@/app/actions";
+import type { Denunciable } from "@/lib/denuncias";
 import { useT } from "./I18n";
 import { intenta } from "./alMomento";
 
-export function ModButtons({ type, id, canHide, hidden }: { type: "review" | "reply" | "profile" | "conversation"; id: string; canHide: boolean; hidden: boolean }) {
+export function ModButtons({ type, id, canHide, hidden }: { type: Denunciable; id: string; canHide: boolean; hidden: boolean }) {
   const { t } = useT();
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
