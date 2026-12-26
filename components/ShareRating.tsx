@@ -157,20 +157,23 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         const isFav = best?.[0] === i;
         if (v != null && bw > 34) { c.fillStyle = ink; c.font = `700 ${Math.min(30, bw * 0.42)}px ${mono}`; c.textAlign = "center"; c.fillText(f1(v), x + bw / 2, base - bh - 14); }
         if (isFav) { c.fillStyle = scoreCol(10); c.font = `700 ${Math.min(40, bw * 0.6)}px ${body}`; c.textAlign = "center"; c.fillText("★", x + bw / 2, base - bh - (bw > 34 ? 52 : 14)); }
-        c.fillStyle = mute; c.font = `500 ${Math.min(24, bw * 0.45)}px ${mono}`; c.textAlign = "center"; c.fillText(String(i + 1), x + bw / 2, base + 34); c.textAlign = "left";
+        // En discos muy largos los números no caben bajo cada barra: uno de cada diez
+        if (bw > 26 || (i + 1) % 10 === 0 || i === 0) { c.fillStyle = mute; c.font = `500 ${bw > 26 ? Math.min(24, bw * 0.45) : 18}px ${mono}`; c.textAlign = "center"; c.fillText(String(i + 1), x + bw / 2, base + 34); }
+         c.textAlign = "left";
       });
     };
 
     const trackList = (x0: number, y0: number, w: number, h: number, cols: number) => {
       const n = album.tracks.length, rows = Math.ceil(n / cols), gap = 24, cw = (w - (cols - 1) * gap) / cols;
-      const rh = Math.min(86, h / rows), fs = Math.max(18, Math.min(32, rh * 0.44));
+      const rh = Math.min(86, h / rows), apretada = rh < 41;
+      const fs = apretada ? Math.min(20, rh * 0.55) : Math.min(32, rh * 0.44), barra = apretada ? Math.max(2, rh * 0.09) : Math.max(5, rh * 0.09);
       album.tracks.forEach((tr, i) => {
         const col = Math.floor(i / rows), x = x0 + col * (cw + gap), y = y0 + (i % rows) * rh, v = shown(i) ? r.tracks[i] ?? null : null;
         const isBest = !!best && best[0] === i && (!!favR || best[1] !== worst?.[1]);
         const isWorst = !!worst && worst[0] === i && worst[0] !== best?.[0] && best?.[1] !== worst[1];
         c.fillStyle = "#fbf7ee"; c.fillRect(x, y + 3, cw, rh - 6); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(x, y + 3, cw, rh - 6);
-        if (v != null) { c.fillStyle = scoreCol(v); c.fillRect(x + 2, y + rh - 3 - Math.max(5, rh * 0.09) - 1, Math.max(8, ((cw - 4) * v * grow(i)) / 10), Math.max(5, rh * 0.09)); }
-        const base = y + rh / 2 + fs * 0.36;
+        if (v != null) { c.fillStyle = scoreCol(v); c.fillRect(x + 2, y + rh - 4 - barra, Math.max(8, ((cw - 4) * v * grow(i)) / 10), barra); }
+        const base = y + rh / 2 + fs * 0.36 - (apretada ? 1 : 0);
         c.fillStyle = mute; c.font = `500 ${fs * 0.72}px ${mono}`; c.fillText(String(i + 1).padStart(2, "0"), x + 14, base);
         const short = cw < 600;
         const tag = isBest ? (short ? "★" : favR ? t.share.fav : t.share.best) : isWorst ? (short ? "▼" : t.share.worst) : "";
@@ -208,7 +211,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
         c.fillStyle = totalCol; c.font = `800 120px ${disp}`; bigNum(total, 412, 492);
         const sw = bigW(total); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
-        trackList(80, 560, W - 160, 1740 - 560, 1);
+        trackList(80, 560, W - 160, 1740 - 560, album.tracks.length > 56 ? 3 : album.tracks.length > 34 ? 2 : 1);
         await sign(80, 1790, 72, 32, 172, 1838, callLeft(t.share.cta, W - 80, 26));
         call(t.share.cta, W - 80, 1838, 26);
       } else {
@@ -240,7 +243,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       c.fillStyle = mute; c.font = `500 28px ${body}`; c.fillText(fit(c, album.artist, 470), 300, y);
       c.fillStyle = totalCol; c.font = `800 96px ${disp}`; c.textAlign = "right"; bigNum(total, W - 60, 190); c.textAlign = "left";
       logo(W - 200, 252, 28);
-      trackList(60, 300, W - 120, 960 - 300, album.tracks.length > 10 ? 2 : 1);
+      trackList(60, 300, W - 120, 960 - 300, album.tracks.length > 75 ? 4 : album.tracks.length > 40 ? 3 : album.tracks.length > 10 ? 2 : 1);
       await sign(60, 985, 60, 28, 136, 1025, callLeft(t.share.cta, W - 60, 22));
       call(t.share.cta, W - 60, 1025, 22);
     } else {
