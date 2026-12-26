@@ -1,13 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseEnv } from "@/lib/supabase/env";
-import { vueltaDeSupabase } from "@/lib/rutas";
+import { rutaRota, vueltaDeSupabase } from "@/lib/rutas";
 
 // Mantiene viva la sesión de Supabase en cada visita.
 export async function proxy(request: NextRequest) {
+  const url = request.nextUrl;
+  // Una dirección mal escrita es una página que no existe, no una avería
+  if (rutaRota(url.pathname)) return NextResponse.rewrite(new URL("/no-existe", request.url));
   // Si Supabase nos devuelve a una página que no es /auth/callback (pasa cuando la dirección
   // no está en "Redirect URLs"), reconducimos el código de inicio de sesión al sitio correcto.
-  const url = request.nextUrl;
   const vuelta = vueltaDeSupabase(url.pathname, url.searchParams);
   if (vuelta) {
     const to = url.clone(); to.search = "";

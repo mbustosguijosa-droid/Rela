@@ -19,3 +19,6 @@ export function vueltaDeSupabase(ruta: string, q: URLSearchParams): { codigo: st
   const error = q.get("error_description") || (q.has("error_code") ? q.get("error") : null);
   return error && ruta !== "/entrar" ? { error } : null;
 }
+
+/** ¿Está mal escrita la dirección? «/u/%E0%A4%A» no se puede descodificar, y Next responde con un error 500. */
+export function rutaRota(ruta: string): boolean { try { decodeURIComponent(ruta); return false; } catch { return true; } }
