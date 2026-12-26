@@ -6,6 +6,7 @@ import { Avatar } from "./Avatar";
 import { LangSwitch } from "./I18n";
 import { AccentPicker } from "./AccentPicker";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { ACCENT_COOKIE, DEFAULT_ACCENT } from "@/lib/accent";
 import { NavLinks } from "./NavLinks";
 import { getViewer } from "@/lib/auth";
@@ -23,7 +24,9 @@ const I = {
 };
 
 export async function Header() {
-  const [{ sb, user, profile }, { t }] = await Promise.all([getViewer(), getT()]);
+  const [{ sb, user, profile }, { t, lang }] = await Promise.all([getViewer(), getT()]);
+  // El último idioma con el que se ha usado Rela es el de los avisos al móvil y los correos. Solo se escribe cuando cambia.
+  if (sb && user && profile && "lang" in profile && profile.lang !== lang) after(async () => { await sb.from("profiles").update({ lang }).eq("id", user.id); });
   const [unread, notifs] = sb && user ? await Promise.all([unreadCount(sb, user.id), unreadNotifs(sb, user.id)]) : [0, 0];
   const items = [
     { href: "/", label: t.nav.home },

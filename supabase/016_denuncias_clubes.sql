@@ -1,7 +1,7 @@
--- Rela Music · Denunciar mensajes de los clubes
+-- Rela Music · Denunciar mensajes de los clubes, y avisos y correos en el idioma de cada persona
 -- Cómo usarlo: Supabase → SQL Editor → pega este archivo → Run. Se puede ejecutar varias veces.
 -- Necesita 006 y 010. Funciona con 014 y 015 ejecutados o sin ejecutar, en cualquier orden. No borra datos de nadie.
--- La web funciona igual sin este archivo: simplemente no enseña el botón de denunciar en los clubes.
+-- La web funciona igual sin este archivo: no enseña el botón de denunciar en los clubes y los avisos salen en español.
 -- Si algún día vuelves a ejecutar 004 o 006, ejecuta este otra vez después.
 
 /* ---------- 1. Los mensajes de los clubes se pueden ocultar ---------- */
@@ -42,3 +42,9 @@ revoke execute on function public.on_club_report() from public, anon, authentica
 drop trigger if exists auto_hide_club on public.reports;
 create trigger auto_hide_club after insert on public.reports for each row
   when (new.target_type = 'club_message') execute function public.on_club_report();
+
+/* ---------- 3. Avisos al móvil y correos en el idioma de cada persona ---------- */
+-- Vacío = todavía no se sabe, y salen en español como hasta ahora. La web lo rellena sola la próxima vez que la persona entra.
+alter table public.profiles add column if not exists lang text;
+alter table public.profiles drop constraint if exists profiles_lang_check;
+alter table public.profiles add constraint profiles_lang_check check (lang in ('es','en','fr','pt','it','de'));

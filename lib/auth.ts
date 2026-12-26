@@ -5,6 +5,7 @@ export type Profile = {
   id: string; handle: string; name: string; bio: string; city: string;
   avatar_url: string | null; banner_url: string | null; accent: string;
   loop_release_id: number | null; favorites: number[]; created_at: string;
+  lang?: string | null; // no está hasta ejecutar 016_denuncias_clubes.sql
 };
 
 /** Persona que está viendo la página (o null si no ha iniciado sesión). Se calcula una vez por petición. */

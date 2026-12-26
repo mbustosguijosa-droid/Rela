@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DICTS } from "./i18n";
+import { DICTS, isLang, type Lang } from "./i18n";
+import { textoAviso, type Aviso } from "./avisoTexto";
+import { f1 } from "./format";
 import { SITE } from "./site";
 import { avisoPermitido } from "./imagenes";
 import { codigoBaja } from "./baja";
@@ -12,32 +14,21 @@ import { correoResumen } from "./correo";
 export const pushConfigured = () => !!(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
 export const emailConfigured = () => !!process.env.RESEND_API_KEY;
 
-type N = { user_id: string; actor_id: string | null; kind: string; release_id: number | null; detail: string | null };
+/** Idioma guardado de cada persona. Sin la columna de 016_denuncias_clubes.sql, o sin dato todavía, español como siempre. */
+async function idiomasDe(admin: SupabaseClient, ids: string[]): Promise<(id: string) => Lang> {
+  const { data } = await admin.from("profiles").select("id, lang").in("id", ids);
+  const m = new Map((data ?? []).map((p) => [p.id as string, p.lang as unknown]));
+  return (id) => { const l = m.get(id); return isLang(l) ? l : "es"; };
+}
 
-/** Texto corto del aviso para la notificación del móvil (en español: aún no guardamos el idioma de cada persona). */
-export async function notifText(sb: SupabaseClient, n: N): Promise<{ title: string; body: string; url: string } | null> {
-  const t = DICTS.es;
-  const [actor, rel] = await Promise.all([
+/** Texto corto del aviso para la notificación del móvil, en el idioma de quien lo recibe. */
+export async function notifText(sb: SupabaseClient, n: Aviso, lang?: Lang) {
+  const [actor, rel, idioma] = await Promise.all([
     n.actor_id ? sb.from("profiles").select("name, handle").eq("id", n.actor_id).maybeSingle() : Promise.resolve({ data: null }),
     n.release_id ? sb.from("releases").select("title, artist_name").eq("id", n.release_id).maybeSingle() : Promise.resolve({ data: null }),
+    lang ?? idiomasDe(sb, [n.user_id]).then((de) => de(n.user_id)),
   ]);
-  const who = actor.data ? actor.data.name || "@" + actor.data.handle : "Alguien";
-  const disc = rel.data ? `${rel.data.title} · ${rel.data.artist_name}` : "";
-  const album = n.release_id ? `/album/${n.release_id}` : "/avisos";
-  const [a, id, x] = (n.detail ?? "||").split("|");
-  switch (n.kind) {
-    case "like": return { title: who, body: `${t.grow.nLike} ${disc}`, url: album };
-    case "react": return { title: who, body: `${t.grow.nReact} ${disc}`, url: album };
-    case "reply": return { title: who, body: `${t.grow.nReply} ${disc}${n.detail ? ` — “${n.detail.slice(0, 80)}”` : ""}`, url: album };
-    case "follow": return { title: who, body: t.grow.nFollow, url: actor.data ? `/u/${actor.data.handle}` : "/avisos" };
-    case "fav_rated": return { title: who, body: `${t.grow.nFavRated(n.detail ?? "")} ${disc}`, url: album };
-    case "wave": return { title: who, body: t.freq.notifWave(t.freq.waves[(n.detail ?? "oido") as "oido"] ?? ""), url: actor.data ? `/u/${actor.data.handle}` : "/frecuencias" };
-    case "wave_match": return { title: "¡Conexión!", body: `${who} ${t.freq.notifMatch}`, url: actor.data ? `/u/${actor.data.handle}` : "/frecuencias" };
-    case "early": return { title: "Lo escuchaste primero", body: t.early.notif(a, x), url: `/artista/${id}` };
-    case "bet_won": return { title: "Apuesta ganada", body: t.bets.notifWon(a), url: `/apuesta/${id}` };
-    case "bet_lost": return { title: "Apuesta cerrada", body: t.bets.notifLost(a), url: `/apuesta/${id}` };
-    default: return null;
-  }
+  return textoAviso(DICTS[idioma], n, actor.data, rel.data, (x) => f1(x, idioma));
 }
 
 /** Manda un aviso a todos los dispositivos de una persona. Borra las suscripciones que ya no existen. */
@@ -74,18 +65,19 @@ export async function weeklyDigest(admin: SupabaseClient) {
   if (!emailConfigured()) return 0;
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
   const { data: rows } = await admin.from("notifications").select("user_id, actor_id, kind, release_id, detail").eq("read", false).gte("created_at", since).order("created_at", { ascending: false }).limit(2000);
-  const byUser = new Map<string, N[]>();
+  const byUser = new Map<string, Aviso[]>();
   for (const n of rows ?? []) { const l = byUser.get(n.user_id) ?? []; if (l.length < 8) l.push(n); byUser.set(n.user_id, l); }
   if (!byUser.size) return 0;
   const { data: off } = await admin.from("profiles").select("id").in("id", [...byUser.keys()]).eq("email_digest", false);
   for (const p of off ?? []) byUser.delete(p.id);
+  const idioma = await idiomasDe(admin, [...byUser.keys()]);
   let sent = 0;
   for (const [uid, list] of [...byUser].slice(0, 200)) {
     const { data: u } = await admin.auth.admin.getUserById(uid);
     const email = u?.user?.email; if (!email) continue;
-    const lines = (await Promise.all(list.map((n) => notifText(admin, n)))).filter((x): x is NonNullable<typeof x> => !!x).map((m) => ({ text: `${m.title}: ${m.body}`, url: m.url }));
+    const lines = (await Promise.all(list.map((n) => notifText(admin, n, idioma(uid))))).filter((x): x is NonNullable<typeof x> => !!x).map((m) => ({ text: `${m.title}: ${m.body}`, url: m.url }));
     if (!lines.length) continue;
-    if (await sendEmail(correoResumen({ to: email, from: process.env.EMAIL_FROM || "Rela Music <onboarding@resend.dev>", site: SITE, t: DICTS.es, n: list.length, lines, baja: codigoBaja(uid) }))) sent++;
+    if (await sendEmail(correoResumen({ to: email, from: process.env.EMAIL_FROM || "Rela Music <onboarding@resend.dev>", site: SITE, t: DICTS[idioma(uid)], n: list.length, lines, baja: codigoBaja(uid) }))) sent++;
   }
   return sent;
 }
