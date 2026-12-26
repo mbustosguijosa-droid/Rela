@@ -1,5 +1,6 @@
 "use client";
 
+import { colorSeguro } from "@/lib/imagenes";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "./I18n";
@@ -72,7 +73,7 @@ function Page({ c, i, n, active, sound, onSoundLearn, loggedIn, onNext }: {
 
   const label = c.kind === "opposite" ? t.freq.opposite : t.freq.fresh;
   return (
-    <section className={`fq-page k-${c.kind} ${active ? "on" : ""}`} style={{ ["--pa" as string]: c.accent }} aria-roledescription="página" aria-label={`${c.name}, ${t.freq.of(i + 1, n)}`}>
+    <section className={`fq-page k-${c.kind} ${active ? "on" : ""}`} style={{ ["--pa" as string]: colorSeguro(c.accent) }} aria-roledescription="página" aria-label={`${c.name}, ${t.freq.of(i + 1, n)}`}>
       <svg className="fq-blob" viewBox="0 0 200 200" aria-hidden="true">
         <path d="M43,-58C56,-47,66,-33,70,-17C74,-1,72,17,63,31C54,45,38,55,21,61C4,67,-15,69,-31,62C-47,55,-60,39,-66,21C-72,3,-71,-17,-62,-33C-53,-49,-36,-61,-19,-66C-2,-71,15,-69,29,-64Z" transform="translate(100 100)">
           <animate attributeName="d" dur="14s" repeatCount="indefinite" values="M43,-58C56,-47,66,-33,70,-17C74,-1,72,17,63,31C54,45,38,55,21,61C4,67,-15,69,-31,62C-47,55,-60,39,-66,21C-72,3,-71,-17,-62,-33C-53,-49,-36,-61,-19,-66C-2,-71,15,-69,29,-64Z;M38,-52C51,-44,64,-35,70,-21C76,-7,75,11,67,26C59,41,44,53,27,61C10,69,-9,73,-26,67C-43,61,-58,45,-65,27C-72,9,-71,-11,-62,-27C-53,-43,-36,-55,-19,-61C-2,-67,25,-60,38,-52Z;M43,-58C56,-47,66,-33,70,-17C74,-1,72,17,63,31C54,45,38,55,21,61C4,67,-15,69,-31,62C-47,55,-60,39,-66,21C-72,3,-71,-17,-62,-33C-53,-49,-36,-61,-19,-66C-2,-71,15,-69,29,-64Z" />
@@ -205,7 +206,7 @@ export function FreqFeed({ cards, loggedIn, mine }: { cards: FreqCard[]; loggedI
         </button>
       </div>
       <ol className="fq-rail" aria-hidden="true">
-        {cards.map((c, i) => <li key={c.id} className={i === active ? "on" : i < active ? "seen" : ""} style={{ ["--pa" as string]: c.accent }} />)}
+        {cards.map((c, i) => <li key={c.id} className={i === active ? "on" : i < active ? "seen" : ""} style={{ ["--pa" as string]: colorSeguro(c.accent) }} />)}
         <li className={active === n ? "on" : ""} />
       </ol>
       <div className="fq-scroll" ref={box} tabIndex={0} aria-label={t.freq.title}>

@@ -9,6 +9,7 @@ import { cls, f1, nf } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { ReviewCard } from "@/components/ReviewCard";
+import { colorSeguro, fotoSegura } from "@/lib/imagenes";
 import { getT } from "@/lib/i18n-server";
 import { Icon } from "@/components/Icon";
 import { Suspense } from "react";
@@ -104,12 +105,13 @@ export default async function ProfilePage({ params }: Props) {
     compat = { v: shared.length >= 2 ? Math.round(Math.max(5, Math.min(99, 100 - diff * 16))) : null, shared };
   }
 
-  const bannerStyle = p.banner_url ? { backgroundImage: `url('${p.banner_url}')` } : favs[0] || loop ? { backgroundImage: `url('${(favs[0] ?? loop)!.cover_url}')` } : { background: `linear-gradient(120deg, ${p.accent}, var(--surface-2))` };
-  const blur = !p.banner_url && (favs[0] || loop);
+  const banner = fotoSegura(p.banner_url), color = colorSeguro(p.accent);
+  const bannerStyle = banner ? { backgroundImage: `url('${banner}')` } : favs[0] || loop ? { backgroundImage: `url('${(favs[0] ?? loop)!.cover_url}')` } : { background: `linear-gradient(120deg, ${color}, var(--surface-2))` };
+  const blur = !banner && (favs[0] || loop);
   const name = p.name || p.handle;
 
   return (
-    <div style={{ ["--pa" as string]: p.accent }}>
+    <div style={{ ["--pa" as string]: color }}>
       <div className="p-banner"><div className={`bimg ${blur ? "blur" : ""}`} style={bannerStyle} /></div>
       <div className="wrap">
         <section className="p-head">
@@ -174,7 +176,7 @@ export default async function ProfilePage({ params }: Props) {
 
         {compat && (
           <div className="compat">
-            <span className="ring" style={{ background: `conic-gradient(${p.accent} ${(compat.v ?? 0)}%, var(--surface-2) 0)` }}><b>{compat.v == null ? "?" : `${compat.v}%`}</b></span>
+            <span className="ring" style={{ background: `conic-gradient(${color} ${(compat.v ?? 0)}%, var(--surface-2) 0)` }}><b>{compat.v == null ? "?" : `${compat.v}%`}</b></span>
             <div><b>{t.profile.compat}</b><div className="muted" style={{ fontSize: 13 }}>
               {compat.v == null ? t.profile.compatNone : t.profile.compatText(compat.shared.length, compat.v)}
             </div></div>

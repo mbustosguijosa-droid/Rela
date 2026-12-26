@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { sinPersonas } from "@/lib/analitica";
 
 /**
  * Analítica con PostHog, solo si NEXT_PUBLIC_POSTHOG_KEY está configurada.
@@ -19,8 +20,6 @@ export function track(event: string, props?: Props) {
   else if (KEY && waiting.length < 20) waiting.push([event, props]);
 }
 
-/** El recorrido básico: primera nota, disco completo, compartir y registro. */
-const CORE = new Set(["first_score", "album_done", "share", "signup_done"]);
 const sent = new Set<string>();
 /** Como `track`, pero una sola vez por disco mientras la página siga abierta. */
 export function trackOnce(event: "first_score" | "album_done", album: number) {
@@ -37,11 +36,10 @@ export function Analytics() {
         api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com",
         persistence: "memory", disable_session_recording: true, person_profiles: "identified_only",
         capture_pageview: false, capture_pageleave: true, autocapture: true,
-        // PostHog añade solo la dirección de la página, que puede llevar un @usuario (?de=…, /u/…): en estos eventos se quita
-        before_send: (e) => {
-          if (e && CORE.has(e.event)) for (const o of [e.properties, e.$set, e.$set_once]) for (const k of Object.keys(o ?? {})) if (/url|pathname|referr|title/i.test(k)) delete o![k];
-          return e;
-        },
+        mask_all_text: true, mask_all_element_attributes: true,
+        // PostHog añade solo la dirección y el título de la página, que llevan @usuarios (/u/…, /mensajes/…, ?de=…) y búsquedas:
+        // la privacidad promete analítica anónima, así que se quitan de todos los eventos antes de salir
+        before_send: (e) => { if (e) for (const o of [e.properties, e.$set, e.$set_once]) sinPersonas(o); return e; },
       });
       ph = p;
       p.capture("$pageview");

@@ -1,14 +1,10 @@
 import type { NextRequest } from "next/server";
+import { hostPermitido } from "@/lib/imagenes";
 
 // Sirve imágenes de sitios de confianza desde nuestro dominio para poder dibujarlas
 // en las tarjetas para compartir (el navegador no deja usar imágenes de otros dominios sin permiso).
 // Solo acepta el proyecto de Supabase de Rela (no cualquier *.supabase.co), Deezer y fotos de perfil de Google,
 // y solo formatos de imagen que no pueden llevar código (nada de SVG).
-const OWN_SUPABASE = (() => {
-  try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname; } catch { return ""; }
-})();
-const isAllowedHost = (h: string) =>
-  (!!OWN_SUPABASE && h === OWN_SUPABASE) || /^[a-z0-9-]+\.dzcdn\.net$/.test(h) || /^lh\d\.googleusercontent\.com$/.test(h);
 const TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -19,7 +15,7 @@ export async function GET(req: NextRequest) {
   if (!raw) return fail("Falta u", 400);
   let url: URL;
   try { url = new URL(raw); } catch { return fail("URL no válida", 400); }
-  if (url.protocol !== "https:" || url.port || url.username || url.password || !isAllowedHost(url.hostname)) return fail("Host no permitido", 403);
+  if (url.protocol !== "https:" || url.port || url.username || url.password || !hostPermitido(url.hostname)) return fail("Host no permitido", 403);
   let res: Response;
   try { res = await fetch(url, { redirect: "error", next: { revalidate: 86400 } }); } catch { return fail("No encontrada", 404); }
   const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();

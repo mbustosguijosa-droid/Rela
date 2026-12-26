@@ -6,7 +6,6 @@ import { NoteMark } from "./Logo";
 import { useRouter } from "next/navigation";
 import { useT } from "./I18n";
 import { useOnline } from "@/lib/presence";
-import { supabaseBrowser } from "@/lib/supabase/client";
 import { introSound, type IntroTrack } from "@/lib/introSound";
 import type { Album, Scene3D, ScreenAction, ScreenInfo } from "./scene3d";
 
@@ -288,16 +287,8 @@ export function Intro({ me, friends = [], top4 = [], wall = [], wallMine = false
 
   const onAction = useCallback(async (a: ScreenAction) => {
     if (a === "enter") { complete(); return; }
-    if (a === "google") {
-      const sb = supabaseBrowser();
-      if (!sb) { enter("/entrar"); return; }
-      // Al volver de Google se ve la versión corta: la entera ya la has visto
-      try { localStorage.setItem(FULL_KEY, String(Date.now())); } catch { /* nada */ }
-      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback?next=/` } });
-      if (error) enter("/entrar");
-      return;
-    }
-    const routes: Record<string, string> = { email: "/entrar", profile: "/perfil", messages: "/mensajes", friends: "/amigos", explore: "/buscar" };
+    // Google también pasa por /entrar: ahí se aceptan los términos y la privacidad antes de crear la cuenta
+    const routes: Record<string, string> = { google: "/entrar", email: "/entrar", profile: "/perfil", messages: "/mensajes", friends: "/amigos", explore: "/buscar" };
     if (a.startsWith("person:")) { enter(`/u/${a.slice(7)}`); return; }
     if (a.startsWith("album:")) { enter(`/album/${a.slice(6)}`); return; }
     enter(routes[a]);

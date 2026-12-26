@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { avisoPermitido, colorSeguro, fotoSegura } from "../lib/imagenes.ts";
+import { rutaAnonima, sinPersonas } from "../lib/analitica.ts";
+
+const SB = "https://rela.supabase.co";
+test("fotos: solo de Rela, Deezer y Google", () => {
+  for (const ok of [`${SB}/storage/v1/object/public/media/a/avatar-1.jpg`, "https://cdn-images.dzcdn.net/images/cover/x/500x500.jpg", "https://lh3.googleusercontent.com/a/foto=s96-c"]) assert.equal(fotoSegura(ok, SB), ok);
+  for (const no of ["https://espia.example/p.gif", "https://otro.supabase.co/x.jpg", "http://rela.supabase.co/x.jpg", "https://rela.supabase.co:8443/x.jpg", "https://a@rela.supabase.co/x", "javascript:alert(1)", "data:image/svg+xml,<svg/>", "//espia.example/x", "", null]) assert.equal(fotoSegura(no, SB), null, String(no));
+});
+test("fotos: no se pueden escapar de url('…')", () => {
+  assert.ok(!/['()]/.test(fotoSegura(`${SB}/a'),url('https://espia.example/x`, SB)!));
+});
+test("fotos: Supabase en local", () => {
+  assert.equal(fotoSegura("http://localhost:3999/a.jpg", "http://localhost:3999"), "http://localhost:3999/a.jpg");
+});
+test("color: solo #rrggbb", () => {
+  assert.equal(colorSeguro("#a77bff"), "#a77bff"); assert.equal(colorSeguro("url(https://espia.example)"), "var(--accent)"); assert.equal(colorSeguro(null, "#000000"), "#000000");
+});
+test("avisos: solo servidores de avisos de los navegadores", () => {
+  for (const ok of ["https://fcm.googleapis.com/fcm/send/x", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://web.push.apple.com/x", "https://db5p.notify.windows.com/w/?token=x"]) assert.ok(avisoPermitido(ok), ok);
+  for (const no of ["https://169.254.169.254/latest", "https://localhost/x", "https://push.apple.com.espia.example/x", "http://fcm.googleapis.com/x", "https://fcm.googleapis.com:444/x", "nada"]) assert.ok(!avisoPermitido(no), no);
+});
+test("analítica: sin nombres de usuario ni búsquedas", () => {
+  assert.equal(rutaAnonima("/u/leo?x=1"), "/u/[persona]"); assert.equal(rutaAnonima("/mensajes/leo"), "/mensajes/[persona]"); assert.equal(rutaAnonima("/album/302127"), "/album/302127");
+  const p = sinPersonas({ $current_url: "https://rela.example/u/leo?de=marina", $pathname: "/u/leo", $prev_pageview_pathname: "/mensajes/leo", $session_entry_url: "https://rela.example/buscar?q=secreto", title: "Leo (@leo)", $referrer: "https://rela.example/u/leo", $referring_domain: "rela.example", $el_text: "Leo", album: 3 });
+  assert.ok(!/leo|marina|secreto/i.test(JSON.stringify(p)));
+  assert.equal(p!.$pathname, "/u/[persona]"); assert.equal(p!.album, 3); assert.equal(p!.$referring_domain, "rela.example");
+});

@@ -8,6 +8,7 @@ import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { CopyInvite } from "@/components/CopyInvite";
 import { uno } from "@/lib/rutas";
+import { colorSeguro, fotoSegura } from "@/lib/imagenes";
 import { getT } from "@/lib/i18n-server";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -38,12 +39,12 @@ export default async function Amigos({ searchParams }: Props) {
 
   const card = (p: Profile) => {
     const favs = (p.favorites ?? []).map((id) => covers.get(Number(id))).filter(Boolean);
-    const bg = p.banner_url ?? favs[0]?.cover_url;
+    const bg = fotoSegura(p.banner_url) ?? favs[0]?.cover_url;
     return (
       <div className="pcard" key={p.id}>
-        <Link className="pb" href={`/u/${p.handle}`} style={bg ? { backgroundImage: `url('${bg}')` } : { background: `linear-gradient(120deg, ${p.accent}, var(--surface-2))` }} aria-label={t.friends.profileOf(p.name || p.handle)} />
+        <Link className="pb" href={`/u/${p.handle}`} style={bg ? { backgroundImage: `url('${bg}')` } : { background: `linear-gradient(120deg, ${colorSeguro(p.accent)}, var(--surface-2))` }} aria-label={t.friends.profileOf(p.name || p.handle)} />
         <div className="pc">
-          <Link href={`/u/${p.handle}`}><Avatar p={p} size={52} /></Link>
+          <Link href={`/u/${p.handle}`} tabIndex={-1} aria-hidden="true"><Avatar p={p} size={52} /></Link>
           <div style={{ minWidth: 0 }}><Link className="nm" href={`/u/${p.handle}`}>{p.name || p.handle}</Link><div className="hd">@{p.handle}{p.city ? ` · ${p.city}` : ""}</div></div>
           {favs.length > 0 && <div style={{ display: "flex", gap: 4 }}>{favs.map((f) => (
             // eslint-disable-next-line @next/next/no-img-element

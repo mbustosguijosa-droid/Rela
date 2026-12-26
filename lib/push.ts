@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DICTS } from "./i18n";
 import { SITE } from "./site";
+import { avisoPermitido } from "./imagenes";
 
 /* Avisos fuera de la web: al móvil (Web Push) y por correo (Resend).
    Cada uno se activa solo si su clave está en Vercel; si falta, no hace nada. */
@@ -45,6 +46,7 @@ export async function sendPush(admin: SupabaseClient, userId: string, msg: { tit
   const { data: subs } = await admin.from("push_subs").select("endpoint, p256dh, auth").eq("user_id", userId);
   let sent = 0;
   for (const s of subs ?? []) {
+    if (!avisoPermitido(s.endpoint)) continue; // guardada antes de comprobar las direcciones
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg), { TTL: 86400, urgency: "normal" });
       sent++;

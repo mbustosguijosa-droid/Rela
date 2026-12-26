@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { signOut, updateProfile } from "@/app/actions";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { ACCENTS } from "@/lib/format";
+import { colorSeguro, fotoSegura } from "@/lib/imagenes";
 import { track } from "./Analytics";
 import { Avatar } from "./Avatar";
 import { useT } from "./I18n";
@@ -70,7 +71,7 @@ export function ProfileForm({ profile, isNew, next }: { profile: Profile; isNew:
   return (
     <form onSubmit={save} className="pform">
       {isNew && <div className="size-note"><b>{t.editProfile.welcome}</b><span className="muted">{t.editProfile.welcomeText}</span></div>}
-      <div className="pf-banner" style={{ backgroundImage: d.banner_url ? `url('${d.banner_url}')` : `linear-gradient(120deg, ${d.accent}, var(--surface-2))` }}>
+      <div className="pf-banner" style={{ backgroundImage: fotoSegura(d.banner_url) ? `url('${fotoSegura(d.banner_url)}')` : `linear-gradient(120deg, ${colorSeguro(d.accent)}, var(--surface-2))` }}>
         <label className="btn sm file-btn">{uploading === "banner" ? t.editProfile.uploading : t.editProfile.changeBanner}<input type="file" accept="image/*" onChange={(e) => upload("banner", e.target.files?.[0])} /></label>
         {d.banner_url && <button type="button" className="btn sm" onClick={() => set("banner_url", null)}>{t.editProfile.remove}</button>}
       </div>

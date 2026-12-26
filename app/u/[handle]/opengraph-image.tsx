@@ -1,3 +1,4 @@
+import { colorSeguro, fotoSegura } from "@/lib/imagenes";
 import { ImageResponse } from "next/og";
 import { supabaseServer } from "@/lib/supabase/server";
 import { OG, OgBrand, OgFrame, C, clip, H, ogFonts } from "@/lib/og";
@@ -21,7 +22,7 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
         <OgBrand />
         <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {p?.avatar_url ? <img src={p.avatar_url} width={190} height={190} alt="" style={{ borderRadius: 95, border: `6px solid ${C.ink}`, objectFit: "cover" }} /> : <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 190, height: 190, borderRadius: 95, background: p?.accent ?? C.accent, border: `6px solid ${C.ink}`, fontSize: 90, fontWeight: 800 }}>{(p?.name || handle)[0]?.toUpperCase()}</div>}
+          {fotoSegura(p?.avatar_url) ? <img src={fotoSegura(p?.avatar_url)!} width={190} height={190} alt="" style={{ borderRadius: 95, border: `6px solid ${C.ink}`, objectFit: "cover" }} /> : <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 190, height: 190, borderRadius: 95, background: colorSeguro(p?.accent, C.accent), border: `6px solid ${C.ink}`, fontSize: 90, fontWeight: 800 }}>{(p?.name || handle)[0]?.toUpperCase()}</div>}
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div style={{ ...H, fontSize: 72, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>{clip(p?.name || handle, 20)}</div>
             <div style={{ fontSize: 32, color: C.muted }}>{`@${p?.handle ?? handle} · ${count ?? 0} discos puntuados`}</div>

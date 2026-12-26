@@ -7,6 +7,7 @@ import { screen } from "@/lib/moderation";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { ensureRelease } from "@/lib/releases";
+import { avisoPermitido, fotoSegura } from "@/lib/imagenes";
 import { notaFinal, notaValida, repartoNotas } from "@/lib/notas";
 import { getT } from "@/lib/i18n-server";
 
@@ -333,7 +334,10 @@ export async function waveAt(toId: string, kind: "oido" | "fuego" | "choca" | nu
 /* ---------- Avisos al móvil y por correo ---------- */
 export async function savePushSub(sub: { endpoint: string; p256dh: string; auth: string }): Promise<Result> {
   const v = await viewerOrNull(); if (!v) return needLogin();
-  if (!/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 1000 || !sub.p256dh || !sub.auth || sub.p256dh.length > 200 || sub.auth.length > 100) return { ok: false, error: "bad" };
+  if (typeof sub?.endpoint !== "string" || !avisoPermitido(sub.endpoint) || sub.endpoint.length > 1000 || !sub.p256dh || !sub.auth || sub.p256dh.length > 200 || sub.auth.length > 100) return { ok: false, error: (await E()).later };
+  // Mismo navegador, otra cuenta: los avisos pasan a quien los activa ahora y dejan de llegar los de la anterior
+  const { supabaseAdmin } = await import("@/lib/supabase/admin");
+  await supabaseAdmin()?.from("push_subs").delete().eq("endpoint", sub.endpoint).neq("user_id", v.user.id);
   const { error } = await v.sb.from("push_subs").upsert({ endpoint: sub.endpoint, user_id: v.user.id, p256dh: sub.p256dh, auth: sub.auth });
   return error ? { ok: false, error: await errText(error) } : { ok: true };
 }
@@ -372,8 +376,8 @@ export async function updateProfile(input: {
     name: input.name.trim().slice(0, 40), handle, bio: input.bio.trim(), city: input.city.trim().slice(0, 40),
     accent: /^#[0-9a-f]{6}$/i.test(input.accent) ? input.accent : "#a77bff",
   };
-  if (input.avatar_url !== undefined) patch.avatar_url = input.avatar_url;
-  if (input.banner_url !== undefined) patch.banner_url = input.banner_url;
+  if (input.avatar_url !== undefined) patch.avatar_url = fotoSegura(input.avatar_url);
+  if (input.banner_url !== undefined) patch.banner_url = fotoSegura(input.banner_url);
   const { error } = await v.sb.from("profiles").update(patch).eq("id", v.user.id);
   if (error) return { ok: false, error: error.code === "23505" ? (await E()).handleTaken : await errText(error) };
   revalidatePath("/", "layout");
@@ -417,7 +421,7 @@ export async function placeBet(artistId: number, multiplier: number, stake: numb
     deadline: new Date(Date.now() + BET.days * 864e5).toISOString(),
   }).select("id").single();
   if (error?.code === "23505") return { ok: false, error: t.bets.already };
-  if (error || !data) return { ok: false, error: error?.message ?? t.bets.bad };
+  if (error || !data) { logTech("apuestas", error); return { ok: false, error: t.bets.bad }; }
   revalidatePath(`/artista/${ar.id}`);
   return { ok: true, id: data.id };
 }
