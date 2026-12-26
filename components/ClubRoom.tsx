@@ -75,7 +75,7 @@ export function ClubRoom({ club, channel, initial, members, authors, me, isMembe
             return (
               <div key={m.id} className={`cmsg ${grouped ? "grouped" : ""}`}>
                 {!grouped && <Avatar p={p ?? null} size={34} />}
-                <div>{!grouped && <p className="cmsg-head"><b>{p?.name || p?.handle || "·"}</b><small>{timeAgoT(t, m.created_at)}</small></p>}<p className="cmsg-body">{m.body}</p>{m.hidden && <small className="cmsg-note">{t.clubs.hiddenNote}</small>}{puedeDenunciar(m, me) && <ReportButton type="club_message" id={m.id} done={t.clubs.reported} />}</div>
+                <div>{!grouped && <p className="cmsg-head"><b>{p?.name || p?.handle || "·"}</b><small suppressHydrationWarning>{timeAgoT(t, m.created_at)}</small></p>}<p className="cmsg-body">{m.body}</p>{m.hidden && <small className="cmsg-note">{t.clubs.hiddenNote}</small>}{puedeDenunciar(m, me) && <ReportButton type="club_message" id={m.id} done={t.clubs.reported} />}</div>
               </div>
             );
           }) : <p className="muted club-empty">{t.clubs.noMessages}</p>}

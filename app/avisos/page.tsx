@@ -67,7 +67,7 @@ export default async function Avisos() {
             <ul className="notifs">
               {list.map((n) => (
                 <li key={n.id} className={`notif ${n.read ? "" : "new"}`}>
-                  <Link href={n.actor ? `/u/${n.actor.handle}` : "#"} className="nt-av"><Avatar p={n.actor} size={40} /></Link>
+                  <Link href={n.actor ? `/u/${n.actor.handle}` : "#"} className="nt-av" aria-hidden="true" tabIndex={-1}><Avatar p={n.actor} size={40} /></Link>
                   <p>{!n.kind.startsWith("bet_") && n.kind !== "early" && <><Link href={n.actor ? `/u/${n.actor.handle}` : "#"}><b>{n.actor?.name || n.actor?.handle}</b></Link> </>}{text(n)}<small>{timeAgoT(t, n.created_at)}</small></p>
                   {n.kind === "fav_rated" && n.detail && <span className={`score s-${cls(Number(n.detail))}`}>{Number(n.detail).toFixed(1).replace(".", t.dec)}</span>}
                   {/* eslint-disable-next-line @next/next/no-img-element */}

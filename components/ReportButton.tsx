@@ -23,9 +23,9 @@ export function ReportButton({ type, id, label, done }: { type: Denunciable; id:
     <span className="report">
       <button type="button" className="linkbtn report-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{label ?? t.grow.report}</button>
       {open && (
-        <span ref={menu} className="report-pop" role="menu" aria-label={t.grow.reportWhy}>
+        <span ref={menu} className="report-pop" role="group" aria-label={t.grow.reportWhy}>
           <small>{t.grow.reportWhy}</small>
-          {Object.entries(t.grow.reasons).map(([k, l]) => <button key={k} type="button" role="menuitem" disabled={pending} onClick={() => send(k)}>{l}</button>)}
+          {Object.entries(t.grow.reasons).map(([k, l]) => <button key={k} type="button" disabled={pending} onClick={() => send(k)}>{l}</button>)}
           <button type="button" className="muted" onClick={() => setOpen(false)}>{t.grow.cancel}</button>
         </span>
       )}
