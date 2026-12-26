@@ -100,8 +100,15 @@ export async function searchArtists(q: string, limit = 8) {
   return r?.data ?? [];
 }
 
+/** La ficha de un disco con todas sus canciones: dentro del disco Deezer solo manda las 25 primeras. */
 export async function getAlbum(id: string | number) {
-  return get<Album>(`/album/${id}`);
+  const a = await get<Album>(`/album/${id}`);
+  if (!a?.tracks?.data) return a;
+  if (a.nb_tracks > a.tracks.data.length) {
+    const all = await get<{ data: Track[] }>(`/album/${id}/tracks?limit=500`);
+    if (all && all.data.length > a.tracks.data.length) return { ...a, tracks: { data: all.data } };
+  }
+  return a;
 }
 
 export async function getArtist(id: string | number) {

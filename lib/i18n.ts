@@ -420,7 +420,7 @@ const es = {
   time: { now: "ahora", m: (n: number) => `hace ${n} min`, h: (n: number) => `hace ${n} h`, d: (n: number) => `hace ${n} d`, mo: (n: number) => `hace ${n} mes`, y: (n: number) => `hace ${n} a` },
   errors: {
     later: "Esto no está disponible ahora mismo. Vuelve a probar dentro de un rato.", offline: "No hemos podido conectar. Revisa tu conexión y vuelve a probar.",
-    login: "Inicia sesión para hacer esto.", noRecord: "No encontramos este disco.", top4Full: "Tu top 4 está lleno. Quita uno desde tu perfil.",
+    login: "Inicia sesión para hacer esto.", noRecord: "No encontramos este disco.", noTrack: "Alguna canción no se ha podido guardar. Recarga la página y vuelve a puntuarla.", top4Full: "Tu top 4 está lleno. Quita uno desde tu perfil.",
     reviewLong: "La reseña es demasiado larga (máximo 5.000 caracteres).", badReaction: "Reacción no válida.", writeSomething: "Escribe algo antes de responder.",
     replyLong: "La respuesta es demasiado larga (máximo 1.000 caracteres).", cantPublish: "No se pudo publicar.", selfFollow: "No puedes seguirte a ti.",
     handleFormat: "El usuario debe tener entre 3 y 24 caracteres: letras minúsculas, números, punto o guion bajo.",
@@ -838,7 +838,7 @@ const en: Dict = {
   time: { now: "now", m: (n) => `${n} min ago`, h: (n) => `${n} h ago`, d: (n) => `${n} d ago`, mo: (n) => `${n} mo ago`, y: (n) => `${n} y ago` },
   errors: {
     later: "This isn't available right now. Try again in a while.", offline: "We couldn't connect. Check your connection and try again.",
-    login: "Sign in to do this.", noRecord: "We couldn't find this record.", top4Full: "Your top 4 is full. Remove one from your profile.",
+    login: "Sign in to do this.", noRecord: "We couldn't find this record.", noTrack: "One of the tracks couldn't be saved. Reload the page and rate it again.", top4Full: "Your top 4 is full. Remove one from your profile.",
     reviewLong: "The review is too long (5,000 characters max).", badReaction: "Invalid reaction.", writeSomething: "Write something before replying.",
     replyLong: "The reply is too long (1,000 characters max).", cantPublish: "Couldn't post it.", selfFollow: "You can't follow yourself.",
     handleFormat: "Usernames must be 3 to 24 characters: lowercase letters, numbers, dot or underscore.",

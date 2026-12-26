@@ -7,6 +7,7 @@ import { screen } from "@/lib/moderation";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { ensureRelease } from "@/lib/releases";
+import { notaFinal, notaValida, repartoNotas } from "@/lib/notas";
 import { getT } from "@/lib/i18n-server";
 
 const E = async () => (await getT()).t.errors;
@@ -26,7 +27,7 @@ async function viewerOrNull() {
 }
 
 /* ---------- Notas ---------- */
-type RatingIn = { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean };
+type RatingIn = { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean; quitadas?: number[] };
 type Viewer = NonNullable<Awaited<ReturnType<typeof viewerOrNull>>>;
 
 export async function saveRating(releaseId: number, r: RatingIn): Promise<Result> {
@@ -38,23 +39,34 @@ export async function saveRating(releaseId: number, r: RatingIn): Promise<Result
 
 /** Guarda la nota de un disco para una persona ya autenticada. Solo acepta canciones que existen en el disco. */
 async function saveRatingFor(v: Viewer, releaseId: number, r: RatingIn): Promise<Result> {
-  const rel = await ensureRelease(v.sb, releaseId); if (!rel) return { ok: false, error: (await E()).noRecord };
+  // La ficha guardada puede estar a medias (Deezer manda 25 canciones por disco): si falta alguna que se ha puntuado, se pide otra vez
+  const ultima = Math.max(-1, r.fav ?? -1, ...Object.keys(r.tracks ?? {}).map(Number).filter(Number.isInteger));
+  const rel = await ensureRelease(v.sb, releaseId, Math.min(ultima + 1, 300)); if (!rel) return { ok: false, error: (await E()).noRecord };
   const n = rel.tracks?.length || 200;
   const okIdx = (i: number) => Number.isInteger(i) && i >= 0 && i < n;
-  const entries = Object.entries(r.tracks ?? {}).map(([i, s]) => [+i, s] as [number, number]).filter(([i, s]) => okIdx(i) && typeof s === "number" && s >= 1 && s <= 10);
-  const vals = entries.map(([, s]) => s);
-  const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-  const overall = typeof r.overall === "number" && r.overall >= 1 && r.overall <= 10 ? r.overall : null;
-  const final = overall ?? avg;
+  const { buenas, fuera } = repartoNotas(r.tracks, n);
+  const mias = () => v.sb.from("track_ratings");
+  // Primero se guarda y luego se borra solo lo que la persona ha quitado aquí: un fallo a medias no deja el disco
+  // sin notas, y otra pestaña abierta con una versión vieja no borra las que no conoce.
+  if (buenas.length) {
+    const { error } = await mias().upsert(buenas.map(([i, s]) => ({ user_id: v.user.id, release_id: releaseId, track_index: i, score: s })));
+    if (error) return { ok: false, error: await errText(error) };
+  }
+  const quitadas = (Array.isArray(r.quitadas) ? r.quitadas : []).filter((i) => okIdx(i) && r.tracks?.[i] == null);
+  if (quitadas.length) {
+    const { error } = await mias().delete().eq("user_id", v.user.id).eq("release_id", releaseId).in("track_index", quitadas);
+    if (error) return { ok: false, error: await errText(error) };
+  }
+  const { data: todas, error: e1 } = await mias().select("score").eq("user_id", v.user.id).eq("release_id", releaseId);
+  if (e1) return { ok: false, error: await errText(e1) };
+  const overall = notaValida(r.overall) ? r.overall : null;
   const { error } = await v.sb.from("ratings").upsert({
-    user_id: v.user.id, release_id: releaseId, overall: final == null ? null : Math.round(final * 10) / 10,
+    user_id: v.user.id, release_id: releaseId, overall: notaFinal(overall, (todas ?? []).map((x) => Number(x.score))),
     manual: overall != null, fav_track: r.fav != null && okIdx(r.fav) ? r.fav : null, listened: !!r.listened, liked: !!r.liked, updated_at: new Date().toISOString(),
   });
   if (error) return { ok: false, error: await errText(error) };
-  await v.sb.from("track_ratings").delete().eq("user_id", v.user.id).eq("release_id", releaseId);
-  const rows = entries.map(([i, s]) => ({ user_id: v.user.id, release_id: releaseId, track_index: i, score: s }));
-  if (rows.length) { const { error: e2 } = await v.sb.from("track_ratings").insert(rows); if (e2) return { ok: false, error: await errText(e2) }; }
-  return { ok: true };
+  // Nunca decir «guardado» si alguna nota no ha entrado
+  return fuera ? { ok: false, error: (await E()).noTrack } : { ok: true };
 }
 
 /** Notas puestas sin cuenta (guardadas en el navegador): al entrar, y solo si la persona acepta, pasan al perfil.

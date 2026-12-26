@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveRating, setLoop, toggleTop4 } from "@/app/actions";
 import { cls, f1 as fmt1 } from "@/lib/format";
+import { notasQuitadas } from "@/lib/notas";
 import { trackOnce } from "./Analytics";
 import { useT } from "./I18n";
 import { Cambio, Hecho, Rueda } from "./Oficio";
@@ -68,17 +69,26 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   // Sin sesión: se guarda en el navegador
   useEffect(() => {
     if (loggedIn) return;
-    try { const v = localStorage.getItem(key); if (v) { const { tracks, overall, fav, listened, liked } = { ...empty, ...JSON.parse(v) } as SavedRating; setR({ tracks, overall, fav, listened, liked }); } } catch {}
+    const lee = () => {
+      try { const v = localStorage.getItem(key); if (v) { const { tracks, overall, fav, listened, liked } = { ...empty, ...JSON.parse(v) } as SavedRating; setR({ tracks, overall, fav, listened, liked }); } } catch {}
+    };
+    lee();
+    // Otra pestaña con el mismo disco: las notas de una aparecen en la otra, y así ninguna pisa a la otra
+    const on = (e: StorageEvent) => { if (e.key === key) { dirty.current = false; lee(); } };
+    addEventListener("storage", on);
+    return () => removeEventListener("storage", on);
   }, [key, loggedIn]);
 
   // Con sesión: guardado automático en la cuenta (agrupa cambios seguidos). Lo que no se ha podido guardar
   // se queda pendiente y se vuelve a intentar con el siguiente cambio, al volver la conexión o al salir.
   const pendiente = useRef<RatingState | null>(null);
+  const enCuenta = useRef(initial?.tracks ?? {}); // las notas que esta pestaña sabe que están en la cuenta
   const sinRed = t.rater.saveError;
   const guarda = useCallback(async () => {
     const x = pendiente.current; if (!x) return;
     pendiente.current = null;
-    const res = await intenta(saveRating(albumId, x), sinRed);
+    const res = await intenta(saveRating(albumId, { ...x, quitadas: notasQuitadas(enCuenta.current, x.tracks) }), sinRed);
+    if (res.ok) enCuenta.current = x.tracks;
     if (!res.ok) { pendiente.current ??= x; aviso(res.error, { fallo: true }); }
     setStatus(res.ok ? (pendiente.current ? "saving" : "saved") : "error");
   }, [albumId, sinRed]);
