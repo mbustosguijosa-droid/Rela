@@ -19,7 +19,7 @@ test("títulos: tildes, colaboraciones y remasterizaciones no cambian la canció
   assert.equal(claveDisco("Abbey Road (Remastered)"), claveDisco("Abbey Road"));
   assert.notEqual(versionDe("Hentai (En directo)"), versionDe("Hentai"));
   assert.equal(versionDe("Hentai (Live)"), versionDe("Hentai - En vivo"));
-  assert.ok(mismoArtista("ROSALÍA", "Rosalía")); assert.ok(mismoArtista("The Beatles", "Beatles")); assert.ok(!mismoArtista("Los Planetas", "Los Piratas"));
+  assert.ok(mismoArtista("ROSALÍA", "Rosalía")); assert.ok(mismoArtista("The Beatles", "Beatles")); assert.ok(mismoArtista("Rubén Blades", "Willie Colón & Rubén Blades")); assert.ok(!mismoArtista("Los Planetas", "Los Piratas"));
 });
 
 test("emparejar: reordenadas y repetidas por duración; ante la duda, nada", () => {
@@ -127,4 +127,10 @@ test("la portada propia sale de las notas: una barra por canción y la mejor des
   assert.equal(barrasDe(Array(80).fill({ nota: 5 })).length, 27); assert.deepEqual(barrasDe([]), []);
   assert.equal(papelDe(5), papelDe(5)); assert.ok(new Set(Array.from({ length: 30 }, (_, i) => papelDe(9e12 + i).papel)).size >= 5);
   assert.ok(cuerpoTitulo("Supercalifragilístico") < 50);
+});
+
+test("cliente: con el servicio caído nadie espera de más, y durante el descanso ni se pregunta", async () => {
+  const a = red(503), pide = creaCliente({ quien: "X", agente: "", intervalo: 1, intentos: 50, total: 120, descanso: 60_000, pideRed: a.f }), t0 = Date.now();
+  await assert.rejects(pide("u"), Ocupado); assert.ok(Date.now() - t0 < 600);
+  const n = a.vistas.length; await assert.rejects(pide("v"), Ocupado); assert.equal(a.vistas.length, n);
 });

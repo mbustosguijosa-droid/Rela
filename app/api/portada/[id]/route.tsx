@@ -29,7 +29,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     (
       <div style={{ width: LADO, height: LADO, display: "flex", position: "relative", background: papel, color: tinta, padding: 40 }}>
         {(artista || !barras.length) && [500, 380, 260, 120].map((d, i) => (
-          <div key={d} style={{ position: "absolute", left: LADO * 0.62 - d / 2, top: LADO * 0.64 - d / 2, width: d, height: d, borderRadius: d, border: `${i === 3 ? 0 : 6}px solid ${tinta}`, background: i === 3 ? realce : "transparent" }} />
+          <div key={d} style={{ position: "absolute", left: LADO * 0.62 - d / 2, top: LADO * 0.74 - d / 2, width: d, height: d, borderRadius: d, border: `${i === 3 ? 0 : 6}px solid ${tinta}`, background: i === 3 ? realce : "transparent" }} />
         ))}
         <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
           <div style={{ ...H, display: "flex", fontSize: cuerpoTitulo(titulo || "·"), fontWeight: 800, lineHeight: 0.98, letterSpacing: -2 }}>{titulo}</div>

@@ -29,5 +29,9 @@ export function barrasDe(canciones: { duracion?: number | null; nota?: number | 
   return out.map((x, i) => ({ alto: Math.min(1, Math.max(0.06, x.v)), pico: i === cual, nota: x.nota }));
 }
 
-/** El título, tan grande como quepa en tres líneas. */
-export const cuerpoTitulo = (t: string) => { const largo = Math.max(...t.split(/\s+/).map((p) => p.length)), n = t.length; return Math.round(Math.min(112, 860 / largo, n < 12 ? 112 : n < 24 ? 84 : n < 44 ? 62 : 46)); };
+/** El título, tan grande como quepa: ni la palabra más ancha se sale, ni un título largo llega a las barras. */
+export function cuerpoTitulo(t: string) {
+  const ancho = (p: string) => [...p].reduce((s, c) => s + (/[MW]/.test(c) ? 0.95 : /[mw]/.test(c) ? 0.9 : c === c.toLowerCase() ? 0.58 : 0.74), 0);
+  const n = t.length;
+  return Math.round(Math.min(112, 520 / Math.max(1, ...t.split(/\s+/).map(ancho)), n < 12 ? 112 : n < 24 ? 84 : n < 44 ? 62 : 46));
+}

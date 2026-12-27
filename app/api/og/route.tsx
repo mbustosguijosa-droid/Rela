@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { getAlbum } from "@/lib/deezer";
 import { supabaseServer } from "@/lib/supabase/server";
-import { OgBrand, OgFrame, C, clip, H, ogFonts } from "@/lib/og";
+import { absoluta, OgBrand, OgFrame, C, clip, H, ogFonts } from "@/lib/og";
 
 // Imagen de vista previa (WhatsApp, Instagram, X…) para el enlace de la nota de una persona.
 export async function GET(req: NextRequest) {
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
       <OgFrame>
         <div style={{ display: "flex", alignItems: "center", gap: 54, padding: "0 64px", width: "100%" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.cover_big} width={470} height={470} alt="" style={{ objectFit: "cover", border: `6px solid ${C.ink}`, boxShadow: `16px 16px 0 ${C.ink}` }} />
+          <img src={absoluta(a.cover_big, req.nextUrl.origin)} width={470} height={470} alt="" style={{ objectFit: "cover", border: `6px solid ${C.ink}`, boxShadow: `16px 16px 0 ${C.ink}` }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
             <OgBrand />
             <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, background: C.ink, color: C.paper, padding: "5px 12px", alignSelf: "flex-start", marginTop: 18 }}>{label.toUpperCase()}</div>

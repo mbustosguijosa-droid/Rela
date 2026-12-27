@@ -1,7 +1,7 @@
 import { colorSeguro, fotoSegura } from "@/lib/imagenes";
 import { ImageResponse } from "next/og";
 import { supabaseServer } from "@/lib/supabase/server";
-import { OG, OgBrand, OgFrame, C, clip, H, ogFonts } from "@/lib/og";
+import { absoluta, OG, OgBrand, OgFrame, C, clip, H, ogFonts } from "@/lib/og";
 
 export const size = OG;
 export const contentType = "image/png";
@@ -32,7 +32,7 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
         <div style={{ display: "flex", gap: 18 }}>
           {(favs ?? []).slice(0, 4).map((f: { id: number; cover_url: string | null }) => (
             // eslint-disable-next-line @next/next/no-img-element
-            f.cover_url ? <img key={f.id} src={f.cover_url} width={120} height={120} alt="" style={{ border: `4px solid ${C.ink}` }} /> : null
+            f.cover_url ? <img key={f.id} src={absoluta(f.cover_url)} width={120} height={120} alt="" style={{ border: `4px solid ${C.ink}` }} /> : null
           ))}
         </div>
       </div>

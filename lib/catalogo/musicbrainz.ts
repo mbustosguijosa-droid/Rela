@@ -103,7 +103,7 @@ export async function encuentra(pide: Pide, ref: FichaCorta) {
 }
 
 /* ---------- El proveedor ---------- */
-export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pide; pideLB: Pide; registro: Registro; portada: (id: number, artista?: boolean) => string }): Proveedor {
+export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pide; pideLB: Pide; registro: Registro; portada: (id: number, artista?: boolean) => string }): Proveedor & { oyentes: (mbids: string[]) => Promise<Map<string, number | undefined>> } {
   const artistaDe = (c: Credito | undefined, ids: Map<string, number>): Artist | undefined =>
     c?.[0] ? { id: ids.get(c[0].artist.id) ?? 0, name: nombreCredito(c) } : undefined;
 
@@ -132,7 +132,7 @@ export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pid
     tiene: { audio: false, fans: false, relacionados: false, portadas: false },
 
     buscaDiscos: (q, limite, estricto) => suave((async () => {
-      const r = await pide<{ "release-groups": GrupoMB[] }>(urlBusca(q, Math.min(100, Math.max(25, limite))), { segundos: DIA });
+      const r = await pide<{ "release-groups": GrupoMB[] }>(urlBusca(q, 50 /* siempre lo mismo: así todas las búsquedas iguales comparten copia */), { segundos: DIA });
       return resume(ordenaGrupos(r?.["release-groups"] ?? [], q).slice(0, limite));
     })(), [], estricto),
 
@@ -216,5 +216,5 @@ export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pid
       return a ? { id: a.id, picture: portada(a.id, true) } : null;
     },
   };
-  return yo;
+  return { ...yo, oyentes };
 }

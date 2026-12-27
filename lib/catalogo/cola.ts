@@ -34,6 +34,10 @@ export type OpcionesCliente = {
   quien: string; agente: string; intervalo: number; intentos?: number; maximo?: number; plazo?: number;
   /** Otros códigos que en ese proveedor también significan «vas muy deprisa» (Apple usa 403). */
   saturado?: number[];
+  /** Lo más que puede tardar una petición con todos sus intentos: hay una persona esperando la página. */
+  total?: number;
+  /** Tras quedarse sin respuesta, cuánto tiempo no se vuelve a insistir (se tira de copia o se sigue sin ello). */
+  descanso?: number;
   cache?: Cache; turnoGlobal?: () => Promise<number | null>; pideRed?: typeof fetch;
 };
 
@@ -43,25 +47,28 @@ export type OpcionesCliente = {
  */
 export function creaCliente(o: OpcionesCliente): Pide {
   const turno = creaCola(o.intervalo, o.turnoGlobal);
+  let hasta = 0; // en descanso hasta entonces
   const enVuelo = new Map<string, Promise<unknown>>();
   async function red<T>(url: string, cuerpo: unknown): Promise<T | null> {
-    let motivo = "";
-    for (let i = 0; i < (o.intentos ?? 3); i++) {
+    if (Date.now() < hasta) throw new Ocupado(o.quien);
+    let motivo = ""; const fin = o.total ? Date.now() + o.total : Infinity;
+    for (let i = 0; i < (o.intentos ?? 3) && Date.now() < fin; i++) {
       if (!(await turno(o.maximo))) throw new Ocupado(o.quien);
       let r: Response;
       try {
         r = await (o.pideRed ?? fetch)(url, {
           headers: { accept: "application/json", "user-agent": o.agente, ...(cuerpo ? { "content-type": "application/json" } : {}) },
-          ...(cuerpo ? { method: "POST", body: JSON.stringify(cuerpo) } : {}), cache: "no-store", signal: AbortSignal.timeout(o.plazo ?? 8000),
+          ...(cuerpo ? { method: "POST", body: JSON.stringify(cuerpo) } : {}), cache: "no-store", signal: AbortSignal.timeout(Math.max(1, Math.min(o.plazo ?? 8000, fin - Date.now()))),
         });
-      } catch (e) { motivo = (e as Error).name; await espera(Math.min(500 * 2 ** i, TOPE)); continue; }
+      } catch (e) { motivo = (e as Error).name; await espera(Math.max(0, Math.min(500 * 2 ** i, TOPE, fin - Date.now()))); continue; }
       if (r.status === 404) return null;
       if (r.ok) return (await r.json()) as T;
       motivo = String(r.status);
       if (r.status !== 429 && r.status < 500 && !o.saturado?.includes(r.status)) break; // la petición está mal: repetirla no la arregla
       const pide = Number(r.headers.get("retry-after")) * 1000;
-      await espera(Math.max(Number.isFinite(pide) ? Math.min(pide, 30_000) : 0, Math.min(500 * 2 ** i, TOPE)));
+      await espera(Math.min(Math.max(0, fin - Date.now()), Math.max(Number.isFinite(pide) ? Math.min(pide, 30_000) : 0, Math.min(500 * 2 ** i, TOPE))));
     }
+    if (o.descanso) hasta = Date.now() + o.descanso;
     throw new Ocupado(`${o.quien} (${motivo})`);
   }
   return async function pide<T>(url: string, op: { segundos?: number; cuerpo?: unknown } = {}): Promise<T | null> {

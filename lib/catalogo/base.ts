@@ -60,9 +60,9 @@ export function musicbrainz(): Proveedor {
   if (!sb) throw new Error("CATALOGO=musicbrainz necesita SUPABASE_SERVICE_ROLE_KEY y la migración 017");
   const cache = cacheDe(sb);
   const turno = (p: string, ms: number, max: number) => async () => { const { data, error } = await sb.rpc("catalog_turn", { p_provider: p, p_interval: ms, p_max: max }); return error ? null : Number(data); };
-  const pide = creaCliente({ quien: "MusicBrainz", agente: agente(), intervalo: 1100, intentos: 3, maximo: 6000, cache, turnoGlobal: turno("musicbrainz", 1100, 6000) });
-  const pideLB = creaCliente({ quien: "ListenBrainz", agente: agente(), intervalo: 400, intentos: 2, maximo: 2000, plazo: 4000, cache });
-  const mb = creaMusicBrainz({ pide, pideLB, registro: registroDe(sb), portada: portadaDe });
+  const pide = creaCliente({ quien: "MusicBrainz", agente: agente(), intervalo: 1100, intentos: 6, maximo: 6000, plazo: 5000, total: 9000, cache, turnoGlobal: turno("musicbrainz", 1100, 6000) });
+  const pideLB = creaCliente({ quien: "ListenBrainz", agente: agente(), intervalo: 400, intentos: 1, maximo: 1000, plazo: 2000, descanso: 300_000, cache });
+  const registro = registroDe(sb), mb = creaMusicBrainz({ pide, pideLB, registro, portada: portadaDe });
   const guardada = async (id: number) => {
     const { data } = await sb.from("releases").select("*, catalog_tracks(position, duration)").eq("id", id).maybeSingle<Guardada>();
     return data?.tracks?.length ? deGuardada(data) : null;
@@ -82,9 +82,11 @@ export function musicbrainz(): Proveedor {
       if (error) console.warn(`catálogo: no se pudo guardar ${a.id}: ${error.message}`);
       return a;
     },
+    // El nombre ya lo sabemos por sus discos: solo se pregunta fuera por artistas que nadie ha abierto
     async artista(id, estricto) {
-      try { const a = await mb.artista(id, true); if (a) return a; } catch (e) { if (estricto && !(await nombre(Number(id)))) throw e; }
-      const n = await nombre(Number(id)); return n ? { id: Number(id), name: n, picture_medium: portadaDe(Number(id), true), picture_big: portadaDe(Number(id), true) } : null;
+      const n = await nombre(Number(id)); if (!n) return mb.artista(id, estricto);
+      const e = await registro.aExterno("artista", Number(id));
+      return { id: Number(id), name: n, picture_medium: portadaDe(Number(id), true), picture_big: portadaDe(Number(id), true), oyentes: e ? (await mb.oyentes([e.externo])).get(e.externo) : undefined };
     },
   };
   async function nombre(id: number) { const { data } = await sb!.from("releases").select("artist_name").eq("artist_id", id).limit(1).maybeSingle(); return data?.artist_name as string | undefined; }

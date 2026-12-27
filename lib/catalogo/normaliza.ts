@@ -45,7 +45,7 @@ export function mismoArtista(a: string, b: string) {
   const x = claveArtista(a), y = claveArtista(b);
   if (parecido(x, y) >= 0.88) return true;
   const px = partes(a), py = partes(b);
-  return px[0] === y || py[0] === x || (px[0] === py[0] && px[0].length > 1);
+  return px[0] === y || py[0] === x || px.some((p) => p.length > 1 && py.includes(p)); // «Rubén Blades» en «Willie Colón & Rubén Blades»
 }
 
 export type Pista = { title: string; duration?: number };
