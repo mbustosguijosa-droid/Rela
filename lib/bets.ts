@@ -1,6 +1,6 @@
 import { logTech } from "@/lib/log";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getArtist, pool } from "./deezer";
+import { fansDe, pool } from "./deezer";
 import { supabaseAdmin } from "./supabase/admin";
 
 /** Reglas de las apuestas de oído. */
@@ -31,7 +31,7 @@ const DAY = 864e5;
  */
 export async function withLive(bets: Bet[]): Promise<BetView[]> {
   const open = bets.filter((b) => b.status === "open");
-  const fans = await pool(open, 4, (b) => getArtist(b.artist_id).then((a) => a?.nb_fan ?? null));
+  const fans = await pool(open, 4, (b) => fansDe(b.artist_id));
   const now = new Map(open.map((b, i) => [b.id, fans[i]]));
   const admin = supabaseAdmin();
   const out: BetView[] = [];
@@ -59,7 +59,7 @@ export async function withLive(bets: Bet[]): Promise<BetView[]> {
 
 /** Apuestas de una persona (null si la tabla aún no existe). */
 export async function getUserBets(sb: SupabaseClient, userId: string): Promise<BetView[] | null> {
-  const { data, error } = await sb.from("bets").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(60);
+  const { data, error } = await sb.from("bets").select("*").eq("user_id", userId).neq("status", "void").order("created_at", { ascending: false }).limit(60);
   if (error) return null;
   return withLive(data as Bet[]);
 }
@@ -72,7 +72,7 @@ export async function getBet(sb: SupabaseClient, id: string): Promise<BetView | 
 
 /** Lo que pasa en la comunidad: apuestas abiertas recientes, aciertos recientes y quién acierta más. */
 export async function getBetsBoard(sb: SupabaseClient) {
-  const { data, error } = await sb.from("bets").select("*").order("created_at", { ascending: false }).limit(400);
+  const { data, error } = await sb.from("bets").select("*").neq("status", "void").order("created_at", { ascending: false }).limit(400);
   if (error || !data) { logTech("apuestas", error); return null; }
   const all = data as Bet[];
   const open = await withLive(all.filter((b) => b.status === "open").slice(0, 12));

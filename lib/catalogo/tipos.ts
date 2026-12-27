@@ -21,6 +21,8 @@ export type Track = { id: number; title: string; duration: number; track_positio
 
 export type Album = AlbumSummary & {
   release_date: string; artist: Artist; genres?: { data: { id: number; name: string }[] };
+  /** La edición de la que salen las canciones, cuando el proveedor distingue disco y edición. */
+  edicion?: string;
   nb_tracks: number; duration: number; label?: string; tracks: { data: Track[] }; link: string;
 };
 

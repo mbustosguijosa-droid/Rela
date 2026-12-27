@@ -27,6 +27,11 @@ export const getArtist = async (id: string | number, estricto = false) => (await
 export const fichaDisco = cache((id: string) => getAlbum(id, true));
 export const fichaArtista = cache((id: string) => getArtist(id, true));
 
+/** Los fans de un artista, o null si el catálogo no los tiene. No pregunta fuera si ya se sabe que no los da. */
+export const fansDe = async (id: string | number) => ((await catalogo()).tiene.fans ? (await getArtist(id))?.nb_fan ?? null : null);
+/** Apuestas, «lo escuché primero», quiz y audio de Deezer solo existen con Deezer. */
+export const TIENE_FANS = NOMBRE === "deezer", TIENE_AUDIO = NOMBRE === "deezer";
+
 export const getArtistReleases = async (id: string | number) => (await catalogo()).discosDe(id);
 export const getRelated = async (id: string | number, limit = 6) => (await catalogo()).relacionados(id, limit);
 export const getTopTracks = async (id: string | number, limit = 3) => (await catalogo()).destacadas(id, limit);

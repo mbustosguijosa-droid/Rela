@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { ensureRelease } from "@/lib/releases";
 import { avisoPermitido, fotoSegura } from "@/lib/imagenes";
-import { MAX_CANCIONES, notaFinal, notaValida, repartoNotas, type Cambios, type Notas } from "@/lib/notas";
+import { MAX_CANCIONES, notaFinal, notaValida, repartoNotas, traduceNotas, type Cambios, type Notas } from "@/lib/notas";
 import { getT } from "@/lib/i18n-server";
 
 const E = async () => (await getT()).t.errors;
@@ -32,21 +32,23 @@ async function viewerOrNull() {
 type Viewer = NonNullable<Awaited<ReturnType<typeof viewerOrNull>>>;
 
 /** Guarda solo lo que ha cambiado. `parcial`: lo demás está guardado, pero alguna nota apunta a una canción que el disco no tiene. */
-export async function saveRating(releaseId: number, r: Cambios): Promise<Result | { ok: false; error: string; parcial: true }> {
+export async function saveRating(releaseId: number, r: Cambios, ids?: number[]): Promise<Result | { ok: false; error: string; parcial: true }> {
   const v = await viewerOrNull(); if (!v) return needLogin();
-  const res = await saveRatingFor(v, releaseId, r);
+  const res = await saveRatingFor(v, releaseId, r, ids);
   if (res.ok || "parcial" in res) revalidatePath(`/album/${releaseId}`);
   return res;
 }
 
 /** Guarda la nota de un disco para una persona ya autenticada. Solo acepta canciones que existen en el disco. */
-async function saveRatingFor(v: Viewer, releaseId: number, r: Cambios): Promise<Result | { ok: false; error: string; parcial: true }> {
+async function saveRatingFor(v: Viewer, releaseId: number, r: Cambios, ids?: number[]): Promise<Result | { ok: false; error: string; parcial: true }> {
   // La ficha guardada puede estar a medias (Deezer manda 25 canciones por disco): si falta alguna que se ha puntuado, se pide otra vez
   const ultima = Math.max(-1, r.fav ?? -1, ...Object.keys(r.tracks ?? {}).map(Number).filter(Number.isInteger));
   const rel = await ensureRelease(v.sb, releaseId, Math.min(ultima + 1, 300)); if (!rel) return { ok: false, error: (await E()).noRecord };
+  // Las posiciones son las de la lista que veía la persona: se pasan a las de la lista de hoy
+  const tr = traduceNotas(r, ids, (rel.tracks ?? []).map((x) => Number(x.id))); r = tr.cambios;
   const n = Math.min(rel.tracks?.length || 200, MAX_CANCIONES);
   const okIdx = (i: number) => Number.isInteger(i) && i >= 0 && i < n;
-  const { buenas, fuera } = repartoNotas(r.tracks, n);
+  const { buenas, fuera: sobran } = repartoNotas(r.tracks, n), fuera = sobran + tr.fuera;
   const mias = () => v.sb.from("track_ratings");
   // Primero se guarda y luego se borra lo que la persona ha quitado: un fallo a medias no deja el disco sin notas
   if (buenas.length) {
@@ -80,7 +82,7 @@ async function saveRatingFor(v: Viewer, releaseId: number, r: Cambios): Promise<
 /** Notas puestas sin cuenta (guardadas en el navegador): al entrar, y solo si la persona acepta, pasan al perfil.
  *  Nunca pisan una nota que ya exista en la cuenta. Devuelve los discos importados y los descartados
  *  (ya puntuados, vacíos o que ya no están en el catálogo) para que el navegador borre ambos. */
-export async function importLocalRatings(items: { id: number; r: Notas }[]): Promise<{ ok: true; imported: number[]; skipped: number[] } | { ok: false; error: string }> {
+export async function importLocalRatings(items: { id: number; r: Notas & { ids?: number[] } }[]): Promise<{ ok: true; imported: number[]; skipped: number[] } | { ok: false; error: string }> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   const list = (Array.isArray(items) ? items : []).filter((x) => Number.isInteger(x?.id) && x.id > 0 && x.r?.tracks && typeof x.r.tracks === "object").slice(0, 30);
   if (!list.length) return { ok: true, imported: [], skipped: [] };
@@ -97,7 +99,7 @@ export async function importLocalRatings(items: { id: number; r: Notas }[]): Pro
   // En tandas de 5, para no pasarse del tiempo máximo de la función
   for (let k = 0; k < todo.length; k += 5) {
     const batch = todo.slice(k, k + 5);
-    const res = await Promise.all(batch.map(({ id, r }) => saveRatingFor(v, id, r).catch(() => ({ ok: false as const, error: "" }))));
+    const res = await Promise.all(batch.map(({ id, r }) => saveRatingFor(v, id, r, r.ids).catch(() => ({ ok: false as const, error: "" }))));
     // Si falla por otra cosa (red, límite anti-spam) no se marca: se queda en el navegador para otra vez
     res.forEach((x, j) => { if (x.ok) imported.push(batch[j].id); else if (x.error === gone) skipped.push(batch[j].id); });
   }

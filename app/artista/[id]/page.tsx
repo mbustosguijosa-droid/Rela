@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
-import { fichaArtista, getArtistReleases, tier } from "@/lib/deezer";
+import { fichaArtista, getArtistReleases, nivel, TIENE_AUDIO, TIENE_FANS } from "@/lib/deezer";
 import { Poster } from "@/components/Poster";
 import { FollowArtistButton } from "@/components/FollowArtistButton";
 import { getViewer } from "@/lib/auth";
 import { getFollowedArtists } from "@/lib/reviews";
+import { Nivel } from "@/components/Nivel";
 import { getRelated } from "@/lib/deezer";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
@@ -42,12 +43,12 @@ export default async function ArtistPage({ params, searchParams }: Props) {
   const followed = viewer.sb ? await getFollowedArtists(viewer.sb, viewer.user?.id) : [];
   let followers = 0;
   if (viewer.sb) { const { count } = await viewer.sb.from("artist_follows").select("*", { count: "exact", head: true }).eq("artist_id", ar.id); followers = count ?? 0; }
-  const ti = tier(ar.nb_fan);
+  const ti = nivel(ar);
   // Apuestas de oído: tu apuesta por este artista (si la hay) y cuánta XP puedes jugarte
   const fans = ar.nb_fan ?? 0;
   const eligible = fans >= BET.minFans && fans < BET.maxFans;
   const [myBetRow, xp] = viewer.sb && viewer.user ? await Promise.all([
-    viewer.sb.from("bets").select("*").eq("user_id", viewer.user.id).eq("artist_id", ar.id).maybeSingle().then((r) => (r.error ? null : (r.data as Bet | null))),
+    viewer.sb.from("bets").select("*").eq("user_id", viewer.user.id).eq("artist_id", ar.id).neq("status", "void").maybeSingle().then((r) => (r.error ? null : (r.data as Bet | null))),
     getXp(viewer.sb, viewer.user.id),
   ]) : [null, null];
   const myBet = myBetRow ? (await withLive([myBetRow]))[0] : null;
@@ -65,9 +66,9 @@ export default async function ArtistPage({ params, searchParams }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="artist-pic" src={ar.picture_big} alt={ar.name} />
           <div style={{ minWidth: 0 }}>
-            <p className="eyebrow"><span>{t.artist.label}</span><span className={`tier ${ti.k}`}>{t.tier[ti.k]}</span></p>
+            <p className="eyebrow"><span>{t.artist.label}</span>{ti && <span className={`tier ${ti.k}`}>{t.tier[ti.k]}</span>}</p>
             <h1>{ar.name}</h1>
-            <p className="facts">{t.common.fansDeezer((ar.nb_fan ?? 0).toLocaleString(locale))} · {t.artist.followersRela(followers.toLocaleString(locale), followers === 1)} · {t.artist.albumsN(albums.length)} · {t.artist.singlesN(singles.length)}</p>
+            <p className="facts">{TIENE_FANS && <>{t.common.fansDeezer((ar.nb_fan ?? 0).toLocaleString(locale))} · </>}{t.artist.followersRela(followers.toLocaleString(locale), followers === 1)} · {t.artist.albumsN(albums.length)} · {t.artist.singlesN(singles.length)}</p>
             <div style={{ marginTop: 16 }}>
               <FollowArtistButton artist={{ id: ar.id, name: ar.name, picture: ar.picture_medium ?? null, fans: ar.nb_fan ?? null }} initial={followed.some((f) => Number(f.artist_id) === ar.id)} loggedIn={!!viewer.user} />
             </div>
@@ -77,7 +78,7 @@ export default async function ArtistPage({ params, searchParams }: Props) {
       <div className="wrap">
         {myBet && <section className="section bet-sec"><div className="sec-head"><h2>{t.bets.yourBet}</h2><Link href="/apuestas">{t.bets.title}</Link></div><BetTicket b={myBet} t={t} locale={locale} /></section>}
         <div className="teasers artist-teasers">
-          <Link href={`/quiz/${ar.id}`} className="teaser"><i aria-hidden="true" /><span><b>{t.quiz.invite(ar.name)}</b><small>{t.quiz.inviteSub}</small></span></Link>
+          {TIENE_AUDIO && <Link href={`/quiz/${ar.id}`} className="teaser"><i aria-hidden="true" /><span><b>{t.quiz.invite(ar.name)}</b><small>{t.quiz.inviteSub}</small></span></Link>}
           <Link href={viewer.user ? "/pasaporte" : "/entrar?next=/pasaporte"} className="teaser"><i aria-hidden="true" /><span><b>{t.clubs.seenLive(ar.name)}</b><small>{t.clubs.seenLiveSub}</small></span></Link>
           {eligible && !myBet && (
             <details className="invite" id="apostar" open={betOpen}><summary><i aria-hidden="true" /><span className="inv-txt"><b>{t.bets.place}</b><small>{t.bets.inviteLine(ar.name)}</small></span></summary>
@@ -103,7 +104,7 @@ export default async function ArtistPage({ params, searchParams }: Props) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={r.picture_medium} alt="" loading="lazy" />
                   <b>{r.name}</b>
-                  <span className={`tier ${tier(r.nb_fan).k}`}>{t.tier[tier(r.nb_fan).k]}</span>
+                  <Nivel de={r} t={t} />
                 </Link>
               ))}
             </div>

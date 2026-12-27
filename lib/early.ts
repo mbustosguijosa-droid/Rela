@@ -1,6 +1,6 @@
 import { logTech } from "@/lib/log";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getArtist, pool } from "./deezer";
+import { fansDe, getArtist, pool, TIENE_FANS } from "./deezer";
 import { catalogWriter } from "./releases";
 
 /** Un artista que alguien puntuó pronto, con sus fans de entonces y de ahora. */
@@ -31,10 +31,9 @@ export async function getEarlyFinds(sb: SupabaseClient, userId: string, opts: { 
     if (!cur || (r.fans_at ?? 0) < (cur.fans_at ?? 0)) best.set(r.releases.artist_id, r);
   }
   const rows = [...best.values()].sort((a, b) => (a.fans_at ?? 0) - (b.fans_at ?? 0)).slice(0, opts.max ?? 30);
-  const live = opts.live ? await pool(rows, 4, (r) => getArtist(r.releases!.artist_id)) : [];
+  const live = opts.live && TIENE_FANS ? await pool(rows, 4, (r) => getArtist(r.releases!.artist_id)) : [];
   return rows.map((r, i) => {
-    const a = live[i];
-    const now = a?.nb_fan ?? r.releases!.artist_fans ?? r.fans_at ?? 0;
+    const a = live[i], now = a?.nb_fan ?? r.releases!.artist_fans ?? r.fans_at ?? 0;
     const at = Math.max(1, r.fans_at ?? 1);
     return {
       artist_id: r.releases!.artist_id, artist_name: r.releases!.artist_name, picture: a?.picture_medium ?? null,
@@ -74,9 +73,9 @@ export async function getEarRanking(sb: SupabaseClient, canRefresh: boolean) {
   rows.forEach((r) => fansNow.set(r.releases!.artist_id, r.releases!.artist_fans ?? r.fans_at));
   if (canRefresh) {
     const stale = [...new Map(rows.filter((r) => Date.now() - new Date(r.releases!.cached_at).getTime() > 3 * 864e5).map((r) => [r.releases!.artist_id, r])).values()].slice(0, 15);
-    const fresh = await pool(stale, 4, (r) => getArtist(r.releases!.artist_id));
+    const fresh = await pool(stale, 4, (r) => fansDe(r.releases!.artist_id));
     await Promise.all(stale.map(async (r, i) => {
-      const n = fresh[i]?.nb_fan; if (n == null) return;
+      const n = fresh[i]; if (n == null) return;
       fansNow.set(r.releases!.artist_id, n);
       await catalogWriter(sb).from("releases").update({ artist_fans: n, cached_at: new Date().toISOString() }).eq("artist_id", r.releases!.artist_id);
     }));

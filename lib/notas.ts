@@ -60,3 +60,23 @@ export function cambiosDe(antes: Notas, ahora: Notas): Cambios {
 /** Une dos tandas de cambios; si chocan, gana la segunda. */
 export const juntaCambios = (a: Cambios | null, b: Cambios | null): Cambios | null =>
   a && b ? { ...a, ...b, tracks: { ...a.tracks, ...b.tracks } } : a ?? b;
+
+/**
+ * Las notas viajan por posición. Si entre que se abrió el disco y se guarda la lista de canciones ha cambiado de orden,
+ * esto las lleva a la posición de hoy usando el identificador de cada canción. Una canción que ya no está se cuenta en
+ * `fuera`: nunca se pone su nota a otra. Sin identificadores (webs abiertas de antes) se queda como venía.
+ */
+export function traduceNotas<T extends Pick<Cambios, "tracks" | "fav">>(r: T, vistas: unknown, hoy: number[]): { cambios: T; fuera: number } {
+  if (!Array.isArray(vistas) || !vistas.length || !hoy.length) return { cambios: r, fuera: 0 };
+  const sitio = (i: number) => {
+    const id = vistas[i];
+    if (id === undefined || hoy[i] === id) return i; // más allá de lo que se veía, que decida el tope de canciones
+    const j = hoy.indexOf(id);
+    return j >= 0 && hoy.indexOf(id, j + 1) < 0 ? j : null;
+  };
+  let fuera = 0; const tracks: T["tracks"] = {};
+  for (const [k, s] of Object.entries(r.tracks ?? {})) { const j = sitio(+k); if (j == null) fuera++; else tracks[j] = s; }
+  const cambios = { ...r, tracks };
+  if (r.fav != null) { const j = sitio(r.fav); if (j == null) { fuera++; delete cambios.fav; } else cambios.fav = j; }
+  return { cambios, fuera };
+}

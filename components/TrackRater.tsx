@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveRating, setLoop, toggleTop4 } from "@/app/actions";
 import { cls, f1 as fmt1 } from "@/lib/format";
-import { cambiosDe, juntaCambios, type Cambios, type Notas } from "@/lib/notas";
+import { cambiosDe, juntaCambios, traduceNotas, type Cambios, type Notas } from "@/lib/notas";
 import { trackOnce } from "./Analytics";
 import { useT } from "./I18n";
 import { Cambio, Hecho, Rueda } from "./Oficio";
@@ -16,14 +16,14 @@ import { AlbumCurve, ScoreStrip } from "./ScoreStrip";
 
 export type RatingState = Notas;
 /** Lo que se guarda en el navegador sin cuenta: las notas y lo justo para enseñar el disco en la portada. */
-export type SavedRating = RatingState & { at?: number; card?: { title: string; artist: string; cover: string; total: number } };
+export type SavedRating = RatingState & { at?: number; ids?: number[]; card?: { title: string; artist: string; cover: string; total: number } };
 const empty: RatingState = { tracks: {}, overall: null, fav: null, listened: false, liked: false };
 const pct = (v: number) => `${((v - 1) / 9) * 100}%`;
 
 type Props = {
   albumId: number;
   tracks: { id: number; title: string; preview?: string | null }[];
-  links: { spotify: string; deezer: string; genius: string; trackGenius: string[] };
+  links: { spotify: string; deezer: string | null; genius: string; trackGenius: string[] };
   initial: RatingState | null;
   loggedIn: boolean;
   inTop4: boolean;
@@ -49,6 +49,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const [touched, setTouched] = useState(-1); // última canción tocada: su nota da un pequeño salto
   const [done, setDone] = useState(false); // acabas de puntuar el disco entero (el momento final)
   const dirty = useRef(false);
+  const ids = useRef(tracks.map((x) => x.id)); // el orden de las canciones que ve esta persona
   const myRef = useRef<HTMLDivElement>(null);
   const [panelSeen, setPanelSeen] = useState(false); // el panel «Tu nota» está a la vista o ya lo has pasado: la barra fija sobra
   useEffect(() => {
@@ -70,7 +71,8 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   useEffect(() => {
     if (loggedIn) return;
     const lee = () => {
-      try { const v = localStorage.getItem(key); if (v) { const { tracks, overall, fav, listened, liked } = { ...empty, ...JSON.parse(v) } as SavedRating; setR({ tracks, overall, fav, listened, liked }); } } catch {}
+      try { const v = localStorage.getItem(key); if (v) { const x = { ...empty, ...JSON.parse(v) } as SavedRating, { cambios } = traduceNotas(x, x.ids, ids.current);
+        const { tracks: notas, overall, fav, listened, liked } = cambios; setR({ tracks: notas, overall, fav: fav ?? null, listened, liked }); } } catch {}
     };
     lee();
     // Otra pestaña con el mismo disco: las notas de una aparecen en la otra, y así ninguna pisa a la otra
@@ -91,7 +93,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
     let va: Cambios | null;
     while ((va = pendiente.current)) {
       pendiente.current = null;
-      const res = await intenta(saveRating(albumId, va), sinRed);
+      const res = await intenta(saveRating(albumId, va, ids.current), sinRed);
       if (res.ok) { setStatus(pendiente.current ? "saving" : "saved"); continue; }
       aviso(res.error, { fallo: true }); setStatus("error");
       if (!("parcial" in res)) { pendiente.current = juntaCambios(va, pendiente.current); break; }
@@ -100,7 +102,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   }, [albumId, sinRed]);
   useEffect(() => {
     if (!dirty.current) return;
-    if (!loggedIn) { try { const saved: SavedRating = { ...r, at: Date.now(), card: { title: album.title, artist: album.artist, cover: album.cover, total: tracks.length } }; localStorage.setItem(key, JSON.stringify(saved)); } catch {} return; }
+    if (!loggedIn) { try { const saved: SavedRating = { ...r, ids: ids.current, at: Date.now(), card: { title: album.title, artist: album.artist, cover: album.cover, total: tracks.length } }; localStorage.setItem(key, JSON.stringify(saved)); } catch {} return; }
     setStatus("saving");
     pendiente.current = juntaCambios(pendiente.current, cambiosDe(visto.current, r)); visto.current = r;
     const id = setTimeout(guarda, 700);
@@ -204,7 +206,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
           </div>
           <div className="out-links">
             <a href={links.spotify} target="_blank" rel="noopener">Spotify ↗</a>
-            <a href={links.deezer} target="_blank" rel="noopener">Deezer ↗</a>
+            {links.deezer && <a href={links.deezer} target="_blank" rel="noopener">Deezer ↗</a>}
             <a href={links.genius} target="_blank" rel="noopener">{t.rater.lyricsGenius}</a>
           </div>
           {loggedIn

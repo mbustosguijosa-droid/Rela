@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { withLive, type Bet } from "@/lib/bets";
-import { getArtist, pool } from "@/lib/deezer";
+import { fansDe, pool, TIENE_FANS } from "@/lib/deezer";
 import { weeklyDigest } from "@/lib/push";
 
 export const maxDuration = 60;
@@ -23,14 +23,14 @@ export async function GET(req: NextRequest) {
 
   // 1) Apuestas
   const { data: open } = await admin.from("bets").select("*").eq("status", "open").order("deadline").limit(80);
-  if (open?.length) { const res = await withLive(open as Bet[]); out.bets = res.filter((b) => b.status !== "open").length; }
+  if (TIENE_FANS && open?.length) { const res = await withLive(open as Bet[]); out.bets = res.filter((b) => b.status !== "open").length; }
 
   // 2) Fans de artistas puntuados pronto (los datos más viejos primero)
   const { data: rels } = await admin.from("releases").select("artist_id, artist_fans, cached_at").lt("artist_fans", 100_000).order("cached_at").limit(400);
-  const artists = [...new Map((rels ?? []).map((r) => [Number(r.artist_id), r])).keys()].slice(0, 90);
-  const fresh = await pool(artists, 4, (id) => getArtist(id));
+  const artists = !TIENE_FANS ? [] : [...new Map((rels ?? []).map((r) => [Number(r.artist_id), r])).keys()].slice(0, 90);
+  const fresh = await pool(artists, 4, (id) => fansDe(id));
   const now = new Map<number, number>();
-  await pool(artists.map((id, i) => [id, fresh[i]?.nb_fan] as const).filter(([, n]) => n != null), 4, async ([id, n]) => {
+  await pool(artists.map((id, i) => [id, fresh[i]] as const).filter(([, n]) => n != null), 4, async ([id, n]) => {
     now.set(id, n!); out.artists++;
     await admin.from("releases").update({ artist_fans: n, cached_at: new Date().toISOString() }).eq("artist_id", id);
   });

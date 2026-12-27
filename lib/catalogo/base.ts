@@ -43,7 +43,7 @@ type Guardada = {
   id: number; title: string; artist_id: number; artist_name: string; artist_listeners: number | null; cover_url: string | null; record_type: string; release_date: string | null;
   provider: string; tracks: { id: number; title: string; ext?: string }[]; catalog_tracks: { position: number | null; duration: number | null }[];
 };
-export const portadaDe = (id: number) => `/api/portada/${id}`;
+export const portadaDe = (id: number, artista = false) => `/api/portada/${artista ? "a" : ""}${id}`;
 
 /** La ficha que ya tiene Rela. Un disco puntuado se abre siempre, aunque el proveedor no conteste o no lo tenga. */
 function deGuardada(r: Guardada): Album {
@@ -73,16 +73,18 @@ export function musicbrainz(): Proveedor {
     async disco(id, estricto) {
       const mio = await guardada(Number(id)); if (mio) return mio;
       const a = await mb.disco(id, estricto); if (!a?.tracks.data.length) return a;
-      const { data: e } = await sb.from("catalog_links").select("edition").eq("kind", "disco").eq("provider", "musicbrainz").eq("rela_id", a.id).maybeSingle();
-      await sb.from("releases").upsert({
+      // La edición queda escrita: la próxima vez salen las mismas canciones, en el mismo orden
+      if (a.edicion) await sb.from("catalog_links").update({ edition: a.edicion }).eq("kind", "disco").eq("provider", "musicbrainz").eq("rela_id", a.id);
+      const { error } = await sb.from("releases").upsert({
         id: a.id, title: a.title, artist_id: a.artist.id, artist_name: a.artist.name, artist_fans: null, cover_url: a.cover_big, record_type: a.record_type, release_date: a.release_date || null,
-        provider: "musicbrainz", edition: e?.edition ?? null, tracks: a.tracks.data.map((t) => ({ id: t.id, ext: t.ext, title: t.title, duration: t.duration })), cached_at: new Date().toISOString(),
-      }, { onConflict: "id", ignoreDuplicates: true });
+        provider: "musicbrainz", edition: a.edicion ?? null, tracks: a.tracks.data.map((t) => ({ id: t.id, ext: t.ext, title: t.title, duration: t.duration })), cached_at: new Date().toISOString(),
+      });
+      if (error) console.warn(`catálogo: no se pudo guardar ${a.id}: ${error.message}`);
       return a;
     },
     async artista(id, estricto) {
       try { const a = await mb.artista(id, true); if (a) return a; } catch (e) { if (estricto && !(await nombre(Number(id)))) throw e; }
-      const n = await nombre(Number(id)); return n ? { id: Number(id), name: n } : null;
+      const n = await nombre(Number(id)); return n ? { id: Number(id), name: n, picture_medium: portadaDe(Number(id), true), picture_big: portadaDe(Number(id), true) } : null;
     },
   };
   async function nombre(id: number) { const { data } = await sb!.from("releases").select("artist_name").eq("artist_id", id).limit(1).maybeSingle(); return data?.artist_name as string | undefined; }

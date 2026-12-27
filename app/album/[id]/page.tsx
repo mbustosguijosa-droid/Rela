@@ -2,7 +2,7 @@ import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { fichaDisco, getArtist, geniusUrl, spotifyUrl, tier } from "@/lib/deezer";
+import { fichaDisco, getArtist, geniusUrl, spotifyUrl, nivel, TIENE_FANS } from "@/lib/deezer";
 import { TrackRater, type RatingState } from "@/components/TrackRater";
 import { ReviewCard } from "@/components/ReviewCard";
 import { ReviewComposer } from "@/components/ReviewComposer";
@@ -82,7 +82,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
   const peak = Math.max(1, ...buckets);
   const featured = sort === "hot" ? reviews[0] : null;
   const fans = artist?.nb_fan ?? 0;
-  const ti = tier(fans);
+  const ti = nivel(artist);
   // Hay discos sin fecha en Deezer (vacía o «0000-00-00»): entonces no se enseña ninguna
   const cuando = new Date(a.release_date + "T12:00"), date = isNaN(+cuando) ? "" : ` · ${cuando.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })}`;
   const viewer = user && profile ? { id: user.id, name: profile.name, handle: profile.handle, avatar_url: profile.avatar_url, accent: profile.accent } : null;
@@ -100,7 +100,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
         <div className="wrap album-head disc-head">
           <PortadaDisco src={a.cover_big} alt={t.common.coverOf(a.title)} />
           <div style={{ minWidth: 0 }}>
-            <p className="eyebrow"><span>{t.kind[a.record_type] ?? t.kind.disc}{date}{a.genres?.data?.[0] ? ` · ${a.genres.data[0].name}` : ""}</span><span className={`tier ${ti.k}`}>{t.tier[ti.k]}</span></p>
+            <p className="eyebrow"><span>{t.kind[a.record_type] ?? t.kind.disc}{date}{a.genres?.data?.[0] ? ` · ${a.genres.data[0].name}` : ""}</span>{ti && <span className={`tier ${ti.k}`}>{t.tier[ti.k]}</span>}</p>
             <h1>{a.title}</h1>
             <p className="byline" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}><Link href={`/artista/${a.artist.id}`}>{a.artist.name}</Link>
               <FollowArtistButton small artist={{ id: a.artist.id, name: a.artist.name, picture: artist?.picture_medium ?? null, fans: artist?.nb_fan ?? null }} initial={followedArtists.some((f) => Number(f.artist_id) === a.artist.id)} loggedIn={!!user} /></p>
@@ -123,17 +123,17 @@ export default async function AlbumPage({ params, searchParams }: Props) {
         </div>
       </section>
       <div className="wrap">
-        {(ti.k === "under" || ti.k === "culto") && (
+        {ti && (ti.k === "under" || ti.k === "culto") && (
           <div className="size-note" style={{ marginTop: 24 }}>
             <span className={`tier ${ti.k}`} style={{ marginTop: 2 }}>{t.tier[ti.k]}</span>
-            <div><b>{a.artist.name} · {t.common.fansDeezer(fans.toLocaleString(locale))}.</b><span className="muted">{t.common.yourVoteCounts}</span></div>
+            <div><b>{a.artist.name}{TIENE_FANS && <> · {t.common.fansDeezer(fans.toLocaleString(locale))}</>}.</b><span className="muted">{t.common.yourVoteCounts}</span></div>
           </div>
         )}
         <TrackRater
           focus={pista}
           albumId={releaseId}
           tracks={a.tracks.data.map((x) => ({ id: x.id, title: x.title, preview: x.preview || null }))}
-          links={{ spotify: spotifyUrl(a.artist.name, a.title), deezer: a.link, genius: geniusUrl(a.artist.name, a.title), trackGenius: a.tracks.data.map((x) => geniusUrl(a.artist.name, x.title)) }}
+          links={{ spotify: spotifyUrl(a.artist.name, a.title), deezer: TIENE_FANS ? a.link : null, genius: geniusUrl(a.artist.name, a.title), trackGenius: a.tracks.data.map((x) => geniusUrl(a.artist.name, x.title)) }}
           initial={initial}
           loggedIn={!!user}
           inTop4={!!profile?.favorites?.map(Number).includes(releaseId)}

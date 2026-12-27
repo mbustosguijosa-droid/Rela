@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getAlbum, getArtist } from "./deezer";
+import { getAlbum, getArtist, NOMBRE } from "./deezer";
 import { fichaVale, mejorFicha } from "./notas";
 import { supabaseAdmin } from "./supabase/admin";
 
@@ -15,9 +15,14 @@ export type ReleaseRow = {
   cover_url: string | null; record_type: string; release_date: string | null; tracks: { id: number; title: string }[];
 };
 
-/** Guarda (o refresca) en la base de datos la ficha de un disco de Deezer. Con `minimo`, una ficha más corta se pide otra vez. */
+/** Guarda (o refresca) en la base de datos la ficha de un disco. Con `minimo`, una ficha más corta se pide otra vez. */
 export async function ensureRelease(sb: SupabaseClient, id: number, minimo = 0): Promise<ReleaseRow | null> {
   const { data: existing } = await sb.from("releases").select("*").eq("id", id).maybeSingle<ReleaseRow & { cached_at: string }>();
+  // Fuera de Deezer la ficha es nuestra y no caduca; si falta, el propio catálogo la guarda al pedirla
+  if (NOMBRE !== "deezer") {
+    if (existing?.tracks?.length || !(await getAlbum(id))) return existing ?? null;
+    return (await sb.from("releases").select("*").eq("id", id).maybeSingle<ReleaseRow>()).data;
+  }
   if (existing && fichaVale(existing) && existing.tracks.length >= minimo) return existing;
   const a = await getAlbum(id);
   if (!a) return existing ?? null;

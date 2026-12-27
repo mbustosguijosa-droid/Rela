@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/auth";
+import { TIENE_AUDIO } from "@/lib/catalogo";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,8 @@ async function trending(): Promise<Pick | null> {
 }
 
 export async function GET() {
+  // Sin permiso para el audio no hay canción de entrada: la portada ya sabe abrirse en silencio
+  if (!TIENE_AUDIO) return NextResponse.json(null, { headers: { "Cache-Control": "no-store" } });
   const { sb, user, profile } = await getViewer();
   let pick: Pick | null = null;
   if (sb && user) {

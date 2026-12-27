@@ -1,5 +1,5 @@
 // Mide cuántos discos reales tiene cada catálogo. Se corre a mano y no toca la base de datos:
-//   node scripts/cobertura-catalogo.ts [carpeta-de-caché]
+//   node scripts/cobertura-catalogo.ts [carpeta-de-caché] [--sin-referencia]
 // MusicBrainz va a una petición por segundo y las respuestas se guardan en disco: si se corta, sigue donde iba.
 // La referencia es la tienda de Apple en España (título, fecha y lista de canciones), que no depende de Deezer.
 import { createHash } from "node:crypto";
@@ -41,7 +41,8 @@ async function portada(grupo: string) {
 const muestra = JSON.parse(readFileSync(new URL("./muestra-cobertura.json", import.meta.url), "utf8")) as Record<string, [string, string][]>;
 const lista = Object.entries(muestra).flatMap(([grupo, ds]) => ds.map(([artista, disco]) => ({ grupo, artista, disco })));
 // Apple primero para todos y en paralelo con MusicBrainz: son proveedores distintos, cada uno con su cola
-const refs = lista.map((d) => apple(d.artista, d.disco).catch(() => undefined));
+const sin = process.argv.includes("--sin-referencia"); // solo MusicBrainz: la tienda de Apple corta enseguida desde servidores compartidos
+const refs = lista.map((d) => sin ? Promise.resolve(undefined) : apple(d.artista, d.disco).catch(() => undefined));
 const filas: Record<string, unknown>[] = [];
 for (const [i, d] of lista.entries()) {
   const ref = await refs[i];
@@ -59,7 +60,7 @@ for (const [i, d] of lista.entries()) {
   } catch (e) { f.mb = "error"; f.error = (e as Error).message; }
   filas.push(f); console.log(JSON.stringify(f), JSON.stringify(estados));
 }
-writeFileSync(join(dir, "resultado.json"), JSON.stringify(filas, null, 1));
+writeFileSync(join(dir, sin ? "resultado-mb.json" : "resultado.json"), JSON.stringify(filas, null, 1));
 const n = (g: string, v: (f: Record<string, unknown>) => boolean) => filas.filter((f) => (g === "total" || f.grupo === g) && v(f)).length;
 console.table(Object.fromEntries([...Object.keys(muestra), "total"].map((g) => [g, {
   discos: n(g, () => true), apple: n(g, (f) => typeof f.apple === "number"), musicbrainz: n(g, (f) => !!f.mb && f.mb !== "error"), conCanciones: n(g, (f) => !!f.canciones),

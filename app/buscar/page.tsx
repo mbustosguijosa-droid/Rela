@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { metaDesc } from "@/lib/meta";
-import { GENRES, getChartAlbums, getChartArtists, getLatestFrom, searchAlbums, searchArtists, tier } from "@/lib/deezer";
+import { Nivel } from "@/components/Nivel";
+import { GENRES, getChartAlbums, getChartArtists, getLatestFrom, searchAlbums, searchArtists } from "@/lib/deezer";
 import { SEED_ARTISTS } from "@/lib/seed";
 import { fmtDate } from "@/components/Poster";
 import { Poster } from "@/components/Poster";
@@ -49,7 +50,7 @@ export default async function Buscar({ searchParams }: Props) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={ar.picture_medium} alt="" loading="lazy" />
                     <b>{ar.name}</b>
-                    <span className={`tier ${tier(ar.nb_fan).k}`}>{t.tier[tier(ar.nb_fan).k]}</span>
+                    <Nivel de={ar} t={t} />
                   </Link>
                 ))}
               </div>

@@ -103,7 +103,7 @@ export async function encuentra(pide: Pide, ref: FichaCorta) {
 }
 
 /* ---------- El proveedor ---------- */
-export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pide; pideLB: Pide; registro: Registro; portada: (id: number) => string }): Proveedor {
+export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pide; pideLB: Pide; registro: Registro; portada: (id: number, artista?: boolean) => string }): Proveedor {
   const artistaDe = (c: Credito | undefined, ids: Map<string, number>): Artist | undefined =>
     c?.[0] ? { id: ids.get(c[0].artist.id) ?? 0, name: nombreCredito(c) } : undefined;
 
@@ -140,7 +140,7 @@ export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pid
       const r = await pide<{ artists: { id: string; name: string }[] }>(`${MB}/artist?query=${encodeURIComponent(escapa(q))}&limit=${Math.min(100, limite)}&fmt=json`, { segundos: DIA });
       const as = r?.artists ?? []; if (!as.length) return [];
       const [ids, n] = await Promise.all([registro.aRela("artista", as.map((a) => a.id)), oyentes(as.map((a) => a.id))]);
-      return as.flatMap((a) => (ids.has(a.id) ? [{ id: ids.get(a.id)!, name: a.name, oyentes: n.get(a.id) }] : []));
+      return as.flatMap((a) => (ids.has(a.id) ? [{ id: ids.get(a.id)!, name: a.name, picture_medium: portada(ids.get(a.id)!, true), oyentes: n.get(a.id) }] : []));
     })(), []),
 
     async disco(id, estricto) {
@@ -156,7 +156,7 @@ export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pid
         return {
           ...r, id: Number(id), cover_big: portada(Number(id)), cover_medium: portada(Number(id)), release_date: r.release_date ?? "", artist: r.artist ?? { id: 0, name: "?" },
           nb_tracks: pistas.length, duration: pistas.reduce((s, p) => s + p.duration, 0), label: e?.["label-info"]?.find((l) => l.label)?.label?.name,
-          tracks: { data: pistas }, link: `https://musicbrainz.org/release-group/${g.id}`,
+          edicion: e?.id, tracks: { data: pistas }, link: `https://musicbrainz.org/release-group/${g.id}`,
         };
       })(), null, estricto);
     },
@@ -165,7 +165,7 @@ export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pid
       return suave((async (): Promise<Artist | null> => {
         const enlace = await registro.aExterno("artista", Number(id)); if (!enlace) return null;
         const [a, n] = await Promise.all([pide<{ id: string; name: string }>(`${MB}/artist/${enlace.externo}?fmt=json`, { segundos: 7 * DIA }), oyentes([enlace.externo])]);
-        return a ? { id: Number(id), name: a.name, oyentes: n.get(enlace.externo) } : null;
+        return a ? { id: Number(id), name: a.name, picture_medium: portada(Number(id), true), picture_big: portada(Number(id), true), oyentes: n.get(enlace.externo) } : null;
       })(), null, estricto);
     },
 
@@ -191,7 +191,7 @@ export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pid
       const r = await pideLB<{ payload: { artists: { artist_mbid?: string; artist_name: string }[] } }>(`${LB}/stats/sitewide/artists?range=week&count=${Math.min(100, limite * 2)}`, { segundos: DIA });
       const as = (r?.payload.artists ?? []).filter((x) => x.artist_mbid).slice(0, limite);
       const ids = await registro.aRela("artista", as.map((a) => a.artist_mbid!));
-      return as.flatMap((a) => (ids.has(a.artist_mbid!) ? [{ id: ids.get(a.artist_mbid!)!, name: a.artist_name }] : []));
+      return as.flatMap((a) => (ids.has(a.artist_mbid!) ? [{ id: ids.get(a.artist_mbid!)!, name: a.artist_name, picture_medium: portada(ids.get(a.artist_mbid!)!, true) }] : []));
     })(), []),
 
     novedadesDe: (artistas, porArtista) => suave((async () => {
@@ -213,7 +213,7 @@ export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pid
     })(), null),
     encuentraArtista: async (nombre) => {
       const a = (await yo.buscaArtistas(nombre, 5)).find((x) => mismoArtista(nombre, x.name));
-      return a ? { id: a.id, picture: "" } : null;
+      return a ? { id: a.id, picture: portada(a.id, true) } : null;
     },
   };
   return yo;
