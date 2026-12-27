@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { metaDesc } from "@/lib/meta";
-import { GENRES, getChartAlbums, getChartArtists, getLatestFrom, searchAlbums, searchArtists, tier } from "@/lib/deezer";
+import { GENRES, getChartAlbums, getChartArtists, getLatestFrom, searchAlbums, searchArtists } from "@/lib/deezer";
 import { SEED_ARTISTS } from "@/lib/seed";
 import { fmtDate } from "@/components/Poster";
 import { Poster } from "@/components/Poster";
 import { CultRow } from "@/components/CultRow";
 import { uno } from "@/lib/rutas";
+import { exactosPrimero, mismoNombre } from "@/lib/busqueda";
 import { getT } from "@/lib/i18n-server";
 import { EmptyState } from "@/components/EmptyState";
 import { Row } from "@/components/Row";
@@ -22,9 +23,38 @@ export default async function Buscar({ searchParams }: Props) {
   const { t, locale } = await getT();
   const genre = GENRES.find((g) => String(g.id) === genero) ?? GENRES[0];
   const [albums, artists] = query ? await Promise.all([searchAlbums(query, 40, true), searchArtists(query, 6)]) : [[], []];
-  const filtered = albums.filter((a) => tipo === "todo" || (tipo === "album" ? a.record_type === "album" : a.record_type !== "album"));
   const chip = (k: string, l: string) => (
     <Link className="btn" style={tipo === k ? { background: "var(--fg)", color: "var(--bg)" } : undefined} href={`/buscar?q=${encodeURIComponent(query)}&tipo=${k}`}>{l}</Link>
+  );
+  // Buscar a un artista por su nombre lo pone primero. Pero casi cualquier título de disco es también el nombre de algún
+  // artista diminuto: si hay un disco que se llama justo así, el artista solo gana si es conocido.
+  const suArtista = artists.find((ar) => mismoNombre(ar.name, query));
+  const buscaArtista = !!suArtista && ((suArtista.nb_fan ?? 0) >= 50_000 || !albums.some((a) => mismoNombre(a.title, query)));
+  const filtered = (buscaArtista ? albums : exactosPrimero(albums, query)).filter((a) => tipo === "todo" || (tipo === "album" ? a.record_type === "album" : a.record_type !== "album"));
+  const artistas = artists.length > 0 && (
+    <section className="section">
+      <div className="sec-head"><h2>{t.search.artists}</h2></div>
+      <div className="artist-row artist-scroll">
+        {artists.map((ar) => (
+          <Link key={ar.id} className="artist-card" href={`/artista/${ar.id}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ar.picture_medium} alt="" loading="lazy" />
+            <b>{ar.name}</b>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+  const poster = (a: (typeof filtered)[number]) => <Poster key={a.id} a={a} meta={<div className="m">{t.kind[a.record_type] ?? t.kind.single}</div>} />;
+  const discos = (
+    <section className="section">
+      <div className="sec-head"><h2>{t.search.records}</h2><span>{filtered.length}</span></div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
+        {chip("todo", t.search.all)}{chip("album", t.search.albums)}{chip("single", t.search.singles)}
+      </div>
+      {filtered.length ? <div className="grid">{(buscaArtista ? filtered : filtered.slice(0, 6)).map(poster)}</div>
+        : <EmptyState icon="search" title={t.empty.searchTitle(query)} text={t.empty.searchText} cta={{ href: "/buscar", label: t.empty.searchCta }} />}
+    </section>
   );
   return (
     <div className="wrap">
@@ -38,33 +68,8 @@ export default async function Buscar({ searchParams }: Props) {
         </form>
       </section>
       {!query && <Catalog genre={genre} level={nivel === "culto" || nivel === "under" ? nivel : "todo"} t={t} locale={locale} />}
-      {query && (
-        <>
-          {artists.length > 0 && (
-            <section className="section">
-              <div className="sec-head"><h2>{t.search.artists}</h2></div>
-              <div className="grid">
-                {artists.map((ar) => (
-                  <Link key={ar.id} className="artist-card" href={`/artista/${ar.id}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={ar.picture_medium} alt="" loading="lazy" />
-                    <b>{ar.name}</b>
-                    <span className={`tier ${tier(ar.nb_fan).k}`}>{t.tier[tier(ar.nb_fan).k]}</span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-          <section className="section">
-            <div className="sec-head"><h2>{t.search.records}</h2><span>{filtered.length}</span></div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
-              {chip("todo", t.search.all)}{chip("album", t.search.albums)}{chip("single", t.search.singles)}
-            </div>
-            {filtered.length ? <div className="grid">{filtered.map((a) => <Poster key={a.id} a={a} meta={<div className="m">{t.kind[a.record_type] ?? t.kind.single}</div>} />)}</div>
-              : <EmptyState icon="search" title={t.empty.searchTitle(query)} text={t.empty.searchText} cta={{ href: "/buscar", label: t.empty.searchCta }} />}
-          </section>
-        </>
-      )}
+      {/* Los artistas, tras los seis primeros discos: ni tapan el que buscas ni quedan al fondo */}
+      {query && (buscaArtista ? <>{artistas}{discos}</> : <>{discos}{artistas}{filtered.length > 6 && <section className="section"><div className="grid">{filtered.slice(6).map(poster)}</div></section>}</>)}
     </div>
   );
 }
