@@ -5,6 +5,7 @@ import { fr } from "./i18n-fr";
 import { pt } from "./i18n-pt";
 import { it } from "./i18n-it";
 import { de } from "./i18n-de";
+import { DESTAPE, type Destape } from "./i18n-destape";
 
 export type Lang = "es" | "en" | "fr" | "pt" | "it" | "de";
 export const LANGS: Lang[] = ["es", "en", "fr", "pt", "it", "de"];
@@ -12,6 +13,8 @@ export const LANG_NAMES: Record<Lang, string> = { es: "Español", en: "English",
 export const LOCALE: Record<Lang, string> = { es: "es-ES", en: "en-GB", fr: "fr-FR", pt: "pt-BR", it: "it-IT", de: "de-DE" };
 
 const es = {
+  /** El cierre del disco y el sobre: en lib/i18n-destape.ts, con los seis idiomas. */
+  destape: DESTAPE.es as Destape,
   /** Separador decimal de las notas (7,4 / 7.4). */
   dec: "," as string,
   freq: {
@@ -436,6 +439,7 @@ const es = {
 export type Dict = typeof es;
 
 const en: Dict = {
+  destape: DESTAPE.en,
   dec: ".",
   freq: {
     title: "Frequencies", kicker: "People who sound like you", open: "Hear them one by one in Frequencies",
@@ -865,7 +869,8 @@ function merge<T>(base: T, over: DeepPartial<T>): T {
   return out as T;
 }
 
-export const DICTS: Record<Lang, Dict> = { es, en, fr: merge(en, fr), pt: merge(en, pt), it: merge(en, it), de: merge(en, de) };
+const con = (l: "fr" | "pt" | "it" | "de", over: DeepPartial<Dict>): Dict => ({ ...merge(en, over), destape: DESTAPE[l] });
+export const DICTS: Record<Lang, Dict> = { es, en, fr: con("fr", fr), pt: con("pt", pt), it: con("it", it), de: con("de", de) };
 export const isLang = (v: unknown): v is Lang => typeof v === "string" && (LANGS as string[]).includes(v);
 
 export function timeAgoT(t: Dict, iso: string) {
