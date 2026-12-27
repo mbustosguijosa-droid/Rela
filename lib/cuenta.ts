@@ -17,9 +17,10 @@ const TABLAS: [tabla: string, suya: string[], orden: string[]][] = [
   ["music_links", ["user_id"], ["user_id"]], ["now_playing", ["user_id"], ["user_id"]], ["music_snapshots", ["user_id"], ["user_id"]],
   ["subscriptions", ["user_id"], ["plan"]], ["billing", ["user_id"], ["user_id"]], ["pro_interest", ["user_id"], ["plan"]],
   ["push_subs", ["user_id"], ["endpoint"]], ["reports", ["reporter_id"], ["id"]],
+  ["sobres", ["user_id"], ["id"]], ["sobre_respuestas", ["user_id"], ["id"]], ["sobre_textos", ["user_id"], ["id"]],
 ];
 /** Claves y notas internas: no son datos de la persona o le darían a quien encuentre el archivo acceso a algo. */
-const FUERA = ["p256dh", "auth", "note"];
+const FUERA = ["p256dh", "auth", "note", "huella"];
 const TROZO = 1000;
 
 async function todas(sb: SupabaseClient, tabla: string, suya: string[], orden: string[], id: string): Promise<Fila[]> {
@@ -42,7 +43,7 @@ export async function datosDe(sb: SupabaseClient, user: { id: string; email: str
   const { data: perfil, error } = await c.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (error) throw new Error(`profiles: ${error.message}`);
   const datos: Record<string, Fila[]> = {};
-  for (const [tabla, suya, orden] of TABLAS)
+  for (const [tabla, suya, orden] of TABLAS.filter(([x]) => c !== sb || !x.startsWith("sobre"))) // los sobres solo los lee la clave secreta
     datos[tabla] = (await todas(c, tabla, suya, orden, user.id)).map((f) => Object.fromEntries(Object.entries(f).filter(([k]) => !FUERA.includes(k))));
 
   // Un archivo lleno de números no se entiende: se añade qué disco y qué @usuario es cada uno

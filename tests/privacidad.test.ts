@@ -22,7 +22,7 @@ test("avisos: solo servidores de avisos de los navegadores", () => {
   for (const no of ["https://169.254.169.254/latest", "https://localhost/x", "https://push.apple.com.espia.example/x", "http://fcm.googleapis.com/x", "https://fcm.googleapis.com:444/x", "nada"]) assert.ok(!avisoPermitido(no), no);
 });
 test("analítica: sin nombres de usuario ni búsquedas", () => {
-  assert.equal(rutaAnonima("/u/leo?x=1"), "/u/[persona]"); assert.equal(rutaAnonima("/mensajes/leo"), "/mensajes/[persona]"); assert.equal(rutaAnonima("/album/302127"), "/album/302127");
+  assert.equal(rutaAnonima("/s/aB3_-xYz01234567?r=1"), "/s/[sobre]"); assert.equal(rutaAnonima("/u/leo?x=1"), "/u/[persona]"); assert.equal(rutaAnonima("/mensajes/leo"), "/mensajes/[persona]"); assert.equal(rutaAnonima("/album/302127"), "/album/302127");
   const p = sinPersonas({ $current_url: "https://rela.example/u/leo?de=marina", $pathname: "/u/leo", $prev_pageview_pathname: "/mensajes/leo", $session_entry_url: "https://rela.example/buscar?q=secreto", title: "Leo (@leo)", $referrer: "https://rela.example/u/leo", $referring_domain: "rela.example", $el_text: "Leo", album: 3 });
   assert.ok(!/leo|marina|secreto/i.test(JSON.stringify(p)));
   assert.equal(p!.$pathname, "/u/[persona]"); assert.equal(p!.album, 3); assert.equal(p!.$referring_domain, "rela.example");

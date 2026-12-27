@@ -14,7 +14,7 @@ let avisado = false; // una línea en el registro, no una por búsqueda
  * Lo que se guarda es una huella con caducidad: nunca la IP. Si la base de datos falla o falta 018_cuenta.sql,
  * cuenta en la memoria de este servidor: un fallo nuestro no deja a nadie sin buscar.
  */
-export async function dentroDelLimite(que: "buscar" | "quiz" | "datos", max = 30, segundos = 60): Promise<boolean> {
+export async function dentroDelLimite(que: "buscar" | "quiz" | "datos" | "sobre", max = 30, segundos = 60): Promise<boolean> {
   const [{ user }, h] = await Promise.all([getViewer(), headers()]);
   // En Vercel estas cabeceras las pone la plataforma, no quien visita
   const quien = user ? `persona:${user.id}` : `ip:${h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? ""}`;

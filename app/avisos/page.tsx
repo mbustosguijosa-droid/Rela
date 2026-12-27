@@ -43,6 +43,7 @@ export default async function Avisos() {
       case "wave": return <>{t.freq.notifWave(t.freq.waves[(n.detail ?? "oido") as "oido"] ?? "")} · <Link href="/frecuencias">{t.freq.title}</Link></>;
       case "wave_match": return <><b>{t.freq.notifMatch}</b> · <Link href={n.actor ? `/u/${n.actor.handle}` : "/frecuencias"}>{t.freq.profile}</Link></>;
       case "fav_rated": return <>{t.grow.nFavRated(n.detail ?? "")} {rel}</>;
+      case "sobre": { const [c, r, ...d] = (n.detail ?? "||").split("|"); return <>{n.actor ? t.destape.notif : t.destape.notifGuest} <b>{d.join("|")}</b>. <Link href={`/s/${c}?r=${r}`}><b>{t.destape.notifSee}</b></Link></>; }
       case "early": { const [a, id, x] = (n.detail ?? "||").split("|"); return <Link href={`/artista/${id}`}><b>{t.early.notif(a, x)}</b></Link>; }
       case "bet_won": case "bet_lost": { const [a, id] = (n.detail ?? "|").split("|"); return <Link href={`/apuesta/${id}`}><b>{n.kind === "bet_won" ? t.bets.notifWon(a) : t.bets.notifLost(a)}</b></Link>; }
     }
@@ -68,7 +69,7 @@ export default async function Avisos() {
               {list.map((n) => (
                 <li key={n.id} className={`notif ${n.read ? "" : "new"}`}>
                   <Link href={n.actor ? `/u/${n.actor.handle}` : "#"} className="nt-av" aria-hidden="true" tabIndex={-1}><Avatar p={n.actor} size={40} /></Link>
-                  <p>{!n.kind.startsWith("bet_") && n.kind !== "early" && <><Link href={n.actor ? `/u/${n.actor.handle}` : "#"}><b>{n.actor?.name || n.actor?.handle}</b></Link> </>}{text(n)}<small>{timeAgoT(t, n.created_at)}</small></p>
+                  <p>{!n.kind.startsWith("bet_") && n.kind !== "early" && !(n.kind === "sobre" && !n.actor) && <><Link href={n.actor ? `/u/${n.actor.handle}` : "#"}><b>{n.actor?.name || n.actor?.handle}</b></Link> </>}{text(n)}<small>{timeAgoT(t, n.created_at)}</small></p>
                   {n.kind === "fav_rated" && n.detail && <span className={`score s-${cls(Number(n.detail))}`}>{Number(n.detail).toFixed(1).replace(".", t.dec)}</span>}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {n.rel?.cover_url && n.kind !== "fav_rated" && <Link href={`/album/${n.rel.id}`}><img className="nt-cover" src={n.rel.cover_url} alt="" loading="lazy" /></Link>}

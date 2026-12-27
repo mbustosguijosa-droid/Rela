@@ -141,3 +141,126 @@ html:has(.cierre) { overflow: hidden }
 @media (prefers-reduced-motion: reduce) {
   .cierre, .cierre *, .fd, .fd-giro { animation: none !important; transition: none !important }
 }
+
+/* ==================== El sobre ==================== */
+/* La funda de frente, sin giro: precintada (`FundaCerrada`) o abierta (`Choque`) */
+.fc { --s: min(74vw, 44svh, 360px); position: relative; display: block; width: var(--s); height: var(--s); margin: 0 auto }
+.fc.chica { --s: min(46vw, 190px) }
+.fc-frente { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; background: var(--grain), var(--t); color: var(--ti); border: 2px solid var(--fg); border-radius: 2px }
+.fc .fd-letras small { padding-right: 0 }
+/* La faja sobresale un poco por los lados, como el papel que envuelve de verdad */
+.faja { position: absolute; z-index: 2; left: -3.5%; right: -3.5%; top: 47%; height: 46%; display: grid; grid-template-rows: 1fr calc(var(--s) * .13) 1.5fr; color: var(--fg); text-align: left; filter: none }
+.faja > * { position: relative; min-width: 0; box-sizing: border-box; border: 2px solid var(--fg); background: var(--grain), var(--surface) }
+.faja-a, .faja-b { display: flex; align-items: center; padding: 0 5% }
+.faja-a { border-bottom: 0 } .faja-b { border-top: 0 }
+.faja-a small { font: 600 max(11px, calc(var(--s) * .042))/1 var(--f-body) } .faja-b b { font: 800 max(13px, calc(var(--s) * .068))/1.05 var(--f-display); letter-spacing: -.02em; text-wrap: balance }
+.faja-tira { background: var(--accent); border-block: 2px dashed var(--fg) }
+/* En el cierre, la faja baja sobre la funda en 3D y tapa la curva */
+.fd-giro > .faja { transform: translateZ(calc(var(--canto) / 2 + 1px)) }
+.fd-giro > .faja > * { animation: faja-pone .5s var(--encaja) backwards } .fd-giro > .faja > :nth-child(2) { animation-delay: .06s } .fd-giro > .faja > :nth-child(3) { animation-delay: .12s }
+@keyframes faja-pone { from { transform: translateX(-130%) } }
+.fd-frente:has(+ .faja) .bs { opacity: 0; transition: opacity .2s .45s }
+.f-sobre .fd-nota { opacity: 0; transition: opacity .2s }
+
+/* La tirilla: una ventana que se cierra hacia la derecha mientras el papel de dentro se queda quieto (solo transform) */
+.faja-tira.viva { --p: 0; background: none; border: 0; overflow: visible; touch-action: none; cursor: grab }
+.faja-tira.viva:active { cursor: grabbing }
+.faja-tira.viva::before { content: ""; position: absolute; inset: -12px 0 } /* se coge aunque el dedo no atine */
+.ft-ve { position: absolute; inset: 0; overflow: hidden; transform: translateX(calc(var(--p) * 100%)) }
+.ft-papel { position: absolute; inset: 0; transform: translateX(calc(var(--p) * -100%)); background: var(--accent); border: 2px solid var(--fg); border-block: 2px dashed var(--fg) }
+.ft-rizo { position: absolute; left: 0; right: 0; top: -9%; bottom: -9%; transform: translateX(calc(var(--p) * 100%)); pointer-events: none }
+.ft-rizo::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; width: calc(var(--s) * .1); box-sizing: border-box; border: 2px solid var(--fg); border-radius: 40% / 50%; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, var(--fg)), color-mix(in srgb, var(--accent) 60%, white) 45%, var(--accent)); transform: rotate(3deg) }
+.ft-rizo::after { content: ""; position: absolute; left: calc(var(--s) * .13); top: 50%; width: 11px; height: 11px; border: solid var(--accent-ink); border-width: 3px 3px 0 0; transform: translateY(-50%) rotate(45deg); animation: tira-de 1.6s var(--suave) 1s 3; opacity: calc(1 - var(--p) * 4) }
+@keyframes tira-de { 45% { transform: translate(14px, -50%) rotate(45deg) } }
+.suelta .ft-ve, .suelta .ft-papel, .suelta .ft-rizo { transition: transform .26s cubic-bezier(.3, .7, .4, 1) }
+/* Abierta: cada mitad de la faja cae por su lado y la funda da un paso adelante */
+.abriendo .faja-a, .abriendo .faja-b { transition: transform .6s cubic-bezier(.5, 0, .9, .6), opacity .5s ease .12s; opacity: 0 }
+.abriendo .faja-a { transform: translate(-8%, -70px) rotate(-7deg) } .abriendo .faja-b { transform: translate(5%, 190px) rotate(8deg) } .abriendo .faja-tira { opacity: 0 }
+
+/* ---------- La página /s/… ---------- */
+.sb { position: relative; width: min(560px, 100%); margin: 0 auto; padding: 24px 0 48px; display: grid; gap: 18px }
+.sb > * , .sb form > * { min-width: 0 }
+.sb h1 { margin: 0; font: 800 clamp(29px, 8vw, 42px)/1.04 var(--f-display); letter-spacing: -.035em; text-wrap: balance } .sb h1:focus { outline: none }
+.sb form { display: grid; gap: 18px } .sb p { margin: 0 }
+.sb-de { margin-bottom: -8px !important }
+.sb-sub { color: var(--muted); font-size: 16px; line-height: 1.5; text-wrap: pretty } .sb-sub b { color: var(--fg) }
+.sb .fc { margin-block: 6px 10px }
+.sb-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .sb .btn { min-height: 48px; font-size: 16px }
+.sb-dos .ci-salida:first-child { background: color-mix(in srgb, var(--accent) 38%, var(--surface)) }
+.sb-col { display: grid; gap: 10px }
+.sb-atras { justify-self: start; min-height: 44px; margin-bottom: -14px }
+.sb-son { position: absolute; right: -10px; top: 8px; z-index: 3 }
+.sb-ciego { margin-top: 10px; color: var(--muted); font-size: 15px } .sb-ciego summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px } .sb-ciego p { margin: 0 0 12px } .sb-ciego .btn { width: 100% }
+.sb-pistas { list-style: none; margin: 0; padding: 0 }
+.sb-pistas li { display: grid; grid-template-columns: 1.7em minmax(0, 1fr) auto; gap: 4px 6px; align-items: baseline; padding: 14px 0 6px; border-bottom: 1px solid var(--line) }
+.sb-n { color: var(--muted); font-size: 14px } .sb-s { font-weight: 600; overflow-wrap: anywhere } .sb-pistas output { font-size: 20px } .sb-pistas .strip-wrap { grid-column: 2 / 4 }
+/* La barra de abajo queda a mano y por encima del menú del móvil */
+.sb-barra { position: sticky; z-index: 5; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; background: var(--grain), var(--surface); border: 2px solid var(--fg); border-radius: 4px; box-shadow: 4px 4px 0 var(--fg) }
+.sb-barra.sola { padding: 0; border: 0; box-shadow: none; background: none } .sb-barra.sola .btn { width: 100% }
+.sb-barra b { display: block; white-space: nowrap; font: 800 19px/1.1 var(--f-display) } .sb-barra small { display: block; margin-top: 3px; color: var(--muted); font-size: 12.5px; line-height: 1.25 } .sb-barra .btn { flex: none }
+@media (max-width: 760px) { .sb-barra { bottom: calc(74px + env(safe-area-inset-bottom, 0px)) } html:has(.sb-barra) { scroll-padding-bottom: 170px } .sb { padding-top: 16px } }
+@media (max-width: 760px) { body:has(input[type="text"]:focus) .sb-barra { position: static } }
+@media (max-width: 360px) { .sb-barra { padding-left: 12px } .sb-barra .btn { padding-inline: 12px; font-size: 15px } }
+.sb-apuesta { display: grid; gap: 8px }
+.sb-apuesta label { position: relative; display: flex; align-items: center; min-height: 48px; padding: 6px 16px; box-sizing: border-box; background: var(--surface); border: 2px solid var(--line); border-radius: 4px; font-weight: 600; cursor: pointer; transition: transform .15s var(--suave) }
+.sb-apuesta label:active { transform: scale(.985) } .sb-apuesta input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer }
+.sb-apuesta label:has(:checked) { background: var(--fg); color: var(--bg); border-color: var(--fg) } .sb-apuesta label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px }
+.sb-mote { display: grid; gap: 6px } .sb-mote input { height: 48px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--fg); background: var(--surface); border: 2px solid var(--fg); border-radius: 4px } .sb-mote small { color: var(--muted); font-size: 14px }
+.sb-error { padding: 12px 14px; border: 2px solid var(--lo); border-radius: 4px; background: var(--surface) }
+.sb-rasgar { justify-self: center; min-width: 180px }
+.p-rasga { min-height: 70svh; align-content: start; overflow-x: clip } .p-rasga .fc { --s: min(80vw, 48svh, 400px); margin-block: 22px 30px }
+.sb-cuenta { display: grid; justify-items: center; margin-top: 4px }
+
+/* ---------- El choque ---------- */
+.ch { display: grid; gap: 14px } .ch p { margin: 0 }
+.fc.abierta { --s: min(80vw, 46svh, 400px); margin-block: 0 2px }
+.pares { --alto: calc(var(--s) * .43); position: absolute; left: 5%; right: 5%; bottom: 6%; height: var(--alto); display: flex }
+.pares > span { position: relative; flex: 1 1 0; min-width: 0; --q: min(12px, 70%) }
+.pares i { position: absolute; left: 50% }
+/* Cada punto va en una columna de todo el alto: así sube y baja con transform */
+.pares .yo, .pares .tu { bottom: 0; width: 13px; height: 13px; margin-left: -6.5px; box-sizing: border-box; border: 2px solid var(--t) }
+.pares .yo { border-radius: 50%; background: var(--tb); transform: translateY(calc(var(--alto) * var(--a) * -.94)) }
+.pares .tu { background: var(--tc); transform: translateY(calc(var(--alto) * var(--b) * -.94)) }
+.pares .hilo { bottom: 6px; width: 2px; margin-left: -1px; height: calc(var(--alto) * .94); background: var(--ti); opacity: .5; transform-origin: 50% 100%; transform: translateY(calc(var(--alto) * var(--baja) * -.94)) scaleY(var(--dif)) }
+.pares.muchos .yo, .pares.muchos .tu { width: 7px; height: 7px; margin-left: -3.5px; border-width: 1px } .pares.muchos .hilo { bottom: 3px }
+.pares .choca { z-index: 2 } .pares .choca .yo, .pares .choca .tu { width: 21px; height: 21px; margin: 0 0 -4px -10.5px } .pares .choca .hilo { width: 5px; margin-left: -2.5px; opacity: 1 }
+.pares.muchos .choca .yo, .pares.muchos .choca .tu { width: 15px; height: 15px; margin: 0 0 -4px -7.5px }
+.anima .yo { animation: ch-yo .4s var(--encaja) both } @keyframes ch-yo { from { transform: translateY(0); opacity: 0 } }
+.anima .tu { animation: ch-tu .42s var(--encaja) var(--r) both } @keyframes ch-tu { from { transform: translateY(calc(var(--alto) * var(--a) * -.94)) scale(.2); opacity: 0 } }
+.anima .hilo { animation: ci-entra .3s ease-out calc(var(--r) + .12s) both }
+.ch-leyenda { position: relative; min-height: 48px; align-items: center; display: flex; justify-content: center; gap: 20px; font-size: 14px; font-weight: 600 } .ch-leyenda > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0 }
+.ch-leyenda .ci-icono { position: absolute; right: -10px; top: 0 }
+.ch-leyenda > span::before { content: ""; width: 11px; height: 11px; flex: none; border: 2px solid var(--fg) } .ch-leyenda .yo::before { border-radius: 50% }
+.ch-dicho { min-height: 176px; display: grid; gap: 8px; align-content: start }
+.dicho .ch-dicho > * { animation: ch-sale .5s var(--suave) both } .dicho .ch-dicho > :nth-child(n+3) { animation-delay: .1s } .dicho .ch-dicho > :nth-child(n+5) { animation-delay: .22s }
+@keyframes ch-sale { from { transform: translateY(16px); opacity: 0 } }
+.ch-k { color: var(--muted); font-weight: 600 } .ch .ch-t { margin: 0; font: 800 clamp(31px, 9vw, 48px)/1 var(--f-display); letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere }
+.ch-duo { display: grid; grid-template-columns: 1fr 2px 1fr; gap: 18px; margin-block: 4px !important } .ch-duo i { background: var(--fg) } .ch-duo span { display: grid; min-width: 0 }
+.ch-duo small { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ch-duo b { font: 800 clamp(56px, 18vw, 84px)/.95 var(--f-display); letter-spacing: -.05em; font-variant-numeric: tabular-nums }
+.ch-sello { position: absolute; z-index: 3; right: -4%; top: 37%; padding: .3em .55em; font: 800 calc(var(--s) * .072)/1 var(--f-display); letter-spacing: -.02em; color: var(--fg); background: var(--surface); border: 3px solid var(--fg); border-radius: 3px; rotate: -8deg; opacity: 0 }
+.dicho .ch-sello { opacity: 1; animation: ci-cae .4s var(--encaja) .5s backwards }
+.ch-resto { display: grid; gap: 18px; transition: opacity .4s ease .5s } .ch:not(.dicho) .ch-resto { opacity: 0; visibility: hidden }
+.ch-compartir { width: 100% }
+.ch-frases { display: grid; gap: 12px } .ch-frases form { display: grid; gap: 10px } .ch-frases label b { display: block; font: 800 22px/1.1 var(--f-display); letter-spacing: -.02em } .ch-frases label small { color: var(--muted); font-size: 15px }
+.ch-frases textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; font: inherit; font-size: 17px; line-height: 1.4; color: var(--fg); background: var(--surface); border: 2px solid var(--fg); border-radius: 4px; resize: none }
+.ch-pie { display: flex; align-items: center; justify-content: space-between; gap: 14px } .ch-pie small { color: var(--muted); font-size: 13px; line-height: 1.35 } .ch-pie a { text-decoration: underline } .ch-pie .btn { flex: none }
+.ch-frase { margin: 0; padding: 14px 16px; background: var(--grain), var(--surface); border: 2px solid var(--fg); border-radius: 4px; justify-self: start; max-width: 92%; box-sizing: border-box } .ch-frase.propia { justify-self: end; background: color-mix(in srgb, var(--accent) 24%, var(--surface)) }
+.ch-frase figcaption { color: var(--muted); font-size: 13.5px; font-weight: 600 } .ch-frase blockquote { margin: 4px 0 6px; font: 700 21px/1.25 var(--f-display); letter-spacing: -.015em; overflow-wrap: anywhere }
+.ch-frase .linkbtn, .sb-cuenta .linkbtn, .mio details > .linkbtn { min-height: 32px; font-size: 13.5px }
+.ch-todas summary, .mio-r summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 600 } .ch-todas summary { text-decoration: underline; text-underline-offset: 3px }
+.ch-todas table { width: 100%; border-collapse: collapse } .ch-todas th { text-align: left; font-weight: 500 } .ch-todas thead th { font-size: 13px; color: var(--muted); max-width: 90px; overflow: hidden; text-overflow: ellipsis }
+.ch-todas td, .ch-todas thead th { text-align: right; padding-left: 12px } .ch-todas tbody tr { border-top: 1px solid var(--line) } .ch-todas tbody > tr > * { padding-block: 9px } .ch-todas td { font: 700 17px var(--f-display); white-space: nowrap } .ch-todas td small { font: 500 13px var(--f-body); color: var(--muted) }
+.ch-todas .choca { background: color-mix(in srgb, var(--accent) 22%, transparent) }
+.ch-lista { list-style: none; margin: 0; padding: 0 } .ch-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line) } .ch-lista b { font: 700 18px var(--f-display) }
+.ch-turno { display: grid; gap: 4px; padding: 18px; background: var(--fg); color: var(--bg); border-radius: 4px; box-shadow: 4px 4px 0 var(--accent); text-decoration: none; transition: transform .15s var(--suave) } .ch-turno b { font: 800 24px/1.1 var(--f-display); letter-spacing: -.025em } .ch-turno:active { transform: translate(3px, 3px) }
+
+/* ---------- Mi sobre ---------- */
+.mio h2 { margin: 14px 0 0; font: 800 22px/1.15 var(--f-display); letter-spacing: -.02em } .mio-r > details { border-top: 1px solid var(--line); padding-bottom: 14px } .mio-r > details:first-of-type { margin-top: 10px }
+.mio-r > details > summary { gap: 12px; padding-block: 12px } .mio-r summary b, .mio-r summary small { display: block } .mio-r summary small { color: var(--muted); font-weight: 400; font-size: 14px }
+
+/* ---------- La tarjeta ---------- */
+.sheet.tc { width: min(400px, 100%); display: grid; gap: 14px; justify-items: center }
+.tc-alto { width: 100%; display: flex; align-items: center; justify-content: space-between } .tc-alto h2 { margin: 0; font: 800 22px var(--f-display) }
+.sheet.tc canvas { height: auto; border-radius: 0; box-shadow: none; max-width: 100%; max-height: 54svh; border: 2px solid var(--fg); display: block } .tc-fmt { display: flex; gap: 8px } .tc-pie { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px } .tc .btn { min-height: 46px }
+
+@media (prefers-reduced-motion: reduce) { .sb *, .sb *::after { animation: none !important; transition: none !important } }

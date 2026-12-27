@@ -33,7 +33,7 @@ export function Letras({ title, artist }: { title: string; artist: string }) {
 }
 
 /** La funda en tres dimensiones: por delante, la curva; en el canto, el lomo. El ángulo lo pone `--g` (0 = de frente, 90 = de canto). */
-export function Funda({ d, media }: { d: DiscoCerrado; media: number | null }) {
+export function Funda({ d, media, children }: { d: DiscoCerrado; media: number | null; children?: React.ReactNode }) {
   return (
     <span className={`fd tinta-${tinta(d.id)}`} aria-hidden="true">
       <span className="fd-suelo" />
@@ -43,6 +43,7 @@ export function Funda({ d, media }: { d: DiscoCerrado; media: number | null }) {
           <span className={`fd-nota s-${cls(media)}`}>{d.nota}</span>
           <Barras notas={d.notas} />
         </span>
+        {children}
         <span className="fd-canto"><Lomo d={d} /></span>
       </span>
     </span>

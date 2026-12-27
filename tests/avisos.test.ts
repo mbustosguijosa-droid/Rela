@@ -25,3 +25,10 @@ test("los enlaces no cambian y un tipo desconocido no manda nada", () => {
   assert.equal(texto("de", "early", "Sen Senra|123|5").url, "/artista/123"); assert.equal(texto("fr", "bet_won", "Sen Senra|9").url, "/apuesta/9"); assert.equal(texto("it", "follow", null).url, "/u/leo");
   assert.equal(texto("es", "otro", null), null);
 });
+test("el aviso de un sobre lleva a su choque, aunque conteste alguien sin cuenta o el título tenga una barra", () => {
+  const n = { user_id: "a", kind: "sobre", release_id: null, detail: "abcdefghijklmnop|r1|Sí | No" };
+  const con = textoAviso(DICTS.es, { ...n, actor_id: "b" }, quien, null, String)!, sin = textoAviso(DICTS.es, { ...n, actor_id: null }, null, null, String)!;
+  assert.equal(con.url, "/s/abcdefghijklmnop?r=r1"); assert.match(con.body, /«Sí \| No»/); assert.equal(con.title, "Leo");
+  assert.doesNotMatch(sin.title + sin.body, /undefined|null|Leo/);
+  assert.equal(new Set(LANGS.map((l) => textoAviso(DICTS[l], { ...n, actor_id: null }, null, null, String)!.body)).size, LANGS.length);
+});

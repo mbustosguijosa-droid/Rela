@@ -3,6 +3,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getAlbum } from "@/lib/deezer";
+import { haySobres } from "@/lib/sobres";
 import { headers } from "next/headers";
 
 export const metadata: Metadata = { title: "Estado", robots: { index: false } };
@@ -67,6 +68,7 @@ async function runChecks(): Promise<Check[]> {
     checks.push({ name: "Límite de búsquedas y borrado de cuenta", ok: !error, detail: !error ? "Activado."
       : adm ? "Falta ejecutar supabase/018_cuenta.sql. Mientras tanto, el límite se cuenta en la memoria de cada servidor." : "Falta SUPABASE_SERVICE_ROLE_KEY en Vercel: sin ella nadie puede borrar su cuenta desde la web y el límite se cuenta en la memoria de cada servidor." });
   }
+  checks.push(await haySobres() ? { name: "Mandar discos cerrados", ok: true, detail: "Activado." } : { name: "Mandar discos cerrados", ok: false, detail: "Falta ejecutar supabase/019_sobres.sql (o SUPABASE_SERVICE_ROLE_KEY en Vercel). Mientras tanto, el botón no aparece y lo demás funciona igual." });
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const redirect = process.env.SPOTIFY_REDIRECT_URI || `https://${host}/api/spotify/callback`;

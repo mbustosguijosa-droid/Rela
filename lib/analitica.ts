@@ -3,7 +3,7 @@
 /** La página, sin decir de quién: /u/leo es /u/[persona], y nada de lo que va detrás de ? o #. */
 export function rutaAnonima(ruta: string) {
   const limpia = ruta.split(/[?#]/)[0];
-  return limpia.replace(/^\/(u|mensajes)\/[^/]+/, "/$1/[persona]").replace(/^\/club\/[^/]+/, "/club/[club]").replace(/^\/apuesta\/[^/]+/, "/apuesta/[apuesta]");
+  return limpia.replace(/^\/(u|mensajes)\/[^/]+/, "/$1/[persona]").replace(/^\/club\/[^/]+/, "/club/[club]").replace(/^\/apuesta\/[^/]+/, "/apuesta/[apuesta]").replace(/^\/s\/[^/]+/, "/s/[sobre]");
 }
 const urlAnonima = (x: string) => { try { const u = new URL(x); return u.origin + rutaAnonima(u.pathname); } catch { return rutaAnonima(x); } };
 

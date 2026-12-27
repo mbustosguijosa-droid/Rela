@@ -21,13 +21,14 @@ export default async function Moderacion() {
   const groups = new Map<string, Rep[]>();
   reps.forEach((r) => { const k = `${r.target_type}:${r.target_id}`; groups.set(k, [...(groups.get(k) ?? []), r]); });
   const ids = (type: string) => [...groups.values()].filter((g) => g[0].target_type === type).map((g) => g[0].target_id);
-  const [{ data: rvs }, { data: rps }, { data: cms }, { data: prs }] = await Promise.all([
+  const [{ data: rvs }, { data: rps }, { data: cms }, { data: frs }, { data: prs }] = await Promise.all([
     ids("review").length ? sb.from("reviews").select("id, body, hidden, user_id, release_id").in("id", ids("review")) : Promise.resolve({ data: [] }),
     ids("reply").length ? sb.from("replies").select("id, body, hidden, user_id, review_id").in("id", ids("reply")) : Promise.resolve({ data: [] }),
     ids("club_message").length ? sb.from("club_messages").select("id, body, hidden, user_id, club_id, channel").in("id", ids("club_message")) : Promise.resolve({ data: [] }),
+    ids("sobre").length ? sb.from("sobre_textos").select("id, body, hidden, user_id").in("id", ids("sobre")) : Promise.resolve({ data: [] }),
     sb.from("profiles").select("id, handle, name, bio").in("id", [...new Set([...ids("profile"), ...ids("conversation")])]),
   ]);
-  const authorIds = [...(rvs ?? []), ...(rps ?? []), ...(cms ?? [])].map((x) => x.user_id);
+  const authorIds = [...(rvs ?? []), ...(rps ?? []), ...(cms ?? []), ...(frs ?? [])].map((x) => x.user_id).filter(Boolean);
   const [{ data: authors }, { data: clubs }] = await Promise.all([
     authorIds.length ? sb.from("profiles").select("id, handle").in("id", authorIds) : Promise.resolve({ data: [] }),
     cms?.length ? sb.from("clubs").select("id, slug, name").in("id", [...new Set(cms.map((x) => x.club_id))]) : Promise.resolve({ data: [] }),
@@ -42,7 +43,7 @@ export default async function Moderacion() {
           <ul className="mod-list">
             {[...groups.values()].sort((a, b) => b.length - a.length).map((g) => {
               const r = g[0];
-              const item = r.target_type === "review" ? rvs?.find((x) => x.id === r.target_id) : r.target_type === "reply" ? rps?.find((x) => x.id === r.target_id) : r.target_type === "club_message" ? cms?.find((x) => x.id === r.target_id) : prs?.find((x) => x.id === r.target_id);
+              const item = r.target_type === "review" ? rvs?.find((x) => x.id === r.target_id) : r.target_type === "reply" ? rps?.find((x) => x.id === r.target_id) : r.target_type === "club_message" ? cms?.find((x) => x.id === r.target_id) : r.target_type === "sobre" ? frs?.find((x) => x.id === r.target_id) : prs?.find((x) => x.id === r.target_id);
               const club = item && "club_id" in item ? clubs?.find((c) => c.id === item.club_id) : null;
               const reasons = [...new Set(g.map((x) => t.grow.reasons[x.reason] ?? x.reason).filter(Boolean))];
               return (

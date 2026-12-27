@@ -20,7 +20,8 @@ const C = {
         "<b>Si conectas Spotify o Last.fm:</b> tu nombre en ese servicio y lo que has escuchado, tus temas y artistas top.",
         "<b>Si eres Pro o Artista:</b> el plan, su estado y el identificador de cliente de Stripe. Los datos de la tarjeta los gestiona Stripe; nosotros nunca los vemos.",
         "<b>Avisos:</b> si activas los avisos push, la suscripción de tu navegador.",
-        "<b>Límite de uso:</b> cuando buscas o juegas, una huella cifrada de tu cuenta o, si no has entrado, de tu IP, para frenar los abusos. No guardamos la IP: la huella caduca al minuto y se borra en un día como máximo.",
+        "<b>Discos cerrados:</b> si mandas uno, una copia de tus notas y de los títulos. Si contestas al de otra persona, tus notas, lo que creías que os separaría y la frase que escribas; las ve quien te lo mandó. Sin cuenta no te pedimos ningún dato: solo un mote, si quieres. Los borra quien lo mandó o quien contestó, desde el propio enlace.",
+        "<b>Límite de uso:</b> cuando buscas, juegas o contestas a un disco cerrado, una huella cifrada de tu cuenta o, si no has entrado, de tu IP, para frenar los abusos. No guardamos la IP: la huella caduca al minuto y se borra en un día como máximo.",
       ]],
       ["Para qué y con qué base legal", [
         "<b>Darte el servicio</b> (cuenta, perfil, notas, reseñas, amigos, juegos, recomendaciones): ejecución del contrato que aceptas con los <a href=\"/terminos\">Términos</a> (art. 6.1.b RGPD).",
@@ -61,7 +62,8 @@ const C = {
         "<b>If you connect Spotify or Last.fm:</b> your name on that service and your listening history, top tracks and artists.",
         "<b>If you're Pro or Artist:</b> your plan, its status and your Stripe customer ID. Card details are handled by Stripe; we never see them.",
         "<b>Notifications:</b> if you turn on push notifications, your browser's subscription.",
-        "<b>Usage limits:</b> when you search or play, a keyed hash of your account or, if you aren't signed in, of your IP address, to stop abuse. We don't store the IP address: the hash expires after a minute and is deleted within a day.",
+        "<b>Sealed records:</b> if you send one, a copy of your scores and the song titles. If you answer someone else's, your scores, your guess and the line you write; the sender sees them. Without an account we ask for no personal data, only a nickname if you like. Either the sender or the person who answered can delete them from the link itself.",
+        "<b>Usage limits:</b> when you search, play or answer a sealed record, a keyed hash of your account or, if you aren't signed in, of your IP address, to stop abuse. We don't store the IP address: the hash expires after a minute and is deleted within a day.",
       ]],
       ["Why, and on what legal basis", [
         "<b>Providing the service</b> (account, profile, scores, reviews, friends, games, recommendations): performance of the contract you accept with the <a href=\"/terminos\">Terms</a> (art. 6.1.b GDPR).",

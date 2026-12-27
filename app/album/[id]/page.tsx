@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { fichaDisco, getArtist, geniusUrl, spotifyUrl, tier } from "@/lib/deezer";
+import { haySobres } from "@/lib/sobres";
 import { TrackRater, type RatingState } from "@/components/TrackRater";
 import { ReviewCard } from "@/components/ReviewCard";
 import { ReviewComposer } from "@/components/ReviewComposer";
@@ -136,6 +137,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
           links={{ spotify: spotifyUrl(a.artist.name, a.title), deezer: a.link, genius: geniusUrl(a.artist.name, a.title), trackGenius: a.tracks.data.map((x) => geniusUrl(a.artist.name, x.title)) }}
           initial={initial}
           loggedIn={!!user}
+          sobres={await haySobres()}
           inTop4={!!profile?.favorites?.map(Number).includes(releaseId)}
           inLoop={Number(profile?.loop_release_id) === releaseId}
           album={{ title: a.title, artist: a.artist.name, year: isNaN(+cuando) ? "" : a.release_date.slice(0, 4), cover: a.cover_big }}

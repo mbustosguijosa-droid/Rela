@@ -1,5 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { TABLA_OCULTABLE } from "./denuncias";
 import { supabaseAdmin } from "./supabase/admin";
 
 /**
@@ -68,21 +69,20 @@ export async function judge(text: string): Promise<Verdict | null> {
 }
 
 /** Revisa un texto ya publicado; si hay que ocultarlo, lo oculta y lo deja en la cola de moderación. */
-export async function screen(targetType: "review" | "reply", targetId: string, text: string, userId: string) {
+export async function screen(targetType: "review" | "reply" | "sobre", targetId: string, text: string, userId: string | null) {
   if (!moderationConfigured() || text.trim().length < 12) return;
   const admin = supabaseAdmin(); if (!admin) return;
   const since = new Date(Date.now() - 864e5).toISOString();
-  const [{ count: nRev }, { count: nRep }] = await Promise.all([
-    admin.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("updated_at", since),
-    admin.from("replies").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since),
-  ]);
-  if ((nRev ?? 0) + (nRep ?? 0) > DAILY_LIMIT) {
+  const cuantos = async (tabla: string, fecha: string) => { const q = admin.from(tabla).select("id", { count: "exact", head: true }).gte(fecha, since); return (await (userId ? q.eq("user_id", userId) : q.is("user_id", null))).count ?? 0; };
+  // Las frases de los sobres van por su lado; las de quien no tiene cuenta se cuentan juntas, con un tope común
+  const n = targetType === "sobre" ? await cuantos("sobre_textos", "created_at") : (await cuantos("reviews", "updated_at")) + (await cuantos("replies", "created_at"));
+  if (n > (userId ? DAILY_LIMIT : DAILY_LIMIT * 5)) {
     // Demasiados textos en 24 h: no se gasta más en Claude; queda en la cola para que lo mire una persona.
     await admin.from("reports").insert({ reporter_id: null, target_type: targetType, target_id: targetId, reason: "spam", status: "open", note: `Más de ${DAILY_LIMIT} textos en 24 h: revisar a mano` });
     return;
   }
   const v = await judge(text);
   if (!v?.flag) return;
-  await admin.from(targetType === "review" ? "reviews" : "replies").update({ hidden: true }).eq("id", targetId);
+  await admin.from(TABLA_OCULTABLE[targetType]!).update({ hidden: true }).eq("id", targetId);
   await admin.from("reports").insert({ reporter_id: null, target_type: targetType, target_id: targetId, reason: v.reason, status: "open", note: `Claude: ${v.note}`.slice(0, 300) });
 }

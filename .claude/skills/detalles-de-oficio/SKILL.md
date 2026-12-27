@@ -68,9 +68,9 @@ Piezas en `components/Oficio.tsx` (`Rueda`, `Hecho`, `Cambio`, `Sintoniza`), `co
 | 8 y 11 | Seguir, copiar enlace, guardado |
 | 10 | Sellos del pasaporte, con «Deshacer» |
 | 12 | Portada de la tarjeta a la ficha del disco, y de vuelta al ir atrás |
-| 13 | Escuchar y pausa, corazón |
-| 14 | Barra de nota, más allá del 1 y del 10 |
-| 15 | «Disco puntuado entero» |
+| 13 | Escuchar y pausa, corazón, sonido del cierre |
+| 14 | Barra de nota, más allá del 1 y del 10; la funda del cierre al girarla más de la cuenta |
+| 15 | El título que se imprime en la funda al cerrar un disco (`Cierre`) y la tarjeta de la balda |
 | 16 | Buscador de la cabecera |
 | 17 | Teclas j y k en Frecuencias: sin animación |
 | 18 | Borrar sello, quitar nota, reacciones y color, a 44 px |

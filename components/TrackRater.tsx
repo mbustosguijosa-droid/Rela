@@ -30,6 +30,7 @@ type Props = {
   links: { spotify: string; deezer: string; genius: string; trackGenius: string[] };
   initial: RatingState | null;
   loggedIn: boolean;
+  sobres: boolean; // ¿está lista la base de datos para mandar discos cerrados?
   inTop4: boolean;
   inLoop: boolean;
   album: { title: string; artist: string; year: string; cover: string };
@@ -40,7 +41,7 @@ type Props = {
 
 const norm = (s: string) => s.toLowerCase().replace(/\s*[\(\[].*?[\)\]]/g, "").replace(/\s+-\s+.*$/, "").replace(/[^\p{L}\p{N}]+/gu, "");
 
-export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, inLoop, album, viewer, children, focus }: Props) {
+export function TrackRater({ albumId, tracks, links, initial, loggedIn, sobres, inTop4, inLoop, album, viewer, children, focus }: Props) {
   const { t, lang } = useT();
   const f1 = (x: number | null | undefined) => fmt1(x, lang);
   const key = `rela:rating:${albumId}`;
@@ -51,7 +52,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const [sharing, setSharing] = useState(false);
   const [loop, setLoopState] = useAlMomento(inLoop, (v) => setLoop(v ? albumId : null), (v) => aviso(v ? t.rater.addedLoop : t.rater.removedLoop));
   const [touched, setTouched] = useState(-1); // última canción tocada: su nota da un pequeño salto
-  const [cierre, setCierre] = useState(false); // el momento final: ventana del disco cerrado
+  const [cierre, setCierre] = useState<false | true | "mandar">(false); // el momento final: ventana del disco cerrado
   const dirty = useRef(false);
   const myRef = useRef<HTMLDivElement>(null);
   const [panelSeen, setPanelSeen] = useState(false); // el panel «Tu nota» está a la vista o ya lo has pasado: la barra fija sobra
@@ -194,6 +195,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
               <div><b>{t.destape.closed}</b>{forma && <p>{t.destape.forma[forma]}</p>}</div>
               <span className="cerrado-b">
                 <button type="button" className="btn primary" onClick={() => setCierre(true)}>{many ? t.destape.replay : t.destape.closeRecord}</button>
+                {sobres && <button type="button" className="btn" onClick={() => setCierre("mandar")}>{t.destape.send}</button>}
                 <button type="button" className="btn" onClick={() => setSharing(true)}>{t.destape.shareCurve}</button>
               </span>
             </div>
@@ -244,7 +246,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
           </>}
         </div>
       )}
-      {cierre && cerrado && <Cierre d={cerrado} media={score} titulos={tracks.map((x) => x.title)} loggedIn={loggedIn} onClose={() => setCierre(false)}
+      {cierre && cerrado && <Cierre d={cerrado} media={score} titulos={tracks.map((x) => x.title)} loggedIn={loggedIn} sobres={sobres} aMandar={cierre === "mandar"} onClose={() => setCierre(false)}
         onShare={() => { setCierre(false); setSharing(true); }} />}
       {sharing && <ShareRating album={{ id: albumId, ...album, tracks: tracks.map((x) => x.title) }} r={r} viewer={viewer} onClose={() => setSharing(false)} />}
     </div>

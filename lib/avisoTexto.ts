@@ -17,6 +17,7 @@ export function textoAviso(t: Dict, n: Aviso, actor: { name: string; handle: str
     case "fav_rated": return { title: who, body: `${t.grow.nFavRated(num(Number(n.detail)))} ${disc}`, url: album };
     case "wave": return { title: who, body: t.freq.notifWave(t.freq.waves[(n.detail ?? "oido") as "oido"] ?? ""), url: perfil("/frecuencias") };
     case "wave_match": return { title: t.push.match, body: `${who} ${t.freq.notifMatch}`, url: perfil("/frecuencias") };
+    case "sobre": { const [c, r, ...d] = (n.detail ?? "||").split("|"); return { title: actor ? who : "Rela", body: `${actor ? t.destape.notif : t.destape.notifGuest} «${d.join("|")}»`, url: `/s/${c}?r=${r}` }; }
     case "early": return { title: t.push.early, body: t.early.notif(a, x), url: `/artista/${id}` };
     case "bet_won": return { title: t.push.betWon, body: t.bets.notifWon(a), url: `/apuesta/${id}` };
     case "bet_lost": return { title: t.push.betLost, body: t.bets.notifLost(a), url: `/apuesta/${id}` };
