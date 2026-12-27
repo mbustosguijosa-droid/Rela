@@ -1,7 +1,7 @@
 // Conexión con Spotify y Last.fm: lo último que has escuchado, tus temas y artistas top,
 // tus playlists y lo que suena ahora. Todo se hace desde el servidor.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { pool } from "./deezer";
+import { catalogo, pool } from "./catalogo";
 import { supabaseAdmin } from "./supabase/admin";
 
 export type Play = { track: string; artist: string; album: string; cover: string | null; url: string | null; at?: string | null; now?: boolean; deezer?: number | null };
@@ -154,35 +154,9 @@ async function lastfmSnapshot(user: string): Promise<Omit<Snapshot, "updated_at"
 
 /* ======================= Enlazar con el catálogo ======================= */
 
-const DZ = "https://api.deezer.com";
-async function dz<T>(path: string): Promise<T | null> {
-  try { const r = await fetch(DZ + path, { next: { revalidate: 86400 } }); if (!r.ok) return null; const j = await r.json(); return j?.error ? null : (j as T); } catch { return null; }
-}
-const clean = (s: string) => s.replace(/\s*[\(\[](feat|with|con|prod|remaster|deluxe)[^\)\]]*[\)\]]/gi, "").replace(/\s+-\s+(remaster|single|ep).*$/i, "").trim();
-const first = (s: string) => s.split(/,|&| feat\.? | x /i)[0].trim();
-
-/** Busca en Deezer el disco de una escucha para poder puntuarlo en Rela. */
-export async function matchAlbum(artist: string, album: string, track?: string) {
-  const a = first(artist);
-  type T = { data: { album: { id: number; cover_medium: string }; artist: { name: string } }[] };
-  const q = async (query: string) => (await dz<T>(`/search/track?q=${encodeURIComponent(query)}&limit=5`))?.data ?? [];
-  // 1) la canción dentro de ese disco, 2) la canción, 3) el disco, 4) búsqueda normal (la avanzada falla con algunas tildes)
-  if (track && album) { const r = await q(`artist:"${a}" track:"${clean(track)}" album:"${clean(album)}"`); if (r[0]) return { id: r[0].album.id, cover: r[0].album.cover_medium }; }
-  if (track) { const r = await q(`artist:"${a}" track:"${clean(track)}"`); if (r[0]) return { id: r[0].album.id, cover: r[0].album.cover_medium }; }
-  if (album) {
-    const r = await dz<{ data: { id: number; cover_medium: string }[] }>(`/search/album?q=${encodeURIComponent(`artist:"${a}" album:"${clean(album)}"`)}&limit=3`);
-    if (r?.data?.[0]) return { id: r.data[0].id, cover: r.data[0].cover_medium };
-  }
-  const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const loose = await q(`${a} ${clean(track || album)}`);
-  const hit = loose.find((d) => norm(d.artist.name).includes(norm(a)) || norm(a).includes(norm(d.artist.name)));
-  return hit ? { id: hit.album.id, cover: hit.album.cover_medium } : null;
-}
-
-export async function matchArtist(name: string) {
-  const r = await dz<{ data: { id: number; picture_medium: string }[] }>(`/search/artist?q=${encodeURIComponent(first(name))}&limit=1`);
-  return r?.data?.[0] ? { id: r.data[0].id, picture: r.data[0].picture_medium } : null;
-}
+/** Busca en el catálogo el disco de una escucha para poder puntuarlo en Rela. */
+export const matchAlbum = async (artist: string, album: string, track?: string) => (await catalogo()).encuentraDisco(artist, album, track);
+export const matchArtist = async (name: string) => (await catalogo()).encuentraArtista(name);
 
 /** Quita repetidos (mismo disco) y enlaza cada escucha con su disco en el catálogo. */
 async function linkPlays(plays: Play[], max: number, dedupe = true) {
@@ -212,7 +186,7 @@ async function save(sb: SupabaseClient, userId: string, s: Omit<Snapshot, "updat
   const [recent, top_tracks] = await Promise.all([linkPlays(s.recent, 16), linkPlays(s.top_tracks, 12, false)]);
   const top_artists = await Promise.all(s.top_artists.slice(0, 12).map(async (a) => {
     const m = await matchArtist(a.name);
-    return { ...a, image: a.image ?? m?.picture ?? null, deezer: m?.id ?? null };
+    return { ...a, image: a.image ?? (m?.picture || null), deezer: m?.id ?? null };
   }));
   const snap: Snapshot = { source: s.source, recent, top_tracks, top_artists, playlists: s.playlists, updated_at: now };
   await sb.from("music_snapshots").upsert({ user_id: userId, ...snap });

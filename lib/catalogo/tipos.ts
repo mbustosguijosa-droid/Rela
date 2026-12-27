@@ -46,6 +46,8 @@ export interface Proveedor {
   destacadas(artista: number | string, limite: number): Promise<TopTrack[]>;
   rankingDiscos(limite: number, genero: number): Promise<AlbumSummary[]>;
   rankingArtistas(limite: number, genero: number): Promise<Artist[]>;
+  /** Lo último de varios artistas con una sola petición, si el proveedor sabe. */
+  novedadesDe?(artistas: number[], porArtista: number): Promise<AlbumSummary[]>;
   encuentraDisco(artista: string, disco: string, cancion?: string): Promise<Encontrado | null>;
   encuentraArtista(nombre: string): Promise<{ id: number; picture: string } | null>;
 }
@@ -55,6 +57,7 @@ export type Clase = "disco" | "artista";
 export interface Registro {
   /** Da (y si hace falta crea) el número de Rela de cada identificador externo. */
   aRela(clase: Clase, externos: string[]): Promise<Map<string, number>>;
+  aExternos(clase: Clase, ids: number[]): Promise<Map<number, string>>;
   aExterno(clase: Clase, id: number): Promise<{ externo: string; edicion: string | null } | null>;
 }
 

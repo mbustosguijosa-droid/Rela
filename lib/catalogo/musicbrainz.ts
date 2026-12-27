@@ -194,6 +194,16 @@ export function creaMusicBrainz({ pide, pideLB, registro, portada }: { pide: Pid
       return as.flatMap((a) => (ids.has(a.artist_mbid!) ? [{ id: ids.get(a.artist_mbid!)!, name: a.artist_name }] : []));
     })(), []),
 
+    novedadesDe: (artistas, porArtista) => suave((async () => {
+      const mbids = [...(await registro.aExternos("artista", artistas.slice(0, 60))).values()]; if (!mbids.length) return [];
+      const hoy = new Date().toISOString().slice(0, 10), desde = new Date(Date.now() - 200 * DIA * 1000).toISOString().slice(0, 10);
+      const q = `arid:(${mbids.join(" OR ")}) AND firstreleasedate:[${desde} TO ${hoy}]`;
+      const r = await pide<{ "release-groups": GrupoMB[] }>(`${MB}/release-group?query=${encodeURIComponent(q)}&limit=100&fmt=json`, { segundos: DIA });
+      const de = new Map<string, number>();
+      return (await resume((r?.["release-groups"] ?? []).filter((g) => (g["first-release-date"] ?? "") <= hoy).sort((a, b) => (b["first-release-date"] ?? "").localeCompare(a["first-release-date"] ?? ""))
+        .filter((g) => { const a = g["artist-credit"]?.[0]?.artist.id ?? ""; de.set(a, (de.get(a) ?? 0) + 1); return de.get(a)! <= porArtista; })));
+    })(), []),
+
     encuentraDisco: (artista, disco) => suave((async () => {
       if (!disco) return null; // solo con la canción no se sabe en qué disco sonaba
       const r = await pide<{ "release-groups": GrupoMB[] }>(urlBuscaExacta(artista, disco), { segundos: 7 * DIA });

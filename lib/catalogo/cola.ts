@@ -24,7 +24,10 @@ export function creaCola(intervalo: number, turnoGlobal?: () => Promise<number |
 /** Lo más que se espera entre dos intentos si el servidor no dice otra cosa. */
 const TOPE = 8000;
 
-export type Cache = { lee(clave: string): Promise<unknown | undefined>; guarda(clave: string, valor: unknown, segundos: number): Promise<void> };
+export type Cache = {
+  /** Con `aunqueCaducada`, también lo viejo: sirve cuando el proveedor no contesta. */
+  lee(clave: string, aunqueCaducada?: boolean): Promise<unknown | undefined>;
+  guarda(clave: string, valor: unknown, segundos: number): Promise<void> };
 export type Pide = <T>(url: string, op?: { segundos?: number; cuerpo?: unknown }) => Promise<T | null>;
 
 export type OpcionesCliente = {
@@ -68,6 +71,7 @@ export function creaCliente(o: OpcionesCliente): Pide {
     let p = enVuelo.get(clave) as Promise<T | null> | undefined; // la página y su layout preguntan lo mismo a la vez
     if (!p) {
       p = red<T>(url, op.cuerpo).then(async (v) => { if (op.segundos) await o.cache?.guarda(clave, v, v === null ? Math.min(op.segundos, 3600) : op.segundos).catch(() => {}); return v; })
+        .catch(async (e) => { const viejo = await o.cache?.lee(clave, true).catch(() => undefined); if (viejo !== undefined) return viejo as T | null; throw e; })
         .finally(() => enVuelo.delete(clave));
       enVuelo.set(clave, p);
     }
