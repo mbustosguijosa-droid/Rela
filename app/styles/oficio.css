@@ -141,6 +141,9 @@ html:has(.modal[aria-modal="true"]) { overflow: hidden; scrollbar-gutter: stable
 .cuenta { max-width: 680px }
 .cuenta .section > p { margin: 0 0 14px; max-width: 60ch; line-height: 1.55 }
 .cuenta .section h2 { margin: 0 0 8px }
+.cuenta .notice a, .cuenta .small a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 3px }
+.cuenta .notice a { font-weight: 700 } .cuenta .btn { text-decoration: none }
+.borrar .lbl { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--fg) } /* el @usuario, tal como se escribe */
 .enlace-cuenta { display: inline-flex; align-items: center; min-height: 44px }
 .se-va { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1.5px dashed var(--soft) }
 .se-va li { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1.5px dashed var(--soft); overflow-wrap: anywhere }

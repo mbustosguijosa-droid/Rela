@@ -34,7 +34,7 @@ async function runChecks(): Promise<Check[]> {
       const tables = ["releases", "ratings", "track_ratings", "reviews", "review_reactions", "replies", "follows", "reports", "artist_follows", "messages", "blocks", "music_links", "now_playing", "music_snapshots", "notifications", "admins", "subscriptions", "billing", "pro_interest", "challenges_done", "bets", "concerts", "quiz_scores", "clubs", "club_members", "club_messages", "push_subs", "ear_waves"];
       const missing: string[] = [];
       for (const t of tables) {
-        const { error: e } = await sb!.from(t).select("*", { count: "exact", head: true });
+        const { error: e } = await sb!.from(t).select("*").limit(0); // con «head» la librería calla los 404: una tabla que falta parecía creada
         if (e) missing.push(t);
       }
       checks.push({ name: "Tablas de Rela", ok: missing.length === 0, detail: missing.length ? `Faltan: ${missing.join(", ")}. Ejecuta en Supabase los archivos SQL que falten (schema.sql y después los numerados de la carpeta supabase, en orden).` : `Las ${tables.length + 1} tablas están creadas.` });
@@ -63,7 +63,7 @@ async function runChecks(): Promise<Check[]> {
     const s = process.env.APP_SIGNING_SECRET?.trim() ?? "";
     checks.push({ name: "Secreto de firma propio", ok: s.length >= 32, detail: s.length >= 32 ? "APP_SIGNING_SECRET configurado."
       : `${s ? "APP_SIGNING_SECRET es demasiado corto y no se usa" : "Falta APP_SIGNING_SECRET en Vercel"}: pon un texto aleatorio de 32 caracteres o más (por ejemplo, el que da «openssl rand -base64 48»). Mientras tanto se firma con la clave de Supabase, y si la cambias dejan de valer los enlaces de baja ya enviados.` });
-    const { error } = await supabaseAdmin()?.from("limites").select("n", { head: true }).limit(1) ?? { error: true };
+    const { error } = await supabaseAdmin()?.from("limites").select("n").limit(0) ?? { error: true };
     checks.push({ name: "Límite de búsquedas y borrado de cuenta", ok: !error, detail: !error ? "Activado."
       : adm ? "Falta ejecutar supabase/018_cuenta.sql. Mientras tanto, el límite se cuenta en la memoria de cada servidor." : "Falta SUPABASE_SERVICE_ROLE_KEY en Vercel: sin ella nadie puede borrar su cuenta desde la web y el límite se cuenta en la memoria de cada servidor." });
   }
