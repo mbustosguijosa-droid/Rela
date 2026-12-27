@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { supabaseServer } from "@/lib/supabase/server";
-import { absoluta, OG, OgBrand, OgFrame, C, clip, compact, H, ogFonts } from "@/lib/og";
+import { imagenDe } from "@/lib/dibuja-portada";
+import { OG, OgBrand, OgFrame, C, clip, compact, H, ogFonts } from "@/lib/og";
 
 export const size = OG;
 export const contentType = "image/png";
@@ -24,7 +25,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 40, background: C.card, border: `5px solid ${C.ink}`, boxShadow: `14px 14px 0 ${C.ink}`, padding: "34px 40px", flex: 1 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {b?.picture_url ? <img src={absoluta(b.picture_url)} width={230} height={230} alt="" style={{ borderRadius: 115, border: `6px solid ${C.ink}`, objectFit: "cover" }} /> : <div style={{ width: 230, height: 230, borderRadius: 115, background: C.accent }} />}
+          {b?.picture_url ? <img src={await imagenDe(b.picture_url)} width={230} height={230} alt="" style={{ borderRadius: 115, border: `6px solid ${C.ink}`, objectFit: "cover" }} /> : <div style={{ width: 230, height: 230, borderRadius: 115, background: C.accent }} />}
           <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 12 }}>
             <div style={{ ...H, fontSize: 64, fontWeight: 800, letterSpacing: -2, lineHeight: 1 }}>{clip(b?.artist_name ?? "Rela", 22)}</div>
             <div style={{ fontSize: 30, color: C.muted }}>{b ? `Apostada con ${compact(b.fans_start)} fans · objetivo ×${b.multiplier}: ${compact(b.target)}` : ""}</div>

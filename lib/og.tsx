@@ -1,9 +1,5 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SITE } from "./site";
-
-/** Las portadas propias tienen dirección relativa y estas imágenes las piden desde el servidor: necesitan la completa. */
-export const absoluta = (u: string, base = SITE) => (u.startsWith("/") ? base + u : u);
 
 /** Piezas comunes de las imágenes para compartir (1200×630, estilo fanzine de papel). */
 export const OG = { width: 1200, height: 630 };

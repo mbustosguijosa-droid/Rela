@@ -1,7 +1,8 @@
 import { colorSeguro, fotoSegura } from "@/lib/imagenes";
 import { ImageResponse } from "next/og";
 import { supabaseServer } from "@/lib/supabase/server";
-import { absoluta, OG, OgBrand, OgFrame, C, clip, H, ogFonts } from "@/lib/og";
+import { imagenDe } from "@/lib/dibuja-portada";
+import { OG, OgBrand, OgFrame, C, clip, H, ogFonts } from "@/lib/og";
 
 export const size = OG;
 export const contentType = "image/png";
@@ -16,6 +17,7 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
     sb.from("ratings").select("user_id", { count: "exact", head: true }).eq("user_id", p.id),
     (p.favorites ?? []).length ? sb.from("releases").select("id, cover_url").in("id", p.favorites) : Promise.resolve({ data: [] }),
   ]) : [{ count: 0 }, { data: [] }];
+  const portadas = await Promise.all((favs ?? []).slice(0, 4).map(async (f: { id: number; cover_url: string | null }) => ({ id: f.id, cover_url: f.cover_url && await imagenDe(f.cover_url) })));
   return new ImageResponse(
     <OgFrame>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "54px 64px", width: "100%" }}>
@@ -30,9 +32,9 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
           </div>
         </div>
         <div style={{ display: "flex", gap: 18 }}>
-          {(favs ?? []).slice(0, 4).map((f: { id: number; cover_url: string | null }) => (
+          {portadas.map((f) => (
             // eslint-disable-next-line @next/next/no-img-element
-            f.cover_url ? <img key={f.id} src={absoluta(f.cover_url)} width={120} height={120} alt="" style={{ border: `4px solid ${C.ink}` }} /> : null
+            f.cover_url ? <img key={f.id} src={f.cover_url} width={120} height={120} alt="" style={{ border: `4px solid ${C.ink}` }} /> : null
           ))}
         </div>
       </div>

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { conFuente } from "@/lib/catalogo";
 import "./styles/fonts.css";
 import "./globals.css";
 import "./styles/intro.css";
@@ -61,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <OyePortadas />
           <footer className="wrap site-foot">
             <div className="foot-row">
-              <span>{t.footer.beta}</span><a href="/privacidad">{t.footer.privacy}</a><a href="/terminos">{t.footer.terms}</a><a href="/cookies">{t.footer.cookies}</a><a href="/aviso-legal">{t.footer.legal}</a>
+              <span>{conFuente(t.footer.beta)}</span><a href="/privacidad">{t.footer.privacy}</a><a href="/terminos">{t.footer.terms}</a><a href="/cookies">{t.footer.cookies}</a><a href="/aviso-legal">{t.footer.legal}</a>
               <span style={{ marginLeft: "auto" }}><LangSwitch /></span>
             </div>
             {/* Logo gigante a puntos de trama (idea de «Halftone Wordmark Footer» de 21st.dev) */}

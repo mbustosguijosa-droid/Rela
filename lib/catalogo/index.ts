@@ -8,6 +8,8 @@ import type { Album, AlbumSummary, Artist, Proveedor, TopTrack } from "./tipos";
 export type { Album, AlbumSummary, Artist, ReleaseType, TopTrack, Track } from "./tipos";
 
 export const NOMBRE: Proveedor["nombre"] = process.env.CATALOGO === "musicbrainz" ? "musicbrainz" : "deezer";
+/** Los textos nombran a Deezer; con otro catálogo nombran al que toca (los rankings los da ListenBrainz). */
+export const conFuente = (texto: string, ranking = false) => (NOMBRE === "deezer" ? texto : texto.replace("Deezer", ranking ? "ListenBrainz" : "MusicBrainz"));
 let elegido: Promise<Proveedor> | null = null;
 /** El proveedor en uso. El de MusicBrainz se carga solo si se usa. */
 export const catalogo = () => (elegido ??= NOMBRE === "musicbrainz" ? import("./base").then((m) => m.musicbrainz()) : Promise.resolve(deezer));

@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { ListenSection, ListenSkeleton } from "@/components/ListenSection";
 import { FriendsNow } from "@/components/FriendsNow";
 import type { TopArtist } from "@/lib/music";
-import { getChartAlbums, getLatestFrom } from "@/lib/deezer";
+import { conFuente, getChartAlbums, getLatestFrom } from "@/lib/deezer";
 import { SEED_ARTISTS } from "@/lib/seed";
 import { Poster, fmtDate } from "@/components/Poster";
 import { getViewer } from "@/lib/auth";
@@ -120,7 +120,7 @@ export default async function Home() {
           ) : (
             <>
               <h1>{t.home.title1} <em className="scribble"><TextRotate texts={t.home.title2s} /><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13c40-6 90-9 140-8 50 0 100 3 154-3M18 17c60-4 140-6 250-3" /></svg></em></h1>
-              <p className="hero-sub">{t.home.intro}</p>
+              <p className="hero-sub">{conFuente(t.home.intro)}</p>
             </>
           )}
           <form className="hero-search" action="/buscar" role="search">
@@ -141,7 +141,7 @@ export default async function Home() {
       {!user && <HowSteps t={t} steps={t.how.home} />}
 
       <section className="section">
-        <div className="sec-head"><h2>{t.home.chart}</h2><span>{t.home.chartSub}</span></div>
+        <div className="sec-head"><h2>{t.home.chart}</h2><span>{conFuente(t.home.chartSub, true)}</span></div>
         {chart.length >= 5 && <DiscCarousel
           items={chart.slice(0, 12).map((a) => ({ key: String(a.id), href: `/album/${a.id}`, cover: a.cover_big ?? a.cover_medium, alt: t.common.coverOf(a.title), title: a.title, artist: a.artist?.name }))}
           labels={{ region: t.home.chartCarousel, prev: t.home.chartPrev, next: t.home.chartNext, hint: t.home.chartHint, open: t.home.chartOpen }}
