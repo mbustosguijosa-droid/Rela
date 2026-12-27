@@ -13,6 +13,7 @@ import { Analytics } from "@/components/Analytics";
 import { LocalImport } from "@/components/LocalImport";
 import { Avisos } from "@/components/Avisos";
 import { OyePortadas } from "@/components/PortadaViajera";
+import { Quietas } from "@/components/Quietas";
 import { getT } from "@/lib/i18n-server";
 import { headers } from "next/headers";
 import { BRAND } from "@/lib/brand";
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <LocalImport />
           <Avisos />
           <OyePortadas />
+          <Quietas />
           <footer className="wrap site-foot">
             <div className="foot-row">
               <span>{t.footer.beta}</span><a href="/privacidad">{t.footer.privacy}</a><a href="/terminos">{t.footer.terms}</a><a href="/cookies">{t.footer.cookies}</a><a href="/aviso-legal">{t.footer.legal}</a>

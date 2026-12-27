@@ -133,3 +133,6 @@ html:has(.modal[aria-modal="true"]) { overflow: hidden; scrollbar-gutter: stable
 .paper .handle-input input:focus-visible { outline: none }
 .out-links a { padding-block: 5px }
 [data-estado] { overflow-wrap: anywhere }
+
+/* Animaciones sin fin que no se ven: en pausa donde estaban (components/Quietas.tsx) */
+[data-quieta], [data-quieta]::before, [data-quieta]::after { animation-play-state: paused !important }
