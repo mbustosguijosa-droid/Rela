@@ -47,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Sin elección guardada, el estilo sigue al sistema. Va antes de pintar para que no haya destello claro. */}
         {theme == null && <script dangerouslySetInnerHTML={{ __html: `try{if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("noche")}catch(e){}` }} />}
         {/* Tipografías propias (sin Google): se precargan las dos que se ven nada más entrar */}
-        <link rel="preload" href="/fonts/Fraunces-latin-a97ecb.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/Fraunces-basica-706dec.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/Figtree-latin-dab710.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>
