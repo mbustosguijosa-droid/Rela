@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { avisoPermitido, colorSeguro, fotoSegura, portada } from "../lib/imagenes.ts";
-import { rutaAnonima, sinPersonas } from "../lib/analitica.ts";
+import { cuerpoSuelto, rutaAnonima, sinPersonas, uuid7 } from "../lib/analitica.ts";
 
 const SB = "https://rela.supabase.co";
 test("fotos: solo de Rela, Deezer y Google", () => {
@@ -26,6 +26,16 @@ test("analítica: sin nombres de usuario ni búsquedas", () => {
   const p = sinPersonas({ $current_url: "https://rela.example/u/leo?de=marina", $pathname: "/u/leo", $prev_pageview_pathname: "/mensajes/leo", $session_entry_url: "https://rela.example/buscar?q=secreto", title: "Leo (@leo)", $referrer: "https://rela.example/u/leo", $referring_domain: "rela.example", $el_text: "Leo", album: 3 });
   assert.ok(!/leo|marina|secreto/i.test(JSON.stringify(p)));
   assert.equal(p!.$pathname, "/u/[persona]"); assert.equal(p!.album, 3); assert.equal(p!.$referring_domain, "rela.example");
+});
+test("analítica: lo que sale antes de cargar PostHog conserva hora y página, y va sin nombres", () => {
+  const t = new Date("2026-01-02T03:04:05.678Z");
+  assert.match(uuid7(t.getTime()), /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(parseInt(uuid7(t.getTime()).replace(/-/g, "").slice(0, 12), 16), t.getTime());
+  const b64 = cuerpoSuelto([{ event: "$pageview", t, url: "https://rela.example/u/leo?de=marina" }, { event: "first_score", props: { album: 3 }, t, url: "https://rela.example/album/3" }], "clave", { distinct_id: "x" });
+  const o = JSON.parse(Buffer.from(b64, "base64").toString());
+  assert.ok(!/leo|marina/.test(JSON.stringify(o)));
+  assert.deepEqual(o.batch.map((e: { event: string }) => e.event), ["$pageview", "first_score"]);
+  assert.equal(o.batch[0].timestamp, t.toISOString()); assert.equal(o.batch[0].properties.$pathname, "/u/[persona]"); assert.equal(o.batch[1].properties.album, 3);
 });
 test("portadas: Deezer al tamaño pedido, el resto igual", () => {
   assert.equal(portada("https://cdn-images.dzcdn.net/images/cover/abc/500x500-000000-80-0-0.jpg", 300), "https://cdn-images.dzcdn.net/images/cover/abc/300x300-000000-80-0-0.jpg");

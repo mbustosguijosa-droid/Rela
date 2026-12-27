@@ -16,3 +16,27 @@ export function sinPersonas(props: Record<string, unknown> | undefined | null) {
   }
   return props;
 }
+
+/** Identificador UUIDv7, el que pide PostHog para visitas y sesiones: empieza por la hora. */
+export function uuid7(ahora = Date.now()) {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  for (let i = 5, t = ahora; i >= 0; i--, t = Math.floor(t / 256)) b[i] = t % 256;
+  b[6] = (b[6] & 15) | 112; b[8] = (b[8] & 63) | 128;
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+}
+
+export type Espera = { event: string; props?: Record<string, unknown>; t: Date; url: string };
+
+/** Lo que se manda si la visita se va antes de que PostHog cargue: el mismo formato que usa él al cerrar, y sin datos de personas. */
+export function cuerpoSuelto(cola: Espera[], clave: string, comunes: Record<string, unknown>) {
+  const json = JSON.stringify({
+    api_key: clave, sent_at: new Date().toISOString(),
+    batch: cola.map((e) => {
+      const u = new URL(e.url);
+      return { uuid: uuid7(e.t.getTime()), event: e.event, timestamp: e.t.toISOString(),
+        properties: sinPersonas({ ...comunes, token: clave, $current_url: e.url, $host: u.host, $pathname: u.pathname, $is_identified: false, $process_person_profile: false, ...e.props }) };
+    }),
+  });
+  let bin = ""; for (const x of new TextEncoder().encode(json)) bin += String.fromCharCode(x);
+  return btoa(bin);
+}
