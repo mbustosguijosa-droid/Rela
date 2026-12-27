@@ -144,6 +144,7 @@ export const fr: DeepPartial<Dict> = {
     share: "Partager l'invitation", copied: "Lien copié", shareText: "Note tes disques morceau par morceau avec moi sur Rela Music",
   },
   dm: {
+    blockedProfile: (n) => `Tu as bloqué ${n} : cette personne ne peut plus t'écrire et tu ne la suis plus.`, blockName: (n) => `Bloquer ${n}`,
     title: "Messages", nav: "Messages", message: "Message", sendMessage: "Envoyer un message", empty: "Pas encore de conversations.",
     placeholder: (n) => `Écris à ${n}…`, send: "Envoyer", sending: "Envoi…", block: "Bloquer", unblock: "Débloquer", back: "← Messages", seen: "Vu", report: "Signaler",
   },

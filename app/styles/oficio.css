@@ -133,3 +133,7 @@ html:has(.modal[aria-modal="true"]) { overflow: hidden; scrollbar-gutter: stable
 .paper .handle-input input:focus-visible { outline: none }
 .out-links a { padding-block: 5px }
 [data-estado] { overflow-wrap: anywhere }
+/* Denunciar y bloquear en un perfil: discretos, pero con sitio para el dedo */
+.p-actions .report-btn { min-height: 44px; padding-inline: 6px; font-size: 13px }
+.bloqueada { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px }
+.bloqueada p { margin: 0; max-width: 34ch; color: var(--muted); font-size: 14px }

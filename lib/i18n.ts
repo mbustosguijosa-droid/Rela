@@ -365,6 +365,7 @@ const es = {
     share: "Compartir invitación", copied: "Enlace copiado", shareText: "Puntúa tus discos canción a canción conmigo en Rela Music",
   },
   dm: {
+    blockedProfile: (n: string) => `Has bloqueado a ${n}: no podrá escribirte y ya no le sigues.`, blockName: (n: string) => `Bloquear a ${n}`,
     title: "Mensajes", nav: "Mensajes", message: "Mensaje", sendMessage: "Enviar mensaje", empty: "Aún no tienes conversaciones.",
     emptyHint: "Entra en el perfil de alguien y pulsa “Mensaje” para empezar a hablar.", findPeople: "Buscar personas", you: "Tú:",
     placeholder: (n: string) => `Escribe a ${n}…`, send: "Enviar", sending: "Enviando…", newChat: (n: string) => `Empieza la conversación con ${n}. Recomiéndale un disco 🎧`,
@@ -787,6 +788,7 @@ const en: Dict = {
     share: "Share invite", copied: "Link copied", shareText: "Rate your records track by track with me on Rela Music",
   },
   dm: {
+    blockedProfile: (n) => `You've blocked ${n}: they can't message you and you no longer follow them.`, blockName: (n) => `Block ${n}`,
     title: "Messages", nav: "Messages", message: "Message", sendMessage: "Send message", empty: "No conversations yet.",
     emptyHint: "Go to someone's profile and tap “Message” to start talking.", findPeople: "Find people", you: "You:",
     placeholder: (n) => `Write to ${n}…`, send: "Send", sending: "Sending…", newChat: (n) => `Start the conversation with ${n}. Recommend them a record 🎧`,
