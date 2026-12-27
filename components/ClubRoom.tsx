@@ -11,7 +11,7 @@ import { ReportButton } from "./ReportButton";
 import { useT } from "./I18n";
 import { aviso } from "./Avisos";
 import { intenta } from "./alMomento";
-import { timeAgoT } from "@/lib/i18n";
+import { timeAgoT } from "@/lib/idiomas";
 
 type Person = { id: string; handle: string; name: string; avatar_url: string | null; accent: string };
 type Msg = { id: string; club_id: string; channel: string; user_id: string; body: string; created_at: string; hidden?: boolean };

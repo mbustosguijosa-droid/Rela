@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
-import { DICTS, isLang, LANGS, LOCALE, type Lang } from "./i18n";
+import { DICTS, isLang, LANGS, LOCALE, type Lang } from "./i18n-todos";
 
 /** Idioma de la visita: el que eligió (cookie) o, si no, el de su navegador. */
 export const getLang = cache(async (): Promise<Lang> => {

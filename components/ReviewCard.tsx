@@ -6,7 +6,7 @@ import { addReply, toggleReaction } from "@/app/actions";
 import { ReportButton } from "./ReportButton";
 import { Avatar } from "./Avatar";
 import { cls, f1 as fmt1, nf } from "@/lib/format";
-import { timeAgoT, translateUrl } from "@/lib/i18n";
+import { timeAgoT, translateUrl } from "@/lib/idiomas";
 import { useT } from "./I18n";
 import { Rueda } from "./Oficio";
 import { aviso } from "./Avisos";

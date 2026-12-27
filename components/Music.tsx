@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "./Icon";
 import type { Dict } from "@/lib/i18n";
-import { timeAgoT } from "@/lib/i18n";
+import { timeAgoT } from "@/lib/idiomas";
 import type { Play, Playlist, Snapshot, TopArtist } from "@/lib/music";
 import { cls, f1 as fmt1 } from "@/lib/format";
 

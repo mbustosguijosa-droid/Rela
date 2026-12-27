@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DICTS, isLang, type Lang } from "./i18n";
+import { DICTS, isLang, type Lang } from "./i18n-todos";
 import { textoAviso, type Aviso } from "./avisoTexto";
 import { f1 } from "./format";
 import { SITE } from "./site";

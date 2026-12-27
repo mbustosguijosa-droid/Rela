@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
-import { timeAgoT } from "@/lib/i18n";
+import { timeAgoT } from "@/lib/idiomas";
 import { TABLA_OCULTABLE, type Denunciable } from "@/lib/denuncias";
 import { isAdmin } from "@/lib/community";
 import { ModButtons } from "@/components/ModButtons";

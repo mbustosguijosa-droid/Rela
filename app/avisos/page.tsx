@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
-import { timeAgoT } from "@/lib/i18n";
+import { timeAgoT } from "@/lib/idiomas";
 import { getNotifications } from "@/lib/community";
 import { getFollowedArtists } from "@/lib/reviews";
 import { getLatestFrom } from "@/lib/deezer";

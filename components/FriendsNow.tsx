@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useT } from "./I18n";
 import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
-import { timeAgoT } from "@/lib/i18n";
+import { timeAgoT } from "@/lib/idiomas";
 
 type Who = { id: string; handle: string; name: string; avatar_url: string | null; accent: string };
 type Row = { user_id: string; source: "spotify" | "lastfm"; track: string; artist: string; album: string | null; cover: string | null; url: string | null; is_playing: boolean; updated_at: string; who: Who };

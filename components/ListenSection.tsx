@@ -6,7 +6,7 @@ import { PlayRow, SourceIcon, playHref } from "./Music";
 import { CoverAccordion } from "./CoverAccordion";
 import { Icon } from "./Icon";
 import { cls, f1 } from "@/lib/format";
-import { timeAgoT } from "@/lib/i18n";
+import { timeAgoT } from "@/lib/idiomas";
 
 /** Fila del inicio: tus últimas escuchas de Spotify/Last.fm, listas para puntuar con un toque. */
 export async function ListenSection() {

@@ -5,7 +5,7 @@ import { textoAviso } from "../lib/avisoTexto.ts";
 
 // Los diccionarios se importan entre sí sin extensión, como pide Next; Node la necesita
 registerHooks({ resolve: (s, c, sigue) => { try { return sigue(s, c); } catch (e) { if (s.startsWith("./")) return sigue(`${s}.ts`, c); throw e; } } });
-const { DICTS, LANGS } = await import("../lib/i18n.ts");
+const { DICTS, LANGS } = await import("../lib/i18n-todos.ts");
 
 const quien = { name: "Leo", handle: "leo" }, disco = { title: "Discovery", artist_name: "Daft Punk" };
 const casos: [string, string | null][] = [["like", null], ["react", "fuego"], ["reply", "hola"], ["follow", null], ["fav_rated", "8.5"], ["wave", "fuego"], ["wave_match", "oido"], ["early", "Sen Senra|123|5"], ["bet_won", "Sen Senra|9"], ["bet_lost", "Sen Senra|9"]];

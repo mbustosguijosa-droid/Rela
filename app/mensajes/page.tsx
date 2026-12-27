@@ -5,7 +5,7 @@ import { getViewer } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getInbox } from "@/lib/messages";
 import { Avatar } from "@/components/Avatar";
-import { timeAgoT } from "@/lib/i18n";
+import { timeAgoT } from "@/lib/idiomas";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> { const { t } = await getT(); return { title: t.dm.title }; }
