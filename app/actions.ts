@@ -107,6 +107,23 @@ export async function importLocalRatings(items: { id: number; r: Notas }[]): Pro
   return { ok: true, imported, skipped };
 }
 
+/** Tus últimos discos puntuados enteros, con todas sus notas: los lomos de tu balda. Sin contar `menos`. */
+export async function misLomos(menos: number) {
+  const v = await viewerOrNull(); if (!v) return [];
+  const { data: ds } = await v.sb.from("ratings").select("release_id, overall").eq("user_id", v.user.id).neq("release_id", Number(menos) || 0).order("updated_at", { ascending: false }).limit(18);
+  const ids = (ds ?? []).map((d) => Number(d.release_id)); if (!ids.length) return [];
+  const [{ data: ns }, { data: rs }] = await Promise.all([
+    v.sb.from("track_ratings").select("release_id, track_index, score").eq("user_id", v.user.id).in("release_id", ids),
+    v.sb.from("releases").select("id, title, artist_name, tracks").in("id", ids),
+  ]);
+  return (ds ?? []).flatMap((d) => {
+    const r = rs?.find((x) => Number(x.id) === Number(d.release_id)), n = r?.tracks?.length ?? 0; if (!r || !n) return [];
+    const notas = Array<number | null>(n).fill(null);
+    for (const x of ns ?? []) if (Number(x.release_id) === Number(r.id) && x.track_index < n) notas[x.track_index] = Number(x.score);
+    return notas.includes(null) ? [] : [{ id: Number(r.id), title: r.title as string, artist: r.artist_name as string, notas, media: Number(d.overall) }];
+  }).slice(0, 14).reverse();
+}
+
 /** Título y portada de discos puntuados sin cuenta (para «Tus discos» de la portada). */
 export async function discCards(ids: number[]): Promise<Record<number, { title: string; artist: string; cover: string; total: number }>> {
   const list = (Array.isArray(ids) ? ids : []).filter((x) => Number.isInteger(x) && x > 0).slice(0, 12);

@@ -1,0 +1,143 @@
+/* El disco cerrado: funda, lomo, balda y ventana del cierre. Nada de aquí usa portadas: solo letras, tinta y la curva de quien puntúa.
+   Se mueve todo con transform y opacity. */
+
+/* Tintas de las fundas, a dos colores como una serigrafía: --t papel, --ti letras, --tb barras, --tc la barra más alta.
+   Salen de los colores del tema, así que cambian con la noche y con tu acento */
+.tinta-0 { --t: var(--accent); --ti: var(--sombra); --tb: color-mix(in srgb, var(--sombra) 80%, var(--accent)); --tc: color-mix(in srgb, var(--accent) 12%, white) }
+.tinta-1 { --t: var(--brand); --ti: var(--brand-ink); --tb: color-mix(in srgb, var(--brand-ink) 72%, var(--brand)); --tc: var(--accent) }
+.tinta-2 { --t: var(--fg); --ti: var(--bg); --tb: var(--accent); --tc: var(--bg) }
+.tinta-3 { --t: color-mix(in srgb, var(--hi) 78%, var(--fg)); --ti: var(--bg); --tb: color-mix(in srgb, var(--bg) 70%, var(--hi)); --tc: var(--accent) }
+.tinta-4 { --t: color-mix(in srgb, var(--accent) 34%, var(--surface)); --ti: var(--fg); --tb: var(--brand); --tc: var(--fg) }
+.tinta-5 { --t: var(--surface); --ti: var(--fg); --tb: var(--accent); --tc: var(--fg) }
+
+/* ---------- La curva ---------- */
+.bs { display: flex }
+.bs i { flex: 1 1 0; min-width: 0; min-height: 0; background: var(--tb) }
+.bs i.alta { background: var(--tc) }
+
+/* ---------- El lomo. Todo sale de --h, su alto ---------- */
+.lomo { --h: 206px; --a: calc(var(--h) * .2136); position: relative; display: flex; flex-direction: column; width: var(--a); height: var(--h); box-sizing: border-box; overflow: hidden;
+  background: var(--surface); color: var(--fg); border: 2px solid var(--fg); border-radius: 2px }
+.lomo .bs { flex: none; flex-direction: column; height: 36%; padding-block: calc(var(--h) * .02); background: var(--t); border-bottom: 2px solid var(--fg); gap: calc(var(--h) * .008); box-sizing: border-box }
+.lomo .bs-muchas { gap: 0 }
+.lomo .bs i { width: calc(var(--v) * 100%) }
+/* El título, en una o dos líneas de pie */
+.lomo-t { flex: 1 1 0; min-height: 0; display: flex; justify-content: center; padding-block: calc(var(--h) * .035) }
+.lomo-t b, .cerrado .lomo-t b { writing-mode: vertical-rl; max-width: 2.2em; max-height: 100%; overflow: hidden; font: 800 calc(var(--h) * .068)/1.06 var(--f-display); letter-spacing: -.015em; text-align: left }
+.lomo-n { flex: none; padding-bottom: calc(var(--h) * .025); text-align: center; font: 800 calc(var(--h) * .078)/1 var(--f-display); font-variant-numeric: tabular-nums }
+
+/* ---------- La funda ---------- */
+.fd { --s: min(66vw, 38svh, 340px); --canto: calc(var(--s) * .2136); --g: 0; position: relative; display: block; width: var(--s); height: var(--s); perspective: calc(var(--s) * 4);
+  transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--ts, 1)) }
+.fd-giro { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(calc(var(--g) * 1deg)); transition: transform 1s cubic-bezier(.3, 1.25, .5, 1) }
+.fd[data-mano] .fd-giro { transition: none }
+.fd-frente, .fd-canto { position: absolute; top: 0; height: 100%; backface-visibility: hidden }
+.fd-frente { left: 0; width: 100%; box-sizing: border-box; overflow: hidden; background: var(--grain), var(--t); color: var(--ti); border: 2px solid var(--fg); border-radius: 2px; transform: translateZ(calc(var(--canto) / 2)) }
+.fd-canto { left: calc(50% - var(--canto) / 2); width: var(--canto); transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)) }
+.fd-canto .lomo { --h: var(--s) }
+.fd-frente .bs { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; align-items: flex-end; gap: 2px; padding-inline: 6px }
+.fd-frente .bs-muchas { gap: 0 }
+.fd-frente .bs i { height: 100%; transform: scaleY(var(--v)); transform-origin: 50% 100% }
+.fd-letras { position: absolute; left: 7%; right: 7%; top: 6.5%; display: grid; gap: calc(var(--s) * .022); text-align: left }
+.fd-letras b { font: 800 calc(var(--s) * .15)/.95 var(--f-display); letter-spacing: -.035em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em }
+.fd-letras.l1 b { font-size: calc(var(--s) * .118) } .fd-letras.l2 b { font-size: calc(var(--s) * .09); -webkit-line-clamp: 3 } .fd-letras.l3 b { font-size: calc(var(--s) * .07); -webkit-line-clamp: 4 }
+.fd-letras small { font: 600 max(12px, calc(var(--s) * .048))/1.2 var(--f-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 26% }
+/* La nota, como una pegatina */
+.fd-nota { position: absolute; z-index: 1; right: 6%; top: 34%; min-width: 2.1em; padding: .3em .34em; box-sizing: border-box; text-align: center; font: 800 calc(var(--s) * .1)/1 var(--f-display); font-variant-numeric: tabular-nums; background: var(--surface); border: 2px solid var(--fg); border-radius: 2px; rotate: 5deg }
+.fd-suelo { position: absolute; left: 4%; right: 4%; bottom: -7%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, var(--sombra), transparent); opacity: .3 }
+
+/* ---------- La balda ---------- */
+.balda { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; padding: 20px 20px 0; list-style: none; display: flex; align-items: flex-end; gap: 3px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-bottom: 10px solid var(--fg); box-shadow: 0 4px 0 var(--accent) }
+.balda::-webkit-scrollbar { display: none }
+.balda li { flex: none } .balda::before, .balda::after { content: ""; margin: auto }
+.balda a, .balda span[role="img"] { display: block; text-decoration: none; transition: transform .3s var(--encaja) }
+@media (hover: hover) { .balda a:hover { transform: translateY(-12px) } }
+.balda a:focus-visible { transform: translateY(-12px); outline-offset: 2px }
+.balda.hueco .balda-nuevo { visibility: hidden }
+/* Sitio para los siguientes, a lápiz */
+.balda-falta { box-sizing: border-box; width: calc(clamp(150px, 31svh, 280px) * .2); height: clamp(140px, 29.5svh, 266px); border: 2px dashed var(--muted); border-bottom: 0; border-radius: 2px 2px 0 0; opacity: .45; margin-left: 3px }
+.balda-nuevo { transform-origin: 0 100% }
+.posado .balda-nuevo { animation: asienta .5s var(--suave) }
+.posado .balda li:has(+ .balda-nuevo) { transform-origin: 0 100%; animation: aparta .42s var(--suave) }
+@keyframes asienta { 0% { transform: rotate(0) } 35% { transform: rotate(4deg) } 70% { transform: rotate(-1.2deg) } 100% { transform: none } }
+@keyframes aparta { 30% { transform: rotate(-3deg) } }
+
+/* ---------- La ventana del cierre ---------- */
+.cierre { position: fixed; inset: 0; z-index: 70; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--grain), var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: contain; animation: ci-entra .24s ease-out;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) }
+html:has(.cierre) { overflow: hidden }
+@keyframes ci-entra { from { opacity: 0 } }
+.ci-alto { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: 6px }
+.ci-k { text-align: center; font: 700 17px var(--f-display); letter-spacing: -.01em }
+.ci-icono { width: 48px; height: 48px; display: grid; place-items: center; background: none; border: 0; color: inherit; cursor: pointer }
+.ci-icono svg { width: 24px; height: 24px; display: block }
+.ci-escena { position: relative; display: grid; place-items: center; min-height: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none }
+.ci-escena:active { cursor: grabbing }
+.f-notas .ci-escena, .f-giro .ci-escena, .f-balda .ci-escena { cursor: default }
+.ci-escena > .fd { z-index: 2 }
+.balda .lomo { --h: clamp(150px, 31svh, 280px) }
+
+/* 1. Las notas vuelan desde la lista: por fuera se mueven en horizontal y por dentro en vertical, y así trazan un arco */
+.ci-vuelos { position: fixed; inset: 0; pointer-events: none; z-index: 3 }
+.ci-vuelos span { position: absolute; animation: vuela-x .52s cubic-bezier(.4, 0, .5, 1) calc(var(--i) * var(--paso)) both }
+.ci-vuelos i { position: absolute; translate: -50% -50%; font: 800 26px/1 var(--f-display); font-style: normal; animation: vuela-y .52s cubic-bezier(.5, -.25, .8, .6) calc(var(--i) * var(--paso)) both }
+@keyframes vuela-x { from { transform: translateX(var(--dx)) } to { transform: none } }
+@keyframes vuela-y { from { transform: translateY(var(--dy)); opacity: 1 } 88% { opacity: 1 } to { transform: scale(.4); opacity: 0 } }
+/* 2. Cada una levanta su barra */
+.f-notas .fd-frente .bs i { animation: brota .5s var(--encaja) calc(.5s + var(--i) * var(--paso)) both }
+@keyframes brota { from { transform: scaleY(0) } }
+.f-notas .fd-letras, .f-notas .fd-nota { opacity: 0 }
+.f-notas .fd { animation: posa .5s var(--suave) }
+@keyframes posa { from { transform: translateY(40px) rotate(-3deg); opacity: 0 } }
+/* 3. Se imprimen las letras, cae la nota y la funda gira para enseñar el lomo */
+.f-giro .fd-letras { animation: desenrolla .5s var(--suave) }
+.f-giro .fd-nota { animation: ci-cae .4s var(--encaja) .22s backwards }
+
+@keyframes ci-cae { from { transform: scale(2.1) rotate(-14deg); opacity: 0 } }
+.f-giro .fd, .f-listo .fd { --g: 38 }
+.f-giro .fd-giro { transition-delay: .45s }
+/* 4. De canto y a su sitio */
+.f-balda .fd { --g: 90; transition: transform .56s cubic-bezier(.55, 0, .75, .5) .4s }
+.f-balda .fd-giro { transition: transform .42s var(--suave) }
+.f-balda .fd-suelo { opacity: 0 }
+.f-balda .balda { animation: ci-entra .4s ease-out both }
+
+.ci-pie { display: grid; gap: 16px; width: min(560px, 100%); margin: 0 auto; box-sizing: border-box; padding: 8px 20px 20px }
+.ci-txt { display: grid; gap: 8px; min-height: 126px; align-content: start }
+.ci-txt h2 { margin: 0; font: 800 clamp(25px, 7vw, 34px)/1.05 var(--f-display); letter-spacing: -.03em; text-wrap: balance }
+.ci-txt p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.45; text-wrap: pretty }
+.ci-txt .ci-poco { font-size: 14px }
+.ci-datos { margin: 0; display: grid; gap: 2px; font-size: 16px }
+.ci-datos > div { display: flex; gap: 10px; align-items: baseline } .ci-datos dt { color: var(--muted); flex: none; min-width: 5.2em } .ci-datos dd { margin: 0; min-width: 0; display: flex; gap: 8px; align-items: baseline }
+.ci-datos dd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 } .ci-datos b { font-family: var(--f-display); font-size: 18px }
+.ci-txt, .ci-salidas, .ci-mas { transition: opacity .3s ease, transform .5s var(--suave) }
+.f-notas .ci-txt, .f-giro .ci-txt, .f-notas .ci-salidas, .f-giro .ci-salidas, .f-notas .ci-mas, .f-giro .ci-mas { opacity: 0; transform: translateY(14px); visibility: hidden }
+.f-listo .ci-salidas { transition-delay: .08s }
+.f-balda .ci-txt { animation: desenrolla .5s var(--suave) .75s both }
+/* Las dos salidas pesan lo mismo */
+.ci-salidas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.ci-salidas .btn { height: 50px; font-size: 16px }
+.ci-salida { display: grid; gap: 4px; align-content: start; padding: 13px 14px 14px; text-align: left; background: var(--surface); color: var(--fg); border: var(--ink); border-radius: 4px; box-shadow: 4px 4px 0 var(--sh); cursor: pointer; font-family: var(--f-body); transition: transform .15s var(--suave), box-shadow .15s var(--suave) }
+.ci-salida:first-child { background: color-mix(in srgb, var(--accent) 38%, var(--surface)) } .ci-salida + .ci-salida { background: var(--fg); color: var(--bg); box-shadow: 4px 4px 0 var(--accent) }
+.ci-salida b { font: 700 18px/1.12 var(--f-display); letter-spacing: -.015em } .ci-salida small { font-size: 13.5px; line-height: 1.3 }
+.ci-salida:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--sh) }
+.ci-mas { justify-self: center; min-height: 44px; margin: -8px 0 -10px }
+@media (max-height: 640px) { .fd { --s: min(56vw, 34svh) } .ci-txt { min-height: 96px } .ci-pie { gap: 10px; padding-bottom: 14px } }
+@media (min-width: 900px) and (min-height: 700px) { .fd { --s: min(44svh, 400px) } .ci-pie { padding-bottom: 40px } .ci-txt { text-align: center; justify-items: center } }
+
+/* ---------- En la ficha: el disco ya cerrado ---------- */
+.cerrado { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 20px; align-items: center; margin-top: 24px }
+.cerrado-l { grid-row: 1 / 3; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .3s var(--encaja) } .cerrado-l:active { transform: translateY(-6px) }
+@media (hover: hover) { .cerrado-l:hover { transform: translateY(-6px) } }
+.cerrado-l .lomo { --h: 220px }
+.cerrado > div { align-self: end } .cerrado b { font: 800 24px/1.1 var(--f-display); letter-spacing: -.025em } .cerrado > div p { margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 1.4 }
+.cerrado-b { display: flex; flex-wrap: wrap; gap: 10px; align-self: start; margin-top: 12px }
+.cerrado .btn { min-height: 44px }
+
+/* ---------- La barra del móvil, a medias: cuánto llevas, no una nota ---------- */
+.rate-dock .rd-sum > b { font: 800 19px/1 var(--f-display); white-space: nowrap }
+.rate-dock .rp-bar { flex: none; width: min(130px, 34vw) }
+
+@media (prefers-reduced-motion: reduce) {
+  .cierre, .cierre *, .fd, .fd-giro { animation: none !important; transition: none !important }
+}

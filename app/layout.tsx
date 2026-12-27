@@ -7,6 +7,7 @@ import "./styles/cajas.css";
 import "./styles/nav.css";
 import "./styles/personalidad.css";
 import "./styles/oficio.css";
+import "./styles/destape.css";
 import { Header, TabBar } from "@/components/Header";
 import { I18nProvider, LangSwitch } from "@/components/I18n";
 import { Analytics } from "@/components/Analytics";

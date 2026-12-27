@@ -202,9 +202,6 @@ body { background: transparent !important }
 .local-import .btn { flex: 1 1 auto }
 @media (max-width: 760px) { .local-import { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) } }
 
-/* Sello de «disco completo»: una nota musical en vez de la ✓ */
-.rd-stamp .rd-mark { stroke-width: 2.6 }
-.rd-stamp .rd-disc { fill: var(--accent); stroke: none }
 /* Accesos tipo «teaser»: tarjeta de papel lisa, sin degradado; ya no llevan flecha */
 .paper .teaser, .paper .invite > summary { background: var(--grain), var(--surface) }
 

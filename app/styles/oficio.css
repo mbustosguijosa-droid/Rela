@@ -86,8 +86,6 @@
 @media (max-width: 760px) { .sk-page:has(.sk-album) { padding-top: 16px } .sk-album { gap: 16px; align-items: flex-start } .sk-cover { width: 104px } }
 .sk-cover { overflow: hidden } .sk-cover > img { display: block; width: 100%; height: 100%; object-fit: cover }
 
-/* 15. El cierre del disco se descubre como un papel que se desenrolla */
-.rate-done { animation: desenrolla .6s var(--suave) both }
 @keyframes desenrolla { from { clip-path: inset(-80px 100% -80px -80px) } to { clip-path: inset(-80px) } }
 
 /* 16. Al buscar, lo demás se atenúa */
@@ -114,7 +112,7 @@ body:has(.top .search input:focus) #contenido::after { opacity: .62 }
   .rueda-t, .cambio > span, .pv-play, .pv-pausa, .online-faces > *, .dcar-face img, .dcar-disc, .strip { transition: none }
   .cambio > span, .pv-play, .pv-pausa { filter: none !important; scale: 1 !important }
   .aviso { transition: opacity .2s ease !important }
-  .hecho > *, .pulso, .pulso::after, .rate-done { animation: none }
+  .hecho > *, .pulso, .pulso::after { animation: none }
   .online-now .online-faces { --abre: 0 !important }
 }
 

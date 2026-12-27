@@ -149,6 +149,7 @@ export const de: DeepPartial<Dict> = {
     placeholder: (n) => `Schreib ${n}…`, send: "Senden", sending: "Wird gesendet…", block: "Blockieren", unblock: "Entsperren", back: "← Nachrichten", seen: "Gesehen", report: "Melden",
   },
   share: {
+    textPart: (title, artist, n, total) => `Ich bin bei ${n} von ${total} Songs von ${title}, ${artist}. Hörst du mit?`,
     button: "Meine Bewertung teilen", title: "Teile deine Bewertung", content: "Inhalt", allTracks: "Bewertung jedes Songs", summary: "Zusammenfassung mit großem Cover", curveOpt: "Die Kurve der Platte", curveTitle: "DIE KURVE DER PLATTE", curveHint: "Wie die Platte steigt und fällt, Song für Song",
     format: "Format", style: "Stil", sColor: "Farbe der Platte", sDark: "Dunkel", sPaper: "Papier",
     share: "Bild teilen", download: "Bild herunterladen", copy: "Link kopieren", copied: "Link kopiert", close: "Schließen",

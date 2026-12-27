@@ -4,7 +4,7 @@ const es = {
   // El cierre
   kicker: "Disco cerrado", close: "Cerrar", soundOn: "Activar el sonido", soundOff: "Quitar el sonido", skip: "Saltar",
   forma: {
-    una: "Una canción, una nota. Dicho queda.", llana: "Ni un bache: todo a la misma altura.", sierra: "Una montaña rusa: de aquí no se sale despeinado.",
+    una: "Una canción, una nota. Dicho queda.", llana: "Ni un bache: todo a la misma altura.", sierra: "Una montaña rusa: de aquí nadie sale peinado.",
     sube: "Va de menos a más.", baja: "Empieza arriba y se va apagando.", cima: "Todo gira alrededor de una canción.", libre: "Con sus subidas y sus bajadas. Así suena para ti.",
   },
   noSkips: (n: string) => `Sin saltos: ninguna canción baja de ${n}.`,

@@ -13,6 +13,10 @@ import { aviso } from "./Avisos";
 import { intenta, useAlMomento } from "./alMomento";
 import { ShareRating } from "./ShareRating";
 import { AlbumCurve, ScoreStrip } from "./ScoreStrip";
+import { Cierre } from "./Cierre";
+import { Lomo, type DiscoCerrado } from "./Funda";
+import { leeCurva } from "@/lib/cierre";
+import { quieto } from "@/lib/tonos";
 
 export type RatingState = Notas;
 /** Lo que se guarda en el navegador sin cuenta: las notas y lo justo para enseñar el disco en la portada. */
@@ -47,7 +51,7 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const [sharing, setSharing] = useState(false);
   const [loop, setLoopState] = useAlMomento(inLoop, (v) => setLoop(v ? albumId : null), (v) => aviso(v ? t.rater.addedLoop : t.rater.removedLoop));
   const [touched, setTouched] = useState(-1); // última canción tocada: su nota da un pequeño salto
-  const [done, setDone] = useState(false); // acabas de puntuar el disco entero (el momento final)
+  const [cierre, setCierre] = useState(false); // el momento final: ventana del disco cerrado
   const dirty = useRef(false);
   const myRef = useRef<HTMLDivElement>(null);
   const [panelSeen, setPanelSeen] = useState(false); // el panel «Tu nota» está a la vista o ya lo has pasado: la barra fija sobra
@@ -116,15 +120,21 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const update = (fn: (x: RatingState) => RatingState) => { dirty.current = true; setR(fn); };
   const vals = Object.values(r.tracks);
   const rated = vals.length, many = tracks.length > 1;
-  // Regla del pico y el final: al completar el disco, un cierre que se note (sello + compartir)
-  const wasComplete = useRef(rated >= tracks.length);
+  // Regla del pico y el final: al poner la última nota, el disco se cierra. Se espera a que levantes el dedo y dejes de
+  // ajustar; pasa una vez, y luego está el botón. Con una sola canción no se abre solo: la nota se acaba de poner.
+  const complete = rated >= tracks.length;
+  const wasComplete = useRef(complete), porCerrar = useRef(false);
   useEffect(() => {
-    const complete = rated >= tracks.length;
-    if (complete && !wasComplete.current && dirty.current) trackOnce("album_done", albumId);
-    if (complete && !wasComplete.current && dirty.current && many) { setDone(true); try { navigator.vibrate?.([10, 40, 18]); } catch {} }
-    if (!complete) setDone(false);
+    if (complete && !wasComplete.current && dirty.current) { trackOnce("album_done", albumId); porCerrar.current = many; }
+    if (!complete) porCerrar.current = false;
     wasComplete.current = complete;
-  }, [rated, tracks.length, many, albumId]);
+    if (!porCerrar.current) return;
+    let dedo = false, id = 0;
+    const cierra = () => { clearTimeout(id); id = window.setTimeout(() => { if (dedo) return; porCerrar.current = false; setCierre(true); }, 900); };
+    const baja = () => { dedo = true; clearTimeout(id); }, sube = () => { dedo = false; cierra(); };
+    addEventListener("pointerdown", baja); addEventListener("pointerup", sube); addEventListener("pointercancel", sube); cierra();
+    return () => { clearTimeout(id); removeEventListener("pointerdown", baja); removeEventListener("pointerup", sube); removeEventListener("pointercancel", sube); };
+  }, [complete, r.tracks, many, albumId]);
   // Primera nota de este disco (de una canción o la final): solo si la acaba de poner la persona
   const hasScore = rated > 0 || r.overall != null, hadScore = useRef(hasScore);
   useEffect(() => {
@@ -134,6 +144,14 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   const score = r.overall ?? avg;
 
+  const cerrado: DiscoCerrado | null = complete ? { id: albumId, title: album.title, artist: album.artist, notas: tracks.map((_, i) => r.tracks[i] ?? null), nota: f1(score) } : null;
+  const forma = cerrado && leeCurva(cerrado.notas.map((v) => v ?? 0))?.forma;
+  const siguiente = complete ? -1 : tracks.findIndex((_, i) => r.tracks[i] == null);
+  const irA = (i: number) => {
+    const el = document.getElementById(`pista-${i}`);
+    el?.scrollIntoView({ block: "center", behavior: quieto() ? "auto" : "smooth" });
+    el?.querySelector<HTMLElement>('[role="slider"]')?.focus({ preventScroll: true });
+  };
   const flash = aviso;
 
   return (
@@ -170,12 +188,14 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
               );
             })}
           </ol>
-          {done && (
-            <div className="rate-done" role="status">
-              <svg className="rd-stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="36" /><g className="rd-mark" transform="translate(26 24) scale(1.45)"><path d="M21.6 4.2c0 4.6 7.2 6.1 7.2 12.2 0 1.6-.5 3-1.3 4.1" /><path d="M21.6 23.4V4.2" /><circle cx="13.6" cy="23.4" r="7" className="rd-disc" /></g></svg>
-              <div><b>{t.rater.doneTitle}</b><p>{t.rater.doneSub(f1(score))}</p></div>
-              <button type="button" className="btn primary" onClick={() => setSharing(true)}>{t.rater.doneShare}</button>
-              <span className="rd-notes" aria-hidden="true">{"♪♫♬♩♪♫".split("").map((n, z) => <i key={z} style={{ ["--z" as string]: z }}>{n}</i>)}</span>
+          {cerrado && (
+            <div className="cerrado">
+              <button type="button" className="cerrado-l" onClick={() => setCierre(true)} aria-label={t.destape.replay}><Lomo d={cerrado} /></button>
+              <div><b>{t.destape.closed}</b>{forma && <p>{t.destape.forma[forma]}</p>}</div>
+              <span className="cerrado-b">
+                <button type="button" className="btn primary" onClick={() => setCierre(true)}>{many ? t.destape.replay : t.destape.closeRecord}</button>
+                <button type="button" className="btn" onClick={() => setSharing(true)}>{t.destape.shareCurve}</button>
+              </span>
             </div>
           )}
         </section>
@@ -212,13 +232,20 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
             : <p className="notice"><Link href={`/entrar?next=/album/${albumId}`} className="linkbtn">{t.rater.enter}</Link> {t.rater.enterToSave}</p>}
         </div>
       </aside>
-      {/* Móvil: mientras puntúas, la nota y el botón de compartir siempre a mano (el panel queda más abajo) */}
-      {many && rated > 0 && !panelSeen && !sharing && (
+      {/* Móvil: mientras puntúas, cuánto llevas y un salto a la siguiente; al acabar, cerrar el disco */}
+      {many && rated > 0 && !panelSeen && !sharing && !cierre && (
         <div className="rate-dock" role="region" aria-label={t.rater.yourScore}>
-          <a href="#tu-nota" className="rd-sum"><span className={`score s-${cls(score)}`}><Rueda v={f1(score)} /></span><small>{t.rater.progress(rated, tracks.length)}</small></a>
-          <button type="button" className="btn primary" onClick={() => { if (score == null) { flash(t.share.noScore); return; } setSharing(true); }}>{t.share.button}</button>
+          {complete ? <>
+            <a href="#tu-nota" className="rd-sum"><span className={`score s-${cls(score)}`}><Rueda v={f1(score)} /></span><small>{t.rater.yourScore}</small></a>
+            <button type="button" className="btn primary" onClick={() => setCierre(true)}>{t.destape.closeRecord}</button>
+          </> : <>
+            <span className="rd-sum"><b>{t.destape.progress(rated, tracks.length)}</b><span className="rp-bar"><i style={{ transform: `scaleX(${rated / tracks.length})` }} /></span></span>
+            <button type="button" className="btn" onClick={() => irA(siguiente)} aria-label={t.destape.nextOf(tracks[siguiente].title)}>{t.destape.next}</button>
+          </>}
         </div>
       )}
+      {cierre && cerrado && <Cierre d={cerrado} media={score} titulos={tracks.map((x) => x.title)} loggedIn={loggedIn} onClose={() => setCierre(false)}
+        onShare={() => { setCierre(false); setSharing(true); }} />}
       {sharing && <ShareRating album={{ id: albumId, ...album, tracks: tracks.map((x) => x.title) }} r={r} viewer={viewer} onClose={() => setSharing(false)} />}
     </div>
   );

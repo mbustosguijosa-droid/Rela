@@ -6,7 +6,7 @@ import { track } from "./Analytics";
 import { useT } from "./I18n";
 import { Hecho } from "./Oficio";
 import { aviso } from "./Avisos";
-import { useAtrasCierra } from "./atrasCierra";
+import { useVentana } from "./ventana";
 import type { RatingState } from "./TrackRater";
 import { f1 as fmt1 } from "@/lib/format";
 import { SITE } from "@/lib/site";
@@ -59,6 +59,8 @@ export function ShareRating({ album, r, viewer, onClose }: { album: Album; r: Ra
   const [busy, setBusy] = useState(false);
   const vals = Object.values(r.tracks);
   const score = r.overall ?? (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
+  /** Faltan canciones y no hay nota final puesta a mano: la tarjeta enseña el progreso, no una nota de disco. */
+  const parcial = album.tracks.length > 1 && r.overall == null && vals.length < album.tracks.length;
   const handle = viewer?.handle ?? "rela";
   const link = typeof window !== "undefined" ? `${window.location.origin}/album/${album.id}${viewer ? `?de=${viewer.handle}` : ""}` : "";
   const flash = aviso;
@@ -128,7 +130,9 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
       c.font = `500 ${fs}px ${body}`; const a = c.measureText(txt).width;
       c.font = `700 ${fs * 1.1}px ${body}`; return x - Math.max(a, c.measureText(site).width);
     };
-    const total = done ? f1(score) : "?", totalCol = done ? scoreCol(score) : mute;
+    const total = !done ? "?" : parcial ? String(vals.length) : f1(score), totalCol = done && !parcial ? scoreCol(score) : mute;
+    // A medias no se da nota de disco: «3 de 16»
+    const de10 = parcial ? ` ${t.destape.progress(vals.length, n).replace(/^\S+\s*/, "")}` : "/10";
     // La nota grande, con un poco de aire: en Fraunces 800 la cola de la coma toca la cifra siguiente.
     const bigNum = (txt: string, x: number, y: number) => {
       c.save(); (c as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0.05em"; c.fillText(txt, x, y); c.restore();
@@ -196,7 +200,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
         c.fillStyle = totalCol; c.font = `800 120px ${disp}`; bigNum(total, 412, 492);
-        const sw = bigW(total); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
+        const sw = bigW(total); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText(de10, 412 + sw + 8, 492);
         c.fillStyle = mute; c.font = `700 26px ${body}`; c.fillText(t.share.curveTitle, 80, 640);
         c.font = `500 26px ${body}`; c.fillText(t.share.curveHint, 80, 680);
         curveChart(124, 790, W - 204, 640);
@@ -211,7 +215,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = ink; c.font = `800 58px ${disp}`; const y = wrap(c, album.title, 420, 250, 580, 62, 2);
         c.fillStyle = mute; c.font = `500 32px ${body}`; c.fillText(fit(c, album.artist, 580), 420, y + 2);
         c.fillStyle = totalCol; c.font = `800 120px ${disp}`; bigNum(total, 412, 492);
-        const sw = bigW(total); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText("/10", 412 + sw + 8, 492);
+        const sw = bigW(total); c.fillStyle = mute; c.font = `500 36px ${mono}`; c.fillText(de10, 412 + sw + 8, 492);
         trackList(80, 560, W - 160, 1740 - 560, album.tracks.length > 56 ? 3 : album.tracks.length > 34 ? 2 : 1);
         await sign(80, 1790, 72, 32, 172, 1838, callLeft(t.share.cta, W - 80, 26));
         call(t.share.cta, W - 80, 1838, 26);
@@ -220,7 +224,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
         c.fillStyle = ink; c.font = `800 76px ${disp}`; const y = wrap(c, album.title, 90, 1150, 900, 80, 2);
         c.fillStyle = mute; c.font = `500 40px ${body}`; c.fillText(fit(c, [album.artist, album.year].filter(Boolean).join(" · "), 900), 90, y + 10);
         c.fillStyle = totalCol; c.font = `800 200px ${disp}`; bigNum(total, 80, 1520);
-        const sw = bigW(total); c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText("/10", 80 + sw + 10, 1520);
+        const sw = bigW(total); c.fillStyle = mute; c.font = `500 52px ${mono}`; c.fillText(de10, 80 + sw + 10, 1520);
         if (top.length && album.tracks.length > 1) {
           c.fillStyle = mute; c.font = `700 24px ${body}`; c.fillText(t.share.topTracks, 90, 1610);
           top.forEach(([i, v], k) => { c.fillStyle = ink; c.font = `500 34px ${body}`; c.fillText(fit(c, `${k + 1}. ${album.tracks[i]}`, 740), 90, 1665 + k * 54); c.fillStyle = scoreCol(v); c.font = `600 32px ${mono}`; c.textAlign = "right"; c.fillText(f1(v), W - 90, 1665 + k * 54); c.textAlign = "left"; });
@@ -264,7 +268,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
     if (token !== drawSeq.current) return;
     if (target.width !== W || target.height !== H) { target.width = W; target.height = H; }
     target.getContext("2d")!.drawImage(canvas, 0, 0);
-  }, [album, r, viewer, score, handle, t, lang]);
+  }, [album, r, viewer, score, parcial, vals.length, handle, t, lang]);
 
   // Mientras se graba no se redibuja la tarjeta terminada: se colaría en el vídeo con la nota ya puesta
   const recording = useRef(false);
@@ -329,29 +333,10 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
     if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: `${text} ${link}` }); shared("video"); } catch { /* cancelado */ } return; }
     save(file); shared("video");
   }
-  // Ventana accesible: el foco entra al abrir, no se escapa con Tab y vuelve al botón que la abrió al cerrar.
-  const box = useRef<HTMLDivElement>(null);
-  useAtrasCierra(onClose);
-  const closeRef = useRef(onClose);
-  useEffect(() => { closeRef.current = onClose; });
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const focusables = () => Array.from(box.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, select, [tabindex]:not([tabindex="-1"])') ?? []);
-    focusables()[0]?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { closeRef.current(); return; }
-      if (e.key !== "Tab") return;
-      const f = focusables(); if (!f.length) return;
-      const first = f[0], last = f[f.length - 1], a = document.activeElement;
-      if (e.shiftKey && (a === first || !box.current?.contains(a))) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && (a === last || !box.current?.contains(a))) { e.preventDefault(); first.focus(); }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); if (opener?.isConnected) opener.focus(); };
-  }, []);
+  const box = useVentana<HTMLDivElement>(onClose);
 
   const toFile = () => new Promise<File | null>((res) => cv.current!.toBlob((b) => res(b ? new File([b], `rela-${album.id}.png`, { type: "image/png" }) : null), "image/png"));
-  const text = t.share.text(album.title, album.artist, f1(score));
+  const text = parcial ? t.share.textPart(album.title, album.artist, vals.length, album.tracks.length) : t.share.text(album.title, album.artist, f1(score));
 
   async function nativeShare(): Promise<boolean> {
     const file = await toFile();
@@ -386,7 +371,7 @@ drawLogoTile(c, x, y - size * 1.12, size * 1.3, ink);
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="share-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="sheet share" ref={box}>
-        <canvas ref={cv} width={1080} height={1920} role="img" aria-label={`${album.title} · ${score == null ? "–" : f1(score)}/10`} />
+        <canvas ref={cv} width={1080} height={1920} role="img" aria-label={`${album.title} · ${parcial ? t.destape.progress(vals.length, album.tracks.length) : `${score == null ? "–" : f1(score)}/10`}`} />
         <div className="opts">
           <h2 id="share-title">{t.share.title}</h2>
           <p>{t.share.intro}</p>
