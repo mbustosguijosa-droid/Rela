@@ -23,6 +23,29 @@ export function track(event: string, props?: Props) {
   else if (KEY) cola.push({ event, props, t: new Date(), url: location.href });
 }
 
+/** PostHog apunta solo los toques en botones, enlaces y campos, pero únicamente desde que está listo. Los de antes se guardan
+    igual que él, sin textos ni atributos: qué etiqueta es y en qué puesto está. */
+const toques: Espera[] = [];
+function apunta(e: Event) {
+  const el = e.target;
+  if (!(el instanceof Element) || !el.closest("a,button,input,select,textarea,label,form") || el.closest(".ph-no-capture,input[type=password]")) return;
+  let cadena = "";
+  for (let n: Element | null = el; n && n !== document.documentElement; n = n.parentElement) {
+    const h = [...(n.parentElement?.children ?? [])], tag = n.localName;
+    cadena += `${cadena && ";"}${tag}:nth-child="${h.indexOf(n) + 1}"nth-of-type="${h.filter((x) => x.localName === tag).indexOf(n) + 1}"`;
+  }
+  toques.push({ event: "$autocapture", props: { $event_type: e.type, $elements_chain: cadena }, t: new Date(), url: location.href });
+}
+const TIPOS = ["click", "change", "submit"];
+const suelta = (p: PH, cola: Espera[]) => { for (const e of cola.splice(0)) p.capture(e.event, { ...e.props, $current_url: e.url, $pathname: new URL(e.url).pathname }, { timestamp: e.t }); };
+/** Cuando PostHog ya escucha los toques, se le pasan los guardados y se deja de apuntar. Si en su panel están apagados, se tiran. */
+function relevo(p: PH, vez = 0) {
+  const listo = p.autocapture?.isEnabled;
+  if (!listo && vez < 100) { setTimeout(relevo, 100, p, vez + 1); return; }
+  TIPOS.forEach((x) => document.removeEventListener(x, apunta, true));
+  if (listo) suelta(p, toques);
+}
+
 let cargando = false;
 function carga() {
   if (!KEY || cargando) return;
@@ -36,10 +59,15 @@ function carga() {
       mask_all_text: true, mask_all_element_attributes: true,
       // PostHog añade solo la dirección y el título de la página, que llevan @usuarios (/u/…, /mensajes/…, ?de=…) y búsquedas:
       // la privacidad promete analítica anónima, así que se quitan de todos los eventos antes de salir
-      before_send: (e) => { if (e) for (const o of [e.properties, e.$set, e.$set_once]) sinPersonas(o); return e; },
+      before_send: (e) => {
+        // Si PostHog ya ha apuntado este toque por su cuenta, el nuestro sobra
+        if (e?.event === "$autocapture" && toques.length && toques.at(-1)!.props!.$elements_chain === e.properties.$elements_chain && toques.at(-1)!.props!.$event_type === e.properties.$event_type) toques.pop();
+        if (e) for (const o of [e.properties, e.$set, e.$set_once]) sinPersonas(o);
+        return e;
+      },
     });
     ph = p;
-    for (const e of cola.splice(0)) p.capture(e.event, { ...e.props, $current_url: e.url, $pathname: new URL(e.url).pathname }, { timestamp: e.t });
+    suelta(p, cola); relevo(p);
   }).catch(() => { cargando = false; }); // sin red: se vuelve a intentar con el siguiente toque
 }
 
@@ -67,11 +95,12 @@ export function Analytics() {
     if (!KEY || ph) return;
     const toque = () => { if ("requestIdleCallback" in window) requestIdleCallback(carga, { timeout: 1500 }); else setTimeout(carga, 200); };
     const plazo = setTimeout(carga, 5000);
+    TIPOS.forEach((x) => document.addEventListener(x, apunta, true));
     const tapada = () => { if (document.visibilityState === "hidden") sinEsperar(); };
     const fuera = () => { if (!ph) { track("$pageleave"); sinEsperar(); } };
     addEventListener("pointerdown", toque, { passive: true }); addEventListener("keydown", toque);
     document.addEventListener("visibilitychange", tapada); addEventListener("pagehide", fuera);
-    return () => { clearTimeout(plazo); removeEventListener("pointerdown", toque); removeEventListener("keydown", toque); document.removeEventListener("visibilitychange", tapada); removeEventListener("pagehide", fuera); };
+    return () => { clearTimeout(plazo); removeEventListener("pointerdown", toque); removeEventListener("keydown", toque); document.removeEventListener("visibilitychange", tapada); removeEventListener("pagehide", fuera); TIPOS.forEach((x) => document.removeEventListener(x, apunta, true)); };
   }, []);
   return null;
 }
