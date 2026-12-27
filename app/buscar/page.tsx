@@ -8,6 +8,7 @@ import { Poster } from "@/components/Poster";
 import { CultRow } from "@/components/CultRow";
 import { uno } from "@/lib/rutas";
 import { getT } from "@/lib/i18n-server";
+import { dentroDelLimite } from "@/lib/limite";
 import { EmptyState } from "@/components/EmptyState";
 import { Row } from "@/components/Row";
 
@@ -18,10 +19,11 @@ type Props = { searchParams: Promise<{ q?: string; tipo?: string; genero?: strin
 export default async function Buscar({ searchParams }: Props) {
   const p = await searchParams;
   const q = uno(p.q) ?? "", tipo = uno(p.tipo) ?? "todo", genero = uno(p.genero) ?? "0", nivel = uno(p.nivel) ?? "todo";
-  const query = q.trim();
+  const query = q.trim().slice(0, 100);
   const { t, locale } = await getT();
   const genre = GENRES.find((g) => String(g.id) === genero) ?? GENRES[0];
-  const [albums, artists] = query ? await Promise.all([searchAlbums(query, 40, true), searchArtists(query, 6)]) : [[], []];
+  const deMas = !!query && !(await dentroDelLimite("buscar"));
+  const [albums, artists] = query && !deMas ? await Promise.all([searchAlbums(query, 40, true), searchArtists(query, 6)]) : [[], []];
   const filtered = albums.filter((a) => tipo === "todo" || (tipo === "album" ? a.record_type === "album" : a.record_type !== "album"));
   const chip = (k: string, l: string) => (
     <Link className="btn" style={tipo === k ? { background: "var(--fg)", color: "var(--bg)" } : undefined} href={`/buscar?q=${encodeURIComponent(query)}&tipo=${k}`}>{l}</Link>
@@ -38,7 +40,8 @@ export default async function Buscar({ searchParams }: Props) {
         </form>
       </section>
       {!query && <Catalog genre={genre} level={nivel === "culto" || nivel === "under" ? nivel : "todo"} t={t} locale={locale} />}
-      {query && (
+      {deMas && <section className="section"><p className="notice warn" role="alert">{t.errors.tooMany}</p></section>}
+      {query && !deMas && (
         <>
           {artists.length > 0 && (
             <section className="section">

@@ -424,6 +424,7 @@ const es = {
   notFound: { title: "No encontramos esta página", text: "Puede que el disco ya no esté en el catálogo.", other: "Busca otro" },
   time: { now: "ahora", m: (n: number) => `hace ${n} min`, h: (n: number) => `hace ${n} h`, d: (n: number) => `hace ${n} d`, mo: (n: number) => `hace ${n} mes`, y: (n: number) => `hace ${n} a` },
   errors: {
+    tooMany: "Has hecho muchas búsquedas o partidas seguidas. Espera un minuto y sigue.",
     later: "Esto no está disponible ahora mismo. Vuelve a probar dentro de un rato.", offline: "No hemos podido conectar. Revisa tu conexión y vuelve a probar.",
     login: "Inicia sesión para hacer esto.", noRecord: "No encontramos este disco.", noTrack: "Alguna canción no se ha podido guardar. Recarga la página y vuelve a puntuarla.", top4Full: "Tu top 4 está lleno. Quita uno desde tu perfil.",
     reviewLong: "La reseña es demasiado larga (máximo 5.000 caracteres).", badReaction: "Reacción no válida.", writeSomething: "Escribe algo antes de responder.",
@@ -845,6 +846,7 @@ const en: Dict = {
   notFound: { title: "We couldn't find this page", text: "The record may no longer be in the catalogue.", other: "Search for another" },
   time: { now: "now", m: (n) => `${n} min ago`, h: (n) => `${n} h ago`, d: (n) => `${n} d ago`, mo: (n) => `${n} mo ago`, y: (n) => `${n} y ago` },
   errors: {
+    tooMany: "That's a lot of searches or games in a row. Wait a minute and carry on.",
     later: "This isn't available right now. Try again in a while.", offline: "We couldn't connect. Check your connection and try again.",
     login: "Sign in to do this.", noRecord: "We couldn't find this record.", noTrack: "One of the tracks couldn't be saved. Reload the page and rate it again.", top4Full: "Your top 4 is full. Remove one from your profile.",
     reviewLong: "The review is too long (5,000 characters max).", badReaction: "Invalid reaction.", writeSomething: "Write something before replying.",

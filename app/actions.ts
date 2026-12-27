@@ -11,6 +11,7 @@ import { ensureRelease } from "@/lib/releases";
 import { avisoPermitido, fotoSegura } from "@/lib/imagenes";
 import { MAX_CANCIONES, notaFinal, notaValida, repartoNotas, type Cambios, type Notas } from "@/lib/notas";
 import { getT } from "@/lib/i18n-server";
+import { dentroDelLimite } from "@/lib/limite";
 
 const E = async () => (await getT()).t.errors;
 
@@ -434,10 +435,15 @@ export async function placeBet(artistId: number, multiplier: number, stake: numb
 }
 
 /* ---------- Buscar artistas (para formularios) ---------- */
-export async function findArtists(q: string, limit = 6): Promise<{ id: number; name: string; picture: string | null; fans: number }[]> {
-  const query = q.trim(); if (query.length < 2) return [];
+/** Lo encontrado o, si no se ha podido buscar, por qué (demasiadas búsquedas seguidas). */
+type Hallado<T> = { list: T[]; error?: string };
+const demasiado = async () => ({ list: [], error: (await E()).tooMany });
+
+export async function findArtists(q: string, limit = 6): Promise<Hallado<{ id: number; name: string; picture: string | null; fans: number }>> {
+  const query = String(q).trim().slice(0, 100); if (query.length < 2) return { list: [] };
+  if (!(await dentroDelLimite("buscar"))) return demasiado();
   const { searchArtists } = await import("@/lib/deezer");
-  return (await searchArtists(query, Math.min(10, Math.max(1, limit)))).map((a) => ({ id: a.id, name: a.name, picture: a.picture_medium ?? null, fans: a.nb_fan ?? 0 }));
+  return { list: (await searchArtists(query, Math.min(10, Math.max(1, Number(limit) || 6)))).map((a) => ({ id: a.id, name: a.name, picture: a.picture_medium ?? null, fans: a.nb_fan ?? 0 })) };
 }
 
 /* ---------- Pasaporte de conciertos ---------- */
@@ -465,6 +471,7 @@ export async function deleteConcert(id: string): Promise<Result> {
 
 /* ---------- AUX Battle (quiz de artistas) ---------- */
 export async function startQuiz(artistId: number) {
+  if (!(await dentroDelLimite("quiz"))) return { ok: false as const, error: (await E()).tooMany };
   const v = await viewerOrNull();
   const { startAux } = await import("@/lib/quiz");
   const r = await startAux(artistId, v?.user.id ?? "");
@@ -531,10 +538,11 @@ export async function sendClubMessage(clubId: string, channel: string, body: str
   return { ok: true as const, message: data };
 }
 
-export async function findAlbums(q: string): Promise<{ id: number; title: string; artist: string; cover: string }[]> {
-  const query = q.trim(); if (query.length < 2) return [];
+export async function findAlbums(q: string): Promise<Hallado<{ id: number; title: string; artist: string; cover: string }>> {
+  const query = String(q).trim().slice(0, 100); if (query.length < 2) return { list: [] };
+  if (!(await dentroDelLimite("buscar"))) return demasiado();
   const { searchAlbums } = await import("@/lib/deezer");
-  return (await searchAlbums(query, 6)).map((a) => ({ id: a.id, title: a.title, artist: a.artist?.name ?? "", cover: a.cover_medium }));
+  return { list: (await searchAlbums(query, 6)).map((a) => ({ id: a.id, title: a.title, artist: a.artist?.name ?? "", cover: a.cover_medium })) };
 }
 
 export async function setClubAlbum(clubId: string, albumId: number): Promise<Result> {
