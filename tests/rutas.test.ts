@@ -9,6 +9,10 @@ test("rutaSegura frena los saltos a otra web", () => {
   for (const r of ["//x.example", "/\\x.example", "/\t/x.example", "/\n/x.example", "https://x.example", "javascript:alert(1)", "", null, undefined, 3]) assert.equal(rutaSegura(r), "/");
   assert.equal(rutaSegura(["/a", "//x.example"]), "/a");
 });
+test("rutaSegura frena los saltos escondidos con puntos y la vuelta a /entrar", () => {
+  for (const r of ["/..//x.example", "/.//x.example", "/a/..//x.example", "/%2e%2e//x.example", "/%2E//x.example", "/a/b/../..//x.example", "/entrar", "/entrar?next=/entrar", "/./entrar/"]) assert.equal(rutaSegura(r), "/", r);
+  for (const r of ["/pro?plan=fan", "/club/indie%20raro", "/album/1#resenas", "/buscar?q=//x"]) assert.equal(rutaSegura(r), r);
+});
 test("uno se queda con el primero", () => {
   assert.equal(uno(["a", "b"]), "a"); assert.equal(uno("a"), "a"); assert.equal(uno(undefined), undefined);
 });

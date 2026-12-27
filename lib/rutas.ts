@@ -1,9 +1,20 @@
 // Direcciones que llegan de fuera (?next=…, ?q=…). Sin dependencias, para poder probarlas con `npm test`.
 
-/** Solo una ruta de esta web. «//otra.com», «/\otra.com» o «/<tabulador>/otra.com» son, para el navegador, otra web. */
+const AQUI = "http://rela.invalid";
+
+/**
+ * Solo una ruta de esta web, ya limpia. «//otra.com», «/\otra.com» o «/<tabulador>/otra.com» son, para el navegador, otra web,
+ * y «/.//otra.com» o «/a/..//otra.com» se convierten en «//otra.com» al limpiarlas: por eso se mira el resultado y no el texto.
+ * Tampoco vale volver a /entrar, que con la sesión abierta se manda a sí misma.
+ */
 export function rutaSegura(x: unknown, si_no = "/"): string {
   const r = uno(x);
-  return r && /^\/(?![/\\])/.test(r) && !/[\\\u0000-\u001f]/.test(r) ? r : si_no;
+  if (!r || !/^\/(?![/\\])/.test(r) || /[\\\u0000-\u001f]/.test(r)) return si_no;
+  try {
+    const u = new URL(r, AQUI);
+    if (u.origin !== AQUI || u.pathname.startsWith("//") || /^\/entrar\/?$/.test(u.pathname)) return si_no;
+    return u.pathname + u.search + u.hash;
+  } catch { return si_no; }
 }
 
 /** Un parámetro repetido (?q=a&q=b) llega como lista: se usa el primero. */
