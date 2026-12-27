@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avisoPermitido, colorSeguro, fotoSegura } from "../lib/imagenes.ts";
+import { avisoPermitido, colorSeguro, fotoSegura, portada } from "../lib/imagenes.ts";
 import { rutaAnonima, sinPersonas } from "../lib/analitica.ts";
 
 const SB = "https://rela.supabase.co";
@@ -26,4 +26,8 @@ test("analítica: sin nombres de usuario ni búsquedas", () => {
   const p = sinPersonas({ $current_url: "https://rela.example/u/leo?de=marina", $pathname: "/u/leo", $prev_pageview_pathname: "/mensajes/leo", $session_entry_url: "https://rela.example/buscar?q=secreto", title: "Leo (@leo)", $referrer: "https://rela.example/u/leo", $referring_domain: "rela.example", $el_text: "Leo", album: 3 });
   assert.ok(!/leo|marina|secreto/i.test(JSON.stringify(p)));
   assert.equal(p!.$pathname, "/u/[persona]"); assert.equal(p!.album, 3); assert.equal(p!.$referring_domain, "rela.example");
+});
+test("portadas: Deezer al tamaño pedido, el resto igual", () => {
+  assert.equal(portada("https://cdn-images.dzcdn.net/images/cover/abc/500x500-000000-80-0-0.jpg", 300), "https://cdn-images.dzcdn.net/images/cover/abc/300x300-000000-80-0-0.jpg");
+  for (const u of ["", "https://lh3.googleusercontent.com/a/500x500", `${SB}/storage/500x500.jpg`]) assert.equal(portada(u, 300), u);
 });

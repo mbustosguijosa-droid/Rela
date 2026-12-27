@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import { portada } from "@/lib/imagenes";
 
 export type FanItem = { id: number; cover: string; title: string; artist: string; tag: string; kind: "fav" | "drop" | "new" };
 
@@ -26,7 +27,8 @@ export function Fan3D({ items, legend }: { items: FanItem[]; legend: { fav: stri
           <Link key={`${it.kind}-${it.id}`} href={`/album/${it.id}`} className={`sleeve ${it.kind}`} style={{ ["--i" as string]: i - (n - 1) / 2, ["--n" as string]: n }} title={`${it.title} · ${it.artist}`}>
             <span className="disc" aria-hidden="true" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={it.cover} alt={`${it.title} · ${it.artist}`} />
+            <img src={portada(it.cover, 300)} srcSet={portada(it.cover, 300) === portada(it.cover, 500) ? undefined : `${portada(it.cover, 300)} 300w, ${portada(it.cover, 500)} 500w`} sizes="(max-width: 700px) 100px, 200px"
+              fetchPriority={i === Math.floor(n / 2) ? "high" : undefined} alt={`${it.title} · ${it.artist}`} />
             <span className="sleeve-tag">{it.tag}</span>
           </Link>
         ))}

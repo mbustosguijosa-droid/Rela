@@ -26,3 +26,6 @@ export function avisoPermitido(endpoint: string) {
   if (u.protocol !== "https:" || u.port || u.username || u.password) return false;
   return ["fcm.googleapis.com", "android.googleapis.com", "updates.push.services.mozilla.com"].includes(u.hostname) || /\.(push\.apple\.com|notify\.windows\.com|push\.services\.mozilla\.com)$/.test(u.hostname);
 }
+
+/** Una portada de Deezer al tamaño que se va a ver (el tamaño va en la dirección). Las de otros sitios se quedan igual. */
+export const portada = (url: string, px: number) => url.replace(/^(https:\/\/[a-z0-9-]+\.dzcdn\.net\/images\/cover\/[^/]*\/)\d+x\d+/, `$1${px}x${px}`);
