@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { ensureRelease } from "@/lib/releases";
 import { avisoPermitido, fotoSegura } from "@/lib/imagenes";
-import { notaFinal, notaValida, repartoNotas } from "@/lib/notas";
+import { MAX_CANCIONES, notaFinal, notaValida, repartoNotas, type Cambios, type Notas } from "@/lib/notas";
 import { getT } from "@/lib/i18n-server";
 
 const E = async () => (await getT()).t.errors;
@@ -29,54 +29,60 @@ async function viewerOrNull() {
 }
 
 /* ---------- Notas ---------- */
-type RatingIn = { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean; quitadas?: number[] };
 type Viewer = NonNullable<Awaited<ReturnType<typeof viewerOrNull>>>;
 
-export async function saveRating(releaseId: number, r: RatingIn): Promise<Result> {
+/** Guarda solo lo que ha cambiado. `parcial`: lo demás está guardado, pero alguna nota apunta a una canción que el disco no tiene. */
+export async function saveRating(releaseId: number, r: Cambios): Promise<Result | { ok: false; error: string; parcial: true }> {
   const v = await viewerOrNull(); if (!v) return needLogin();
   const res = await saveRatingFor(v, releaseId, r);
-  if (res.ok) revalidatePath(`/album/${releaseId}`);
+  if (res.ok || "parcial" in res) revalidatePath(`/album/${releaseId}`);
   return res;
 }
 
 /** Guarda la nota de un disco para una persona ya autenticada. Solo acepta canciones que existen en el disco. */
-async function saveRatingFor(v: Viewer, releaseId: number, r: RatingIn): Promise<Result> {
+async function saveRatingFor(v: Viewer, releaseId: number, r: Cambios): Promise<Result | { ok: false; error: string; parcial: true }> {
   // La ficha guardada puede estar a medias (Deezer manda 25 canciones por disco): si falta alguna que se ha puntuado, se pide otra vez
   const ultima = Math.max(-1, r.fav ?? -1, ...Object.keys(r.tracks ?? {}).map(Number).filter(Number.isInteger));
   const rel = await ensureRelease(v.sb, releaseId, Math.min(ultima + 1, 300)); if (!rel) return { ok: false, error: (await E()).noRecord };
-  const n = rel.tracks?.length || 200;
+  const n = Math.min(rel.tracks?.length || 200, MAX_CANCIONES);
   const okIdx = (i: number) => Number.isInteger(i) && i >= 0 && i < n;
   const { buenas, fuera } = repartoNotas(r.tracks, n);
   const mias = () => v.sb.from("track_ratings");
-  // Primero se guarda y luego se borra solo lo que la persona ha quitado aquí: un fallo a medias no deja el disco
-  // sin notas, y otra pestaña abierta con una versión vieja no borra las que no conoce.
+  // Primero se guarda y luego se borra lo que la persona ha quitado: un fallo a medias no deja el disco sin notas
   if (buenas.length) {
     const { error } = await mias().upsert(buenas.map(([i, s]) => ({ user_id: v.user.id, release_id: releaseId, track_index: i, score: s })));
     if (error) return { ok: false, error: await errText(error) };
   }
-  const quitadas = (Array.isArray(r.quitadas) ? r.quitadas : []).filter((i) => okIdx(i) && r.tracks?.[i] == null);
+  const quitadas = Object.entries(r.tracks ?? {}).filter(([, s]) => s === null).map(([i]) => +i).filter((i) => Number.isInteger(i) && i >= 0 && i < MAX_CANCIONES);
   if (quitadas.length) {
     const { error } = await mias().delete().eq("user_id", v.user.id).eq("release_id", releaseId).in("track_index", quitadas);
     if (error) return { ok: false, error: await errText(error) };
   }
-  const { data: todas, error: e1 } = await mias().select("score").eq("user_id", v.user.id).eq("release_id", releaseId);
-  if (e1) return { ok: false, error: await errText(e1) };
-  const overall = notaValida(r.overall) ? r.overall : null;
+  // La nota final sale de lo que hay en la cuenta, no de lo que cree tener este navegador
+  const [{ data: todas, error: e1 }, { data: antes, error: e2 }] = await Promise.all([
+    mias().select("score").eq("user_id", v.user.id).eq("release_id", releaseId),
+    v.sb.from("ratings").select("overall, manual").eq("user_id", v.user.id).eq("release_id", releaseId).maybeSingle(),
+  ]);
+  if (e1 || e2) return { ok: false, error: await errText(e1 ?? e2) };
+  const pedida = r.overall === undefined && antes?.manual ? Number(antes.overall) : r.overall;
+  const aMano = notaValida(pedida) ? pedida : null;
   const { error } = await v.sb.from("ratings").upsert({
-    user_id: v.user.id, release_id: releaseId, overall: notaFinal(overall, (todas ?? []).map((x) => Number(x.score))),
-    manual: overall != null, fav_track: r.fav != null && okIdx(r.fav) ? r.fav : null, listened: !!r.listened, liked: !!r.liked, updated_at: new Date().toISOString(),
+    user_id: v.user.id, release_id: releaseId, overall: notaFinal(aMano, (todas ?? []).map((x) => Number(x.score))), manual: aMano != null, updated_at: new Date().toISOString(),
+    ...(r.fav !== undefined ? { fav_track: r.fav != null && okIdx(r.fav) ? r.fav : null } : {}),
+    ...(r.listened !== undefined || !antes ? { listened: !!r.listened } : {}),
+    ...(r.liked !== undefined ? { liked: !!r.liked } : {}),
   });
   if (error) return { ok: false, error: await errText(error) };
   // Nunca decir «guardado» si alguna nota no ha entrado
-  return fuera ? { ok: false, error: (await E()).noTrack } : { ok: true };
+  return fuera ? { ok: false, error: (await E()).noTrack, parcial: true } : { ok: true };
 }
 
 /** Notas puestas sin cuenta (guardadas en el navegador): al entrar, y solo si la persona acepta, pasan al perfil.
  *  Nunca pisan una nota que ya exista en la cuenta. Devuelve los discos importados y los descartados
  *  (ya puntuados, vacíos o que ya no están en el catálogo) para que el navegador borre ambos. */
-export async function importLocalRatings(items: { id: number; r: RatingIn }[]): Promise<{ ok: true; imported: number[]; skipped: number[] } | { ok: false; error: string }> {
+export async function importLocalRatings(items: { id: number; r: Notas }[]): Promise<{ ok: true; imported: number[]; skipped: number[] } | { ok: false; error: string }> {
   const v = await viewerOrNull(); if (!v) return needLogin();
-  const list = (Array.isArray(items) ? items : []).filter((x) => Number.isInteger(x?.id) && x.id > 0 && x.r && typeof x.r.tracks === "object").slice(0, 30);
+  const list = (Array.isArray(items) ? items : []).filter((x) => Number.isInteger(x?.id) && x.id > 0 && x.r?.tracks && typeof x.r.tracks === "object").slice(0, 30);
   if (!list.length) return { ok: true, imported: [], skipped: [] };
   const { data: have, error } = await v.sb.from("ratings").select("release_id").eq("user_id", v.user.id).in("release_id", list.map((x) => x.id));
   if (error) return { ok: false, error: await errText(error) };

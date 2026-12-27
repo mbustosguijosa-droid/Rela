@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveRating, setLoop, toggleTop4 } from "@/app/actions";
 import { cls, f1 as fmt1 } from "@/lib/format";
-import { notasQuitadas } from "@/lib/notas";
+import { cambiosDe, juntaCambios, type Cambios, type Notas } from "@/lib/notas";
 import { trackOnce } from "./Analytics";
 import { useT } from "./I18n";
 import { Cambio, Hecho, Rueda } from "./Oficio";
@@ -14,7 +14,7 @@ import { intenta, useAlMomento } from "./alMomento";
 import { ShareRating } from "./ShareRating";
 import { AlbumCurve, ScoreStrip } from "./ScoreStrip";
 
-export type RatingState = { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean };
+export type RatingState = Notas;
 /** Lo que se guarda en el navegador sin cuenta: las notas y lo justo para enseñar el disco en la portada. */
 export type SavedRating = RatingState & { at?: number; card?: { title: string; artist: string; cover: string; total: number } };
 const empty: RatingState = { tracks: {}, overall: null, fav: null, listened: false, liked: false };
@@ -81,22 +81,28 @@ export function TrackRater({ albumId, tracks, links, initial, loggedIn, inTop4, 
 
   // Con sesión: guardado automático en la cuenta (agrupa cambios seguidos). Lo que no se ha podido guardar
   // se queda pendiente y se vuelve a intentar con el siguiente cambio, al volver la conexión o al salir.
-  const pendiente = useRef<RatingState | null>(null);
-  const enCuenta = useRef(initial?.tracks ?? {}); // las notas que esta pestaña sabe que están en la cuenta
+  const pendiente = useRef<Cambios | null>(null);
+  const visto = useRef(r); // hasta dónde se han apuntado los cambios
+  const enCurso = useRef(false); // va una petición detrás de otra: si no, un reintento podría pisar algo más nuevo
   const sinRed = t.rater.saveError;
   const guarda = useCallback(async () => {
-    const x = pendiente.current; if (!x) return;
-    pendiente.current = null;
-    const res = await intenta(saveRating(albumId, { ...x, quitadas: notasQuitadas(enCuenta.current, x.tracks) }), sinRed);
-    if (res.ok) enCuenta.current = x.tracks;
-    if (!res.ok) { pendiente.current ??= x; aviso(res.error, { fallo: true }); }
-    setStatus(res.ok ? (pendiente.current ? "saving" : "saved") : "error");
+    if (enCurso.current) return;
+    enCurso.current = true;
+    let va: Cambios | null;
+    while ((va = pendiente.current)) {
+      pendiente.current = null;
+      const res = await intenta(saveRating(albumId, va), sinRed);
+      if (res.ok) { setStatus(pendiente.current ? "saving" : "saved"); continue; }
+      aviso(res.error, { fallo: true }); setStatus("error");
+      if (!("parcial" in res)) { pendiente.current = juntaCambios(va, pendiente.current); break; }
+    }
+    enCurso.current = false;
   }, [albumId, sinRed]);
   useEffect(() => {
     if (!dirty.current) return;
     if (!loggedIn) { try { const saved: SavedRating = { ...r, at: Date.now(), card: { title: album.title, artist: album.artist, cover: album.cover, total: tracks.length } }; localStorage.setItem(key, JSON.stringify(saved)); } catch {} return; }
     setStatus("saving");
-    pendiente.current = r;
+    pendiente.current = juntaCambios(pendiente.current, cambiosDe(visto.current, r)); visto.current = r;
     const id = setTimeout(guarda, 700);
     return () => clearTimeout(id);
   }, [r, albumId, key, loggedIn, guarda]);

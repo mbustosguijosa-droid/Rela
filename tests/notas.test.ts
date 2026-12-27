@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fichaDudosa, fichaVale, mejorFicha, notaFinal, notasQuitadas, repartoNotas } from "../lib/notas.ts";
+import { cambiosDe, fichaDudosa, fichaVale, juntaCambios, mejorFicha, notaFinal, repartoNotas, type Notas } from "../lib/notas.ts";
 
 const n = (x: number) => Array.from({ length: x }, (_, i) => ({ id: i }));
 const hace = (dias: number) => new Date(Date.now() - dias * 864e5).toISOString();
@@ -38,7 +38,21 @@ test("la nota final: a mano, media con un decimal o nada", () => {
   assert.equal(notaFinal(0, [4]), 4);
 });
 
-test("solo se borran las notas que se quitaron aquí", () => {
-  assert.deepEqual(notasQuitadas({ 0: 5, 1: 6 }, { 1: 6, 2: 8 }), [0]);
-  assert.deepEqual(notasQuitadas({}, { 3: 7 }), []);
+const base: Notas = { tracks: { 0: 5, 1: 6 }, overall: null, fav: null, listened: true, liked: false };
+
+test("a la cuenta va solo lo que ha cambiado", () => {
+  assert.deepEqual(cambiosDe(base, base), { tracks: {} });
+  assert.deepEqual(cambiosDe(base, { ...base, tracks: { 1: 6, 2: 8 } }), { tracks: { 0: null, 2: 8 } });
+  assert.deepEqual(cambiosDe(base, { ...base, fav: 0, liked: true }), { tracks: {}, fav: 0, liked: true });
+  assert.deepEqual(cambiosDe({ ...base, overall: 9 }, base), { tracks: {}, overall: null });
+});
+
+test("al juntar cambios gana el más nuevo: una nota quitada no vuelve", () => {
+  assert.deepEqual(juntaCambios({ tracks: { 3: 8 }, fav: 3 }, { tracks: { 3: null } }), { tracks: { 3: null }, fav: 3 });
+  assert.deepEqual(juntaCambios(null, { tracks: { 1: 2 } }), { tracks: { 1: 2 } });
+  assert.equal(juntaCambios(null, null), null);
+});
+
+test("en discos enormes se guarda lo que cabe y se avisa del resto", () => {
+  assert.deepEqual(repartoNotas({ 0: 5, 300: 6, 301: 7 }, 350), { buenas: [[0, 5], [300, 6]], fuera: 1 });
 });

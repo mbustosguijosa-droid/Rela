@@ -18,6 +18,7 @@ export const notaValida = (s: unknown): s is number => typeof s === "number" && 
 
 /** Separa las notas que se pueden guardar de las que apuntan a una canción que el disco no tiene. */
 export function repartoNotas(notas: Record<number, unknown> | null | undefined, canciones: number) {
+  canciones = Math.min(canciones, MAX_CANCIONES);
   const buenas: [number, number][] = []; let fuera = 0;
   for (const [k, s] of Object.entries(notas ?? {})) {
     const i = +k;
@@ -33,6 +34,29 @@ export function notaFinal(aMano: number | null, canciones: number[]) {
   return x == null ? null : Math.round(x * 10) / 10;
 }
 
-/** Canciones que tenían nota en este navegador y ya no: solo esas se borran de la cuenta. */
-export const notasQuitadas = (antes: Record<number, number>, ahora: Record<number, number>) =>
-  Object.keys(antes).map(Number).filter((i) => ahora[i] == null);
+/** La base de datos admite como mucho 301 canciones por disco (014_seguridad.sql). */
+export const MAX_CANCIONES = 301;
+
+/** Lo que una persona tiene puesto en un disco. */
+export type Notas = { tracks: Record<number, number>; overall: number | null; fav: number | null; listened: boolean; liked: boolean };
+/** Solo lo que ha cambiado: `null` en una canción es «quitar la nota», y lo que no viene no se toca. */
+export type Cambios = { tracks: Record<number, number | null> } & Partial<Omit<Notas, "tracks">>;
+
+/**
+ * Qué ha cambiado entre dos momentos. A la cuenta se manda solo esto: así una pestaña abierta desde ayer, o el móvil
+ * con el ordenador, no deshacen lo que se cambió en el otro sitio.
+ */
+export function cambiosDe(antes: Notas, ahora: Notas): Cambios {
+  const c: Cambios = { tracks: {} };
+  for (const i of new Set([...Object.keys(antes.tracks), ...Object.keys(ahora.tracks)].map(Number)))
+    if (antes.tracks[i] !== ahora.tracks[i]) c.tracks[i] = ahora.tracks[i] ?? null;
+  if (antes.overall !== ahora.overall) c.overall = ahora.overall;
+  if (antes.fav !== ahora.fav) c.fav = ahora.fav;
+  if (antes.listened !== ahora.listened) c.listened = ahora.listened;
+  if (antes.liked !== ahora.liked) c.liked = ahora.liked;
+  return c;
+}
+
+/** Une dos tandas de cambios; si chocan, gana la segunda. */
+export const juntaCambios = (a: Cambios | null, b: Cambios | null): Cambios | null =>
+  a && b ? { ...a, ...b, tracks: { ...a.tracks, ...b.tracks } } : a ?? b;
