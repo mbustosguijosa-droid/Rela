@@ -133,3 +133,25 @@ html:has(.modal[aria-modal="true"]) { overflow: hidden; scrollbar-gutter: stable
 .paper .handle-input input:focus-visible { outline: none }
 .out-links a { padding-block: 5px }
 [data-estado] { overflow-wrap: anywhere }
+/* Denunciar y bloquear en un perfil: discretos, pero con sitio para el dedo */
+.p-actions .report-btn { min-height: 44px; padding-inline: 6px; font-size: 13px }
+.bloqueada { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px }
+.bloqueada p { margin: 0; max-width: 34ch; color: var(--muted); font-size: 14px }
+/* Tu cuenta: descargar los datos o borrarla */
+.cuenta { max-width: 680px }
+.cuenta .section > p { margin: 0 0 14px; max-width: 60ch; line-height: 1.55 }
+.cuenta .section h2 { margin: 0 0 8px }
+.cuenta .notice a, .cuenta .small a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 3px }
+.cuenta .notice a { font-weight: 700 } .cuenta .btn { text-decoration: none }
+.borrar .lbl { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--fg) } /* el @usuario, tal como se escribe */
+.enlace-cuenta { display: inline-flex; align-items: center; min-height: 44px }
+.se-va { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1.5px dashed var(--soft) }
+.se-va li { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1.5px dashed var(--soft); overflow-wrap: anywhere }
+.se-va li::before { content: "×"; flex: none; width: 1em; font-weight: 700; color: var(--lo-text) }
+.se-va li[data-queda]::before { content: "→"; color: var(--hi-text) }
+.borrar { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 18px 0 }
+.borrar input { width: min(100%, 340px); min-height: 48px; padding: 10px 14px; font: 500 16px var(--f-body); color: var(--fg); background: var(--surface); border: var(--ink); border-radius: 6px }
+.borrar input:focus-visible { outline: 2.5px solid var(--brand); outline-offset: 3px }
+.paper .btn.peligro { min-height: 48px; color: var(--lo-text); border-color: var(--lo-text) }
+/* Solo se enciende cuando lo escrito coincide */
+.paper .btn.peligro[data-listo] { background: var(--lo-text); color: var(--bg); border-color: var(--fg) }

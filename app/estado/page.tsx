@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getAlbum } from "@/lib/deezer";
 import { headers } from "next/headers";
 
@@ -33,7 +34,7 @@ async function runChecks(): Promise<Check[]> {
       const tables = ["releases", "ratings", "track_ratings", "reviews", "review_reactions", "replies", "follows", "reports", "artist_follows", "messages", "blocks", "music_links", "now_playing", "music_snapshots", "notifications", "admins", "subscriptions", "billing", "pro_interest", "challenges_done", "bets", "concerts", "quiz_scores", "clubs", "club_members", "club_messages", "push_subs", "ear_waves"];
       const missing: string[] = [];
       for (const t of tables) {
-        const { error: e } = await sb!.from(t).select("*", { count: "exact", head: true });
+        const { error: e } = await sb!.from(t).select("*").limit(0); // con «head» la librería calla los 404: una tabla que falta parecía creada
         if (e) missing.push(t);
       }
       checks.push({ name: "Tablas de Rela", ok: missing.length === 0, detail: missing.length ? `Faltan: ${missing.join(", ")}. Ejecuta en Supabase los archivos SQL que falten (schema.sql y después los numerados de la carpeta supabase, en orden).` : `Las ${tables.length + 1} tablas están creadas.` });
@@ -55,8 +56,17 @@ async function runChecks(): Promise<Check[]> {
       checks.push({ name: "Ajustes de inicio de sesión", ok: false, detail: "No se pudieron leer." });
     }
   }
+  const adm = !!(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
   const sp = !!(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET);
   checks.push({ name: "Spotify directo (opcional)", ok: true, detail: sp ? "Claves configuradas. El botón solo aparece si pones SPOTIFY_DIRECT = 1 en Vercel." : "No hace falta: la música se conecta con Last.fm." });
+  {
+    const s = process.env.APP_SIGNING_SECRET?.trim() ?? "";
+    checks.push({ name: "Secreto de firma propio", ok: s.length >= 32, detail: s.length >= 32 ? "APP_SIGNING_SECRET configurado."
+      : `${s ? "APP_SIGNING_SECRET es demasiado corto y no se usa" : "Falta APP_SIGNING_SECRET en Vercel"}: pon un texto aleatorio de 32 caracteres o más (por ejemplo, el que da «openssl rand -base64 48»). Mientras tanto se firma con la clave de Supabase, y si la cambias dejan de valer los enlaces de baja ya enviados.` });
+    const { error } = await supabaseAdmin()?.from("limites").select("n").limit(0) ?? { error: true };
+    checks.push({ name: "Límite de búsquedas y borrado de cuenta", ok: !error, detail: !error ? "Activado."
+      : adm ? "Falta ejecutar supabase/018_cuenta.sql. Mientras tanto, el límite se cuenta en la memoria de cada servidor." : "Falta SUPABASE_SERVICE_ROLE_KEY en Vercel: sin ella nadie puede borrar su cuenta desde la web y el límite se cuenta en la memoria de cada servidor." });
+  }
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const redirect = process.env.SPOTIFY_REDIRECT_URI || `https://${host}/api/spotify/callback`;
@@ -76,7 +86,6 @@ async function runChecks(): Promise<Check[]> {
     } catch { detail = "No se pudo contactar con Last.fm ahora mismo."; }
     checks.push({ name: "Last.fm", ok, detail });
   }
-  const adm = !!(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
   checks.push({ name: "Escuchas de amigos en directo (Spotify)", ok: true, detail: adm ? "Clave secreta configurada: se actualiza aunque tus amigos no tengan Rela abierto." : "Sin clave secreta: lo que escuchan tus amigos en Spotify se actualiza cuando ellos abren Rela (opcional)." });
   const a = await getAlbum(302867697);
   {

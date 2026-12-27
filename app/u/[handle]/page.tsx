@@ -7,6 +7,7 @@ import { getFollowedArtists, getFollowing, getReviews } from "@/lib/reviews";
 import { cls, f1, nf } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
+import { BlockButton } from "@/components/BlockButton";
 import { ReviewCard } from "@/components/ReviewCard";
 import { colorSeguro, fotoSegura } from "@/lib/imagenes";
 import { getT } from "@/lib/i18n-server";
@@ -52,14 +53,16 @@ export default async function ProfilePage({ params }: Props) {
   if (!sb) notFound();
   const own = user?.id === p.id;
 
-  const [{ data: rated }, { count: followers }, { count: followingN }, myFollowing, reviews, { count: reviewsN }] = await Promise.all([
+  const [{ data: rated }, { count: followers }, { count: followingN }, myFollowing, reviews, { count: reviewsN }, { data: bloqueo }] = await Promise.all([
     sb.from("ratings").select("release_id, overall, liked, updated_at, releases(*)").eq("user_id", p.id).order("updated_at", { ascending: false }).limit(300),
     sb.from("follows").select("*", { count: "exact", head: true }).eq("followee_id", p.id),
     sb.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", p.id),
     getFollowing(sb, user?.id),
     getReviews(sb, { userId: p.id, sort: "hot", limit: 6, viewerId: user?.id }),
     sb.from("reviews").select("*", { count: "exact", head: true }).eq("user_id", p.id),
+    user && !own ? sb.from("blocks").select("blocked_id").eq("user_id", user.id).eq("blocked_id", p.id).maybeSingle() : { data: null },
   ]);
+  const blocked = !!bloqueo;
   const [artistsFollowed, plans, finds, concerts] = await Promise.all([getFollowedArtists(sb, p.id), activePlans(sb, p.id), getEarlyFinds(sb, p.id, { live: true }), getConcerts(sb, p.id)]);
   const xp = await getXp(sb, p.id, earScore(finds));
   const earBadges = earlyBadges(finds);
@@ -123,7 +126,8 @@ export default async function ProfilePage({ params }: Props) {
           </div>
           <div className="p-actions">
             {own ? <><Link className="btn" href="/perfil/editar">{t.profile.edit}</Link><Link className="btn" href="/perfil/musica"><Icon name="music" size={16} /> {t.music.settings}</Link></>
-              : <><FollowButton userId={p.id} initial={myFollowing.includes(p.id)} loggedIn={!!user} /><Link className="btn" href={user ? `/mensajes/${p.handle}` : `/entrar?next=/mensajes/${p.handle}`}>{t.dm.message}</Link>{user && <ReportButton type="profile" id={p.id} label={t.grow.reportProfile} done={t.grow.reportedProfile} />}</>}
+              : blocked ? <BlockButton userId={p.id} name={name} blocked />
+              : <><FollowButton userId={p.id} initial={myFollowing.includes(p.id)} loggedIn={!!user} /><Link className="btn" href={user ? `/mensajes/${p.handle}` : `/entrar?next=/mensajes/${p.handle}`}>{t.dm.message}</Link>{user && <ReportButton type="profile" id={p.id} label={t.grow.reportProfile} done={t.grow.reportedProfile} />}{user && <BlockButton userId={p.id} name={name} blocked={false} />}</>}
           </div>
         </section>
 
