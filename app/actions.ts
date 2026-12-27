@@ -402,6 +402,19 @@ export async function updateProfile(input: {
   return { ok: true, handle };
 }
 
+/** Borra la cuenta de quien tiene la sesión. `escrito` es el @usuario que ha tecleado para confirmarlo. */
+export async function deleteAccount(escrito: string): Promise<Result> {
+  const v = await viewerOrNull(); if (!v) return needLogin();
+  const { t } = await getT();
+  if (!v.profile || String(escrito).trim().toLowerCase().replace(/^@/, "") !== v.profile.handle) return { ok: false, error: t.cuenta.noCoincide };
+  const { borraCuenta } = await import("@/lib/cuenta");
+  const r = await borraCuenta(v.user.id);
+  if (!r.ok) return { ok: false, error: t.cuenta.fallo[r.paso] };
+  await v.sb.auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function signOut() {
   const v = await getViewer();
   await v.sb?.auth.signOut();

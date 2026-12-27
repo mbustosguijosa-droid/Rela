@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "crypto";
 import { supabaseAdmin } from "./supabase/admin";
+import { isMissingTable, logTech } from "./log";
 
 export type Plan = "pro" | "artist";
 export type Period = "month" | "year";
@@ -26,7 +27,7 @@ export const isPlan = (v: unknown): v is Plan => v === "pro" || v === "artist";
 export const isPeriod = (v: unknown): v is Period => v === "month" || v === "year";
 
 /** Llamada a la API de Stripe sin librerías (formulario codificado). */
-export async function stripe<T = Record<string, unknown>>(path: string, params?: Record<string, string>, method: "GET" | "POST" = params ? "POST" : "GET"): Promise<T> {
+export async function stripe<T = Record<string, unknown>>(path: string, params?: Record<string, string>, method: "GET" | "POST" | "DELETE" = params ? "POST" : "GET"): Promise<T> {
   const key = secret(); if (!key) throw new Error("stripe_off");
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method,
@@ -59,11 +60,49 @@ export async function saveSubscription(sub: StripeSub, fallback?: { user_id?: st
   const item = sub.items?.data?.[0];
   const end = item?.current_period_end ?? sub.current_period_end;
   const interval = item?.price?.recurring?.interval;
-  await admin.from("subscriptions").upsert({
+  const { error } = await admin.from("subscriptions").upsert({
     user_id: userId, plan, status: sub.status, period: interval === "year" ? "year" : "month",
     current_period_end: end ? new Date(end * 1000).toISOString() : null, updated_at: new Date().toISOString(),
   });
-  await admin.from("billing").upsert({ user_id: userId, stripe_customer: sub.customer, updated_at: new Date().toISOString() });
+  if (error?.code === "23503") {
+    // La cuenta ya no existe: pagó en otra pestaña mientras la borraba. Nadie podría cancelar ese cobro, así que se cancela aquí
+    if (await cancela(sub)) logTech("pagos", `suscripción ${sub.id} cancelada: su cuenta de Rela se había borrado. Mira en Stripe si toca devolver el cobro.`);
+    return;
+  }
+  if (error) throw new Error(error.message); // Stripe vuelve a avisar
+  const { error: e } = await admin.from("billing").upsert({ user_id: userId, stripe_customer: sub.customer, updated_at: new Date().toISOString() });
+  if (e) throw new Error(e.message);
+}
+
+/** Cancela ya, sin esperar al fin del periodo. Devuelve false si no había nada que cancelar. */
+async function cancela(sub: Pick<StripeSub, "id" | "status">) {
+  if (["canceled", "incomplete_expired"].includes(sub.status)) return false;
+  const r = await stripe<StripeSub>(`subscriptions/${encodeURIComponent(sub.id)}`, undefined, "DELETE");
+  if (r.status !== "canceled") throw new Error(`stripe: ${sub.id} sigue ${r.status}`);
+  return true;
+}
+
+/** Antes de borrar una cuenta: deja a la persona sin ningún cobro vivo. Lanza si no puede asegurarlo. */
+export async function cancelaSuscripciones(admin: SupabaseClient, userId: string) {
+  const [b, s] = await Promise.all([
+    admin.from("billing").select("stripe_customer").eq("user_id", userId).maybeSingle(),
+    admin.from("subscriptions").select("status").eq("user_id", userId),
+  ]);
+  for (const { error } of [b, s]) if (error && !isMissingTable(error)) throw new Error(error.message);
+  const cliente = b.data?.stripe_customer as string | undefined;
+  if (!secret()) {
+    if (cliente || s.data?.length) throw new Error("ha tenido un plan y falta STRIPE_SECRET_KEY: no se puede comprobar si se le sigue cobrando");
+    return;
+  }
+  // Por su ficha de cliente y también por la marca que lleva cada suscripción: la ficha podría no haberse guardado
+  const marca = new URLSearchParams({ query: `metadata['user_id']:'${userId}'`, limit: "100" });
+  const listas = await Promise.all([
+    cliente ? stripe<{ data: StripeSub[] }>(`subscriptions?${new URLSearchParams({ customer: cliente, status: "all", limit: "100" })}`) : { data: [] },
+    stripe<{ data: StripeSub[] }>(`subscriptions/search?${marca}`),
+  ]);
+  for (const sub of new Map(listas.flatMap((l) => l.data).map((x) => [x.id, x])).values()) await cancela(sub);
+  // Por si el borrado se para más adelante: la cuenta que queda ya no tiene plan
+  if (s.data?.length) await admin.from("subscriptions").update({ status: "canceled", updated_at: new Date().toISOString() }).eq("user_id", userId);
 }
 
 /** Tras volver del pago: confirma la sesión con Stripe y activa el plan (por si el aviso de Stripe aún no ha llegado). */

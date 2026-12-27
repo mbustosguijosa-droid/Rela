@@ -22,7 +22,7 @@ const C = {
       ["Planes de pago (Pro y Artista)", [
         `Precios, IVA incluido: Pro ${eur(P.pro.month)} al mes o ${eur(P.pro.year)} al año; Artista ${eur(P.artist.month)} al mes o ${eur(P.artist.year)} al año. Antes de pagar verás el precio final en la pantalla de pago.`,
         "El pago lo procesa Stripe. La suscripción se renueva sola al final de cada periodo hasta que la canceles.",
-        "Puedes cancelar cuando quieras desde «Gestionar suscripción» en la página Pro: seguirás teniendo el plan hasta el final del periodo ya pagado.",
+        "Puedes cancelar cuando quieras desde «Gestionar suscripción» en la página Pro: seguirás teniendo el plan hasta el final del periodo ya pagado. Si borras la cuenta, la suscripción se cancela en ese momento.",
         `<b>Derecho de desistimiento:</b> si eres consumidor, tienes 14 días naturales desde la contratación para desistir sin dar explicaciones. Escríbenos a ${EMAIL} (puedes usar este texto: «Desisto del contrato de Rela [plan] contratado el [fecha], a nombre de [email de la cuenta]») y te devolveremos el importe en un máximo de 14 días por el mismo medio de pago. ${RF("decide si devuelves el 100 % o descuentas la parte ya usada; si cobras desde el primer día, el checkout debe pedir el consentimiento expreso para empezar ya")}`,
       ]],
       ["Quién presta el servicio", `Rela lo presta ${RF("titular")}. Todos los datos están en el <a href="/aviso-legal">Aviso legal</a>. Contacto: ${EMAIL}.`],
@@ -42,7 +42,7 @@ const C = {
       ["Paid plans (Pro and Artist)", [
         `Prices, VAT included: Pro ${eur(P.pro.month)} a month or ${eur(P.pro.year)} a year; Artist ${eur(P.artist.month)} a month or ${eur(P.artist.year)} a year. You'll see the final price on the payment screen before paying.`,
         "Payments are processed by Stripe. The subscription renews automatically at the end of each period until you cancel.",
-        "You can cancel at any time from “Manage subscription” on the Pro page; you keep the plan until the end of the period already paid.",
+        "You can cancel at any time from “Manage subscription” on the Pro page; you keep the plan until the end of the period already paid. If you delete your account, the subscription is cancelled there and then.",
         `<b>Right of withdrawal:</b> if you're a consumer, you have 14 calendar days from purchase to withdraw without giving a reason. Write to ${EMAIL} (for example: “I withdraw from the Rela [plan] contract bought on [date] for [account email]”) and we'll refund you within 14 days using the same payment method. ${RF("decide whether to refund 100% or deduct the part already used")}`,
       ]],
       ["Who provides the service", `Rela is provided by ${RF("owner")}. Full details in the <a href="/aviso-legal">Legal notice</a>. Contact: ${EMAIL}.`],

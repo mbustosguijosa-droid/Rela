@@ -20,6 +20,7 @@ const C = {
         "<b>Si conectas Spotify o Last.fm:</b> tu nombre en ese servicio y lo que has escuchado, tus temas y artistas top.",
         "<b>Si eres Pro o Artista:</b> el plan, su estado y el identificador de cliente de Stripe. Los datos de la tarjeta los gestiona Stripe; nosotros nunca los vemos.",
         "<b>Avisos:</b> si activas los avisos push, la suscripción de tu navegador.",
+        "<b>Límite de uso:</b> cuando buscas o juegas, una huella cifrada de tu cuenta o, si no has entrado, de tu IP, para frenar los abusos. No guardamos la IP: la huella caduca al minuto y se borra en un día como máximo.",
       ]],
       ["Para qué y con qué base legal", [
         "<b>Darte el servicio</b> (cuenta, perfil, notas, reseñas, amigos, juegos, recomendaciones): ejecución del contrato que aceptas con los <a href=\"/terminos\">Términos</a> (art. 6.1.b RGPD).",
@@ -31,7 +32,7 @@ const C = {
         "No vendemos tus datos, no los usamos para publicidad y no tomamos decisiones automatizadas con efectos legales sobre ti.",
       ]],
       ["Qué es público", "Tu perfil, tus notas, reseñas, respuestas y a quién sigues son visibles para cualquiera que visite Rela y pueden aparecer en buscadores. Tu email y tus mensajes privados no son públicos."],
-      ["Cuánto tiempo los guardamos", "Mientras tengas la cuenta. Si la borras, eliminamos tus datos en un plazo máximo de 30 días, salvo los que la ley nos obliga a conservar (por ejemplo, los datos de facturación, durante 6 años por el Código de Comercio). Las copias de seguridad se sobrescriben en un máximo de 30 días más."],
+      ["Cuánto tiempo los guardamos", "Mientras tengas la cuenta. Si la borras tú desde <a href=\"/perfil/cuenta\">Tu cuenta y tus datos</a>, eliminamos tus datos en ese momento; si nos lo pides por correo, en un máximo de 30 días. Se conservan solo los que la ley nos obliga a conservar (por ejemplo, los datos de facturación, durante 6 años por el Código de Comercio). Los clubes que creaste y donde hay más gente pasan a su miembro más antiguo. Al cambiar la foto o la cabecera, la anterior se borra. Las copias de seguridad se sobrescriben en un máximo de 30 días más."],
       ["Con quién los compartimos", [
         "<b>Supabase</b> (base de datos, autenticación y archivos) " + RF("región del proyecto de Supabase, p. ej. UE (Fráncfort)") + ".",
         "<b>Vercel</b> (alojamiento de la web), con sede en EE. UU.",
@@ -43,7 +44,7 @@ const C = {
         "Todos actúan como encargados del tratamiento o servicios que tú eliges conectar. Cuando los datos salen del Espacio Económico Europeo, la transferencia se ampara en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.",
         "El catálogo de música viene de la API pública de Deezer: no compartimos tus datos con Deezer.",
       ]],
-      ["Tus derechos", `Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación del tratamiento y la portabilidad de tus datos, y retirar tu consentimiento cuando quieras, escribiendo a ${EMAIL}. Muchas cosas las puedes hacer tú desde tu perfil. Te contestamos en un mes como máximo. Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>).`],
+      ["Tus derechos", `Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación del tratamiento y la portabilidad de tus datos, y retirar tu consentimiento cuando quieras, escribiendo a ${EMAIL}. Descargar tus datos y borrar la cuenta lo puedes hacer tú, sin escribirnos, en <a href="/perfil/cuenta">Tu cuenta y tus datos</a> (<a href="/borrar-cuenta">cómo se hace</a>). Te contestamos en un mes como máximo. Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>).`],
       ["Edad mínima", "Para usar Rela debes tener al menos 14 años (art. 7 LOPDGDD)."],
       ["Cookies", "Solo usamos cookies y almacenamiento técnicos o de preferencias. Tienes la lista completa en la <a href=\"/cookies\">Política de cookies</a>."],
       ["Cambios", "Si cambiamos esta política de forma importante, te avisaremos en Rela antes de que entre en vigor."],
@@ -60,6 +61,7 @@ const C = {
         "<b>If you connect Spotify or Last.fm:</b> your name on that service and your listening history, top tracks and artists.",
         "<b>If you're Pro or Artist:</b> your plan, its status and your Stripe customer ID. Card details are handled by Stripe; we never see them.",
         "<b>Notifications:</b> if you turn on push notifications, your browser's subscription.",
+        "<b>Usage limits:</b> when you search or play, a keyed hash of your account or, if you aren't signed in, of your IP address, to stop abuse. We don't store the IP address: the hash expires after a minute and is deleted within a day.",
       ]],
       ["Why, and on what legal basis", [
         "<b>Providing the service</b> (account, profile, scores, reviews, friends, games, recommendations): performance of the contract you accept with the <a href=\"/terminos\">Terms</a> (art. 6.1.b GDPR).",
@@ -71,7 +73,7 @@ const C = {
         "We don't sell your data, use it for advertising or make automated decisions with legal effects on you.",
       ]],
       ["What is public", "Your profile, scores, reviews, replies and who you follow are visible to anyone visiting Rela and may appear in search engines. Your email and private messages are not public."],
-      ["How long we keep it", "While you have an account. If you delete it, we erase your data within 30 days, except what the law requires us to keep (for example billing records, for 6 years). Backups are overwritten within a further 30 days."],
+      ["How long we keep it", "While you have an account. If you delete it yourself from <a href=\"/perfil/cuenta\">Your account and your data</a>, we erase your data there and then; if you ask us by email, within 30 days. We only keep what the law requires (for example billing records, for 6 years). Clubs you created that have other people in them go to their longest-standing member. When you change your photo or header, the previous one is deleted. Backups are overwritten within a further 30 days."],
       ["Who we share it with", [
         "<b>Supabase</b> (database, authentication and files) " + RF("Supabase project region, e.g. EU (Frankfurt)") + ".",
         "<b>Vercel</b> (website hosting), based in the US.",
@@ -83,7 +85,7 @@ const C = {
         "All of them act as processors or are services you choose to connect. Transfers outside the European Economic Area rely on the EU-US Data Privacy Framework or the European Commission's standard contractual clauses.",
         "The music catalogue comes from Deezer's public API: we don't share your data with Deezer.",
       ]],
-      ["Your rights", `You can ask for access, rectification, erasure, objection, restriction and portability of your data, and withdraw consent at any time, by writing to ${EMAIL}. You can do many of these yourself from your profile. We reply within one month. If you think we haven't handled your data properly, you can complain to the Spanish Data Protection Agency (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>) or your local authority.`],
+      ["Your rights", `You can ask for access, rectification, erasure, objection, restriction and portability of your data, and withdraw consent at any time, by writing to ${EMAIL}. You can download your data and delete your account yourself, without writing to us, in <a href="/perfil/cuenta">Your account and your data</a> (<a href="/borrar-cuenta">how it works</a>). We reply within one month. If you think we haven't handled your data properly, you can complain to the Spanish Data Protection Agency (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>) or your local authority.`],
       ["Minimum age", "You must be at least 14 to use Rela."],
       ["Cookies", "We only use technical and preference cookies and storage. The full list is in the <a href=\"/cookies\">Cookie policy</a>."],
       ["Changes", "If we change this policy in an important way, we'll let you know on Rela before it takes effect."],
