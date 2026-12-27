@@ -6,6 +6,7 @@ import Link from "next/link";
 import { findArtists } from "@/app/actions";
 import { NoteMark } from "./Logo";
 import { useT } from "./I18n";
+import { intenta } from "./alMomento";
 
 type Hit = { id: number; name: string; picture: string | null; fans: number };
 export type SearchMode = "any" | "aux" | "bet";
@@ -22,6 +23,7 @@ export function ArtistSearch({ mode = "any", autoFocus = false, big = false }: {
   const id = useId();
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
+  const [no, setNo] = useState(""); // por qué no se ha podido buscar
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -34,11 +36,11 @@ export function ArtistSearch({ mode = "any", autoFocus = false, big = false }: {
     setLoading(true);
     const n = ++seq.current;
     const tm = setTimeout(async () => {
-      const r = await findArtists(query, 7).catch(() => []);
-      if (n === seq.current) { setHits(r); setSel(0); setLoading(false); setOpen(true); }
+      const r = await intenta(findArtists(query, 7), t.errors.offline);
+      if (n === seq.current) { setHits("list" in r ? r.list : []); setNo(r.error ?? ""); setSel(0); setLoading(false); setOpen(true); }
     }, 180);
     return () => clearTimeout(tm);
-  }, [q]);
+  }, [q, t]);
 
   useEffect(() => {
     const off = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
@@ -72,7 +74,7 @@ export function ArtistSearch({ mode = "any", autoFocus = false, big = false }: {
       </label>
       {show && (
         <ul id={`${id}-l`} role="listbox" className="as-list">
-          {!loading && !hits.length && <li className="as-empty">{t.play.none(q.trim())}</li>}
+          {!loading && !hits.length && <li className="as-empty" role={no ? "alert" : undefined}>{no || t.play.none(q.trim())}</li>}
           {hits.map((h, k) => (
             <li key={h.id} id={`${id}-${h.id}`} role="option" aria-selected={k === sel} className={k === sel ? "on" : ""} onMouseEnter={() => setSel(k)}>
               <button type="button" className="as-main" onClick={() => go(h)}>

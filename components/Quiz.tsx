@@ -91,7 +91,7 @@ export function Quiz({ artist, loggedIn }: { artist: { id: number; name: string 
       setCount(0);
       start(async () => {
         const r = await intenta(startQuiz(artist.id), t.errors.offline);
-        if (!r.ok) { setErr("error" in r ? r.error : t.quiz.notEnough); return; }
+        if (!r.ok) { setErr(("error" in r && r.error) || t.quiz.notEnough); return; }
         setToken(r.token); setTotal(r.total); setRound(r.round); play(r.round); track("quiz_start");
         setSay(t.quiz.round(1, r.total));
       });

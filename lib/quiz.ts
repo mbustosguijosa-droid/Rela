@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
+import { clavesDeFirma } from "./firma";
 import { getArtist, getTopTracks } from "./deezer";
 
 /**
@@ -26,19 +27,22 @@ const NOISE = /\b(live|en vivo|directo|remix|rework|version|versión|edit|acoust
 const base = (t: string) => t.replace(/\s*[\(\[].*?[\)\]]/g, "").replace(/\s+-\s+.*$/, "").trim().toLowerCase();
 const shuffle = <T,>(a: T[]) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 
-const secret = () => process.env.QUIZ_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "rela-local";
-const key = () => createHash("sha256").update("aux:" + secret()).digest();
+// Sin ninguna clave, «rela-local» es pública: se podría hacer trampa, pero sin clave de servicio tampoco se guarda ninguna marca.
+const keys = () => { const k = clavesDeFirma(process.env.QUIZ_SECRET); return (k.length ? k : ["rela-local"]).map((s) => createHash("sha256").update("aux:" + s).digest()); };
 function seal(s: State) {
-  const iv = randomBytes(12); const c = createCipheriv("aes-256-gcm", key(), iv);
+  const iv = randomBytes(12); const c = createCipheriv("aes-256-gcm", keys()[0], iv);
   const body = Buffer.concat([c.update(JSON.stringify(s)), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), body]).toString("base64url");
 }
 function open(token: string): State | null {
-  try {
-    const b = Buffer.from(token, "base64url"); const d = createDecipheriv("aes-256-gcm", key(), b.subarray(0, 12));
+  const b = Buffer.from(String(token), "base64url"); if (b.length < 29) return null;
+  // Las claves anteriores siguen abriendo las partidas empezadas antes de poner la nueva
+  for (const k of keys()) try {
+    const d = createDecipheriv("aes-256-gcm", k, b.subarray(0, 12));
     d.setAuthTag(b.subarray(12, 28));
     return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString());
-  } catch { return null; }
+  } catch { /* no es de esta clave */ }
+  return null;
 }
 
 const roundOf = (s: State, i: number): Round => {

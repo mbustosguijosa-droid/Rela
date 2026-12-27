@@ -59,7 +59,10 @@ export function ProfileForm({ profile, isNew, next }: { profile: Profile; isNew:
   function save(e: React.FormEvent) {
     e.preventDefault(); setError(null);
     start(async () => {
-      const r = await intenta(updateProfile(d), t.errors.offline);
+      const r = await intenta(updateProfile({
+        ...d, // Las fotos, solo si las has cambiado aquí: otra pestaña abierta de antes no debe volver a poner una que ya no existe
+        avatar_url: d.avatar_url === profile.avatar_url ? undefined : d.avatar_url, banner_url: d.banner_url === profile.banner_url ? undefined : d.banner_url,
+      }), t.errors.offline);
       if (!r.ok) { setError(r.error); return; }
       // Registro completado: la cuenta nace con un usuario provisional (user_…) y solo se deja una vez
       if (profile.handle.startsWith("user_")) track("signup_done");

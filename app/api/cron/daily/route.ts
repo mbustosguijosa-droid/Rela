@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
  * 1. Resuelve las apuestas abiertas (ganadas si llegaron al objetivo; perdidas si pasó el plazo).
  * 2. Actualiza los fans de los artistas que alguien puntuó (para «Lo escuché primero»).
  * 3. Avisa a quien descubrió un artista cuando este duplica, quintuplica o multiplica por 10 sus fans.
- * 4. Los lunes, manda el resumen semanal por correo (solo si RESEND_API_KEY está configurada).
+ * 4. Tira las cuentas caducadas del límite de búsquedas (huellas de IP y de cuenta).
+ * 5. Los lunes, manda el resumen semanal por correo (solo si RESEND_API_KEY está configurada).
  */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -20,6 +21,9 @@ export async function GET(req: NextRequest) {
   const admin = supabaseAdmin();
   if (!admin) return NextResponse.json({ error: "falta SUPABASE_SERVICE_ROLE_KEY" }, { status: 503 });
   const out: Record<string, number> = { bets: 0, artists: 0, notices: 0 };
+
+  // Primero, para que un fallo más abajo no deje huellas guardadas más de un día. Sin 018_cuenta.sql no hace nada
+  await admin.from("limites").delete().lte("caduca", new Date().toISOString());
 
   // 1) Apuestas
   const { data: open } = await admin.from("bets").select("*").eq("status", "open").order("deadline").limit(80);

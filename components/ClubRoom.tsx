@@ -113,11 +113,12 @@ export function ClubRoom({ club, channel, initial, members, authors, me, isMembe
 
 function AlbumSetter({ clubId }: { clubId: string }) {
   const { t } = useT(); const router = useRouter();
-  const [q, setQ] = useState(""); const [list, setList] = useState<{ id: number; title: string; artist: string; cover: string }[]>([]);
-  useEffect(() => { if (q.trim().length < 2) { setList([]); return; } const id = setTimeout(async () => setList(await findAlbums(q).catch(() => [])), 250); return () => clearTimeout(id); }, [q]);
+  const [q, setQ] = useState(""); const [list, setList] = useState<{ id: number; title: string; artist: string; cover: string }[]>([]); const [no, setNo] = useState("");
+  useEffect(() => { if (q.trim().length < 2) { setList([]); setNo(""); return; } const id = setTimeout(async () => { const r = await intenta(findAlbums(q), t.errors.offline); setList("list" in r ? r.list : []); setNo(r.error ?? ""); }, 250); return () => clearTimeout(id); }, [q, t]);
   return (
     <details className="album-setter"><summary>{t.clubs.setAlbum}</summary>
       <div className="picker"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.clubs.albumPh} aria-label={t.clubs.albumPh} />
+        {no && <p className="form-error" role="alert">{no}</p>}
         {list.length > 0 && <ul role="listbox">{list.map((a) => (
           <li key={a.id}><button type="button" onClick={async () => { const r = await intenta(setClubAlbum(clubId, a.id), t.errors.offline); if (r.ok) { setQ(""); router.refresh(); } else aviso(r.error, { fallo: true }); }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
